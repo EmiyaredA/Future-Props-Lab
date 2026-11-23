@@ -1327,3 +1327,7 @@ Web 通用 UI 验收放在 `web/tests/shared/`，API、SSE、下载与传输验�
 `backend/studio/apps/visual_workshop/creation_links/` 保存项目内场景卡与 3D 舞台、人物/道具卡与稳定白模对象标识的绑定，提供独立 CAS 文档。`storyboard/` 保存剧本选段和逐镜机位/走位覆盖；`previs/shotScope.ts` 通过宿主验证接口合成可编辑镜头，避免将镜头覆盖写回共享舞台。
 
 - `scripts/maintenance/`：通过公开 API 进行可恢复的素材检查、引用整理和精确去重；不直接修改持久数据库。
+
+## DSH-FPL 存储交接
+
+`scripts/storage_transfer/` 拥有显式停写、恢复、范围统计和公开快照命令。`studio/assembly/independent/storage_export.py` 明确列出各提供方的表声明和素材/渲染闭包；`storage_completion.py` 只消费公开快照，补齐去重与项目关联依赖。`studio/runtime/database/storage_bundle.py` 提供只读查询、私有清单和有界原件复制，不打开目标数据库。操作流程见 [DSH-FPL 交接](../operations/dsh-storage-transfer.md)。
