@@ -14,6 +14,7 @@
 | [item_cover](#item-cover) | `GET /v1/creative-workshop/items/{item_id}/cover` |
 | [get_release](#get-release) | `GET /v1/creative-workshop/releases/{release_id}` |
 | [release_cover](#release-cover) | `GET /v1/creative-workshop/releases/{release_id}/cover` |
+| [download_package](#download-package) | `GET /v1/creative-workshop/releases/{release_id}/package` |
 | [update_item](#update-item) | `PATCH /v1/creative-workshop/items/{item_id}` |
 | [install](#install) | `POST /v1/creative-workshop/installations` |
 | [preview_install](#preview-install) | `POST /v1/creative-workshop/installations/preview` |
@@ -125,6 +126,25 @@ SDK 不自动重试此操作；仅标明 request_id／requestId 的操作可按�
 
 **响应**：
 - `200` · `application/json` · `object`
+
+上传下载和流式事件需要关闭响应上下文；错误保留 status、code、errors 与 current。
+
+## download_package {#download-package}
+
+`client.creative_workshop.download_package(...)`
+
+**接口**：`GET /v1/creative-workshop/releases/{release_id}/package`。**鉴权**：Management API Key 或 Session；按当前账号固定权限校验。
+**权限**：`content.read`。
+
+写入仅在当前身份有相应业务权限时执行。需要 revision 的参数必须来自最近一次读取；409 冲突不会自动覆盖。
+SDK 不自动重试此操作；仅标明 request_id／requestId 的操作可按服务端去重规则重放。
+
+| 参数 | 位置 | 类型 | 必填 |
+| --- | --- | --- | --- |
+| `release_id` | path | string | 是 |
+
+**响应**：
+- `200` · `application/json` · `CreativePackage`
 
 上传下载和流式事件需要关闭响应上下文；错误保留 status、code、errors 与 current。
 
