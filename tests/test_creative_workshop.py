@@ -612,3 +612,83 @@ def test_publish_skill_rejects_symlink_directory(tmp_path):
             "owner", "creative-workshop/skill-drafts/draft", "release", settings=settings
         )
     assert not (account / "creative-workshop" / "skill-releases" / "release").exists()
+
+
+@pytest.mark.asyncio
+async def test_portable_release_package_preserves_versions_and_complete_skill():
+    import base64
+    import hashlib
+    from studio.apps.creative_workshop.packages import release_package
+
+    async with SessionLocal() as session:
+        session.add_all(
+            [
+                User(
+                    id="package-author",
+                    username="package-author",
+                    username_normalized="package-author",
+                    password_hash="unused",
+                ),
+                User(
+                    id="package-viewer",
+                    username="package-viewer",
+                    username_normalized="package-viewer",
+                    password_hash="unused",
+                ),
+            ]
+        )
+        await session.commit()
+        author = CreativeCatalog(
+            session, principal("package-author", "package-author"), settings=settings
+        )
+        viewer = CreativeCatalog(
+            session, principal("package-viewer", "package-viewer"), settings=settings
+        )
+        tool = await author.create(
+            CreativeDraftIn(
+                kind="tool_api",
+                title="Portable",
+                summary="Example",
+                manifest={"url": "https://example.com/api"},
+            )
+        )
+        with pytest.raises(CreativeError):
+            await release_package(viewer, tool.id)
+        tool = await author.publish(tool.id, tool.revision)
+        output = io.BytesIO()
+        with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr(
+                "SKILL.md", "---\nname: portable-skill\ndescription: Example\n---\n# Example\n"
+            )
+            archive.writestr("assets/reference.txt", "complete reference")
+        skill = await author.create(
+            CreativeDraftIn(kind="skill", title="Portable skill", summary="Example")
+        )
+        skill = await author.upload_skill(
+            skill.id,
+            skill.revision,
+            UploadFile(filename="fixture.zip", file=io.BytesIO(output.getvalue())),
+        )
+        skill = await author.publish(skill.id, skill.revision)
+        bundle = await author.create(
+            CreativeDraftIn(
+                kind="bundle",
+                title="Portable bundle",
+                summary="Example",
+                components=[tool.current_release_id, skill.current_release_id],
+            )
+        )
+        bundle = await author.publish(bundle.id, bundle.revision)
+        package = await release_package(viewer, bundle.current_release_id)
+        assert len(package.parts) == 2
+        raw = base64.b64decode(package.parts[1].archive_base64)
+        assert hashlib.sha256(raw).hexdigest() == package.parts[1].archive_sha256
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            assert archive.read("assets/reference.txt") == b"complete reference"
+        assert (
+            await release_package(viewer, bundle.current_release_id)
+        ).model_dump() == package.model_dump()
+        assert "skill_path" not in package.model_dump_json()
+        await author.withdraw(tool.id, tool.revision)
+        with pytest.raises(CreativeError):
+            await release_package(viewer, bundle.current_release_id)

@@ -1168,3 +1168,7 @@ SVG 先通过已有预览转换；动画图片读取第一帧。需要公共文�
 `GET /v1/files/{asset_id}/media-info` 按当前 Workspace 校验素材，返回 `container`、`codec`、`pixel_format`（可空）以及 `alpha_channel`（`present` / `absent` / `unknown`）。WebM 的 `alpha_mode=1` 优先于普通 YUV 像素格式；通道存在不代表抠图质量已通过。文件不存在或跨空间返回 404，非视频或探测失败返回 422；只读探测最长 30 秒，不改变项目或素材 revision。
 
 视频节点的 GIF 上传仍通过 `/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/output-uploads` 提交文件及 `expected_revision`，原输出 `asset_id` 为黑底 MP4，输出历史的可空 `inspection_asset_id` 指向透明 WebM。两份素材与版本原子保存；下载、引用、取帧和自动验收沿用 `asset_id`。检查素材参与引用保护与项目快照，旧历史／快照缺少该字段时按空值处理。前端衬底颜色仅属于预览，不改变媒体内容。
+
+### 创意工坊独立安装包
+
+`GET /v1/creative-workshop/releases/{release_id}/package` 要求 `content.read`，返回 `schema_version=1`、`release_id` 与 `parts`；每项包含公开 `release`、可选 `archive_base64` 及归档 SHA256。方案展开固定依赖版本，不嵌套；已撤回版本或依赖拒绝下载。只传公开内容，不调用原站安装接口。Skill ZIP 上限 20 MiB，总响应内容上限 60 MiB。

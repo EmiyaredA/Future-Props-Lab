@@ -307,6 +307,7 @@ OPERATIONS: dict[str, tuple[tuple[str, str], ...]] = {
         ("GET", "/v1/creative-workshop/items/{item_id}/cover"),
         ("GET", "/v1/creative-workshop/releases/{release_id}"),
         ("GET", "/v1/creative-workshop/releases/{release_id}/cover"),
+        ("GET", "/v1/creative-workshop/releases/{release_id}/package"),
         ("GET", "/v1/amadeus/conversations/{conversation_id}/files"),
         ("GET", "/v1/amadeus/operations"),
         ("POST", "/v1/amadeus/operations/read"),

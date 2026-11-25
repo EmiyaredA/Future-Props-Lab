@@ -9,6 +9,7 @@ AUTHOR_OPERATIONS = frozenset(
         ("GET", ITEM),
         ("GET", ITEM + "/{item_id}"),
         ("GET", "/v1/creative-workshop/releases/{release_id}"),
+        ("GET", "/v1/creative-workshop/releases/{release_id}/package"),
         ("POST", ITEM),
         ("POST", ITEM + "/from-integration"),
         ("PATCH", ITEM + "/{item_id}"),

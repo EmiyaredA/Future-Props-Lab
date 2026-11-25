@@ -630,6 +630,13 @@
     "verification": "named-operation-contract"
   },
   {
+    "http": "GET /v1/creative-workshop/releases/{release_id}/package",
+    "sdk": "client.creative_workshop.download_package",
+    "document": "/docs.html?page=sdk-reference-creative-workshop#download-package",
+    "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
+    "verification": "named-operation-contract"
+  },
+  {
     "http": "PATCH /v1/creative-workshop/items/{item_id}",
     "sdk": "client.creative_workshop.update_item",
     "document": "/docs.html?page=sdk-reference-creative-workshop#update-item",
@@ -889,6 +896,13 @@
     "verification": "named-operation-contract"
   },
   {
+    "http": "GET /v1/file-library/content-audits/{operation_id}",
+    "sdk": "client.files.get_file_content_audit",
+    "document": "/docs.html?page=sdk-reference-files#get-file-content-audit",
+    "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
+    "verification": "named-operation-contract"
+  },
+  {
     "http": "GET /v1/file-library/folder-exports",
     "sdk": "client.files.export_library_folder_archive",
     "document": "/docs.html?page=sdk-reference-files#export-library-folder-archive",
@@ -973,6 +987,34 @@
     "verification": "named-operation-contract"
   },
   {
+    "http": "POST /v1/file-library/content-audits",
+    "sdk": "client.files.create_file_content_audit",
+    "document": "/docs.html?page=sdk-reference-files#create-file-content-audit",
+    "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
+    "verification": "named-operation-contract"
+  },
+  {
+    "http": "POST /v1/file-library/content-audits/{operation_id}/clean",
+    "sdk": "client.files.clean_file_duplicate_group",
+    "document": "/docs.html?page=sdk-reference-files#clean-file-duplicate-group",
+    "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
+    "verification": "named-operation-contract"
+  },
+  {
+    "http": "POST /v1/file-library/content-audits/{operation_id}/prepare",
+    "sdk": "client.files.prepare_file_duplicate_group",
+    "document": "/docs.html?page=sdk-reference-files#prepare-file-duplicate-group",
+    "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
+    "verification": "named-operation-contract"
+  },
+  {
+    "http": "POST /v1/file-library/content-audits/{operation_id}/restore",
+    "sdk": "client.files.restore_file_duplicate_group",
+    "document": "/docs.html?page=sdk-reference-files#restore-file-duplicate-group",
+    "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
+    "verification": "named-operation-contract"
+  },
+  {
     "http": "POST /v1/file-library/folder-archive-imports",
     "sdk": "client.files.import_library_folder_archive",
     "document": "/docs.html?page=sdk-reference-files#import-library-folder-archive",
@@ -1004,6 +1046,13 @@
     "http": "POST /v1/files",
     "sdk": "client.files.upload_file",
     "document": "/docs.html?page=sdk-reference-files#upload-file",
+    "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
+    "verification": "named-operation-contract"
+  },
+  {
+    "http": "POST /v1/files/content-identities",
+    "sdk": "client.files.inspect_file_content_identities",
+    "document": "/docs.html?page=sdk-reference-files#inspect-file-content-identities",
     "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
     "verification": "named-operation-contract"
   },
@@ -3689,6 +3738,13 @@
     "verification": "named-operation-contract"
   },
   {
+    "http": "GET /v1/visual-workshop/material-usage",
+    "sdk": "client.visual.get_visual_material_usage",
+    "document": "/docs.html?page=sdk-reference-visual#get-visual-material-usage",
+    "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
+    "verification": "named-operation-contract"
+  },
+  {
     "http": "GET /v1/visual-workshop/projects",
     "sdk": "client.visual.list_projects",
     "document": "/docs.html?page=sdk-reference-visual#list-projects",
@@ -3794,6 +3850,13 @@
     "verification": "named-operation-contract"
   },
   {
+    "http": "POST /v1/visual-workshop/asset-card-links",
+    "sdk": "client.visual.inspect_visual_asset_card_links",
+    "document": "/docs.html?page=sdk-reference-visual#inspect-visual-asset-card-links",
+    "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
+    "verification": "named-operation-contract"
+  },
+  {
     "http": "POST /v1/visual-workshop/asset-cards",
     "sdk": "client.visual.create_account_asset_card",
     "document": "/docs.html?page=sdk-reference-visual#create-account-asset-card",
@@ -3881,6 +3944,13 @@
     "http": "POST /v1/visual-workshop/projects/{project_id}/previs-scenes",
     "sdk": "client.visual.create_previs_scene",
     "document": "/docs.html?page=sdk-reference-visual#create-previs-scene",
+    "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
+    "verification": "named-operation-contract"
+  },
+  {
+    "http": "POST /v1/visual-workshop/projects/{project_id}/reference-images",
+    "sdk": "client.visual.register_project_reference_image",
+    "document": "/docs.html?page=sdk-reference-visual#register-project-reference-image",
     "contract_test": "tests/test_python_sdk.py::test_every_named_operation_reaches_declared_http_route",
     "verification": "named-operation-contract"
   },

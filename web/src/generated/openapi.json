@@ -6604,6 +6604,58 @@
         "title": "CreativeItemOut",
         "type": "object"
       },
+      "CreativePackage": {
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/CreativePackagePart"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Parts",
+            "type": "array"
+          },
+          "release_id": {
+            "title": "Release Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "release_id",
+          "parts"
+        ],
+        "title": "CreativePackage",
+        "type": "object"
+      },
+      "CreativePackagePart": {
+        "properties": {
+          "archive_base64": {
+            "default": "",
+            "maxLength": 29360128,
+            "title": "Archive Base64",
+            "type": "string"
+          },
+          "archive_sha256": {
+            "default": "",
+            "title": "Archive Sha256",
+            "type": "string"
+          },
+          "release": {
+            "$ref": "#/components/schemas/CreativeReleaseOut"
+          }
+        },
+        "required": [
+          "release"
+        ],
+        "title": "CreativePackagePart",
+        "type": "object"
+      },
       "CreativePageOut": {
         "properties": {
           "items": {
@@ -48206,6 +48258,48 @@
           }
         },
         "summary": "Release Cover",
+        "tags": [
+          "creative-workshop"
+        ]
+      }
+    },
+    "/v1/creative-workshop/releases/{release_id}/package": {
+      "get": {
+        "operationId": "download_package_v1_creative_workshop_releases__release_id__package_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "release_id",
+            "required": true,
+            "schema": {
+              "title": "Release Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreativePackage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Package",
         "tags": [
           "creative-workshop"
         ]

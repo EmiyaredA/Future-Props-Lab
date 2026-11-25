@@ -71,6 +71,10 @@ class CreativeWorkshop:
         'Release Cover. GET /v1/creative-workshop/releases/{release_id}/cover'
         return self._client._call('GET', '/v1/creative-workshop/releases/{release_id}/cover', parameters=[('release_id', 'path', release_id), ('size', 'query', size)], response_type=Any)
 
+    def download_package(self, *, release_id: str) -> models.CreativePackage:
+        'Download Package. GET /v1/creative-workshop/releases/{release_id}/package'
+        return self._client._call('GET', '/v1/creative-workshop/releases/{release_id}/package', parameters=[('release_id', 'path', release_id)], response_type=models.CreativePackage)
+
 class AsyncCreativeWorkshop:
     def __init__(self, client):
         self._client = client
@@ -134,3 +138,7 @@ class AsyncCreativeWorkshop:
     async def release_cover(self, *, release_id: str, size: Literal[128, 320, 640, 1280] | None | Unset = UNSET) -> Any:
         'Release Cover. GET /v1/creative-workshop/releases/{release_id}/cover'
         return await self._client._call('GET', '/v1/creative-workshop/releases/{release_id}/cover', parameters=[('release_id', 'path', release_id), ('size', 'query', size)], response_type=Any)
+
+    async def download_package(self, *, release_id: str) -> models.CreativePackage:
+        'Download Package. GET /v1/creative-workshop/releases/{release_id}/package'
+        return await self._client._call('GET', '/v1/creative-workshop/releases/{release_id}/package', parameters=[('release_id', 'path', release_id)], response_type=models.CreativePackage)

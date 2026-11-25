@@ -319,6 +319,10 @@
     "method": "release_cover",
     "resource": "creative_workshop"
   },
+  "GET /v1/creative-workshop/releases/{release_id}/package": {
+    "method": "download_package",
+    "resource": "creative_workshop"
+  },
   "GET /v1/demo-services/tools/{tool}": {
     "method": "example_tool",
     "resource": "demo_calls"

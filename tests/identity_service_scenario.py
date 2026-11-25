@@ -171,6 +171,22 @@ async def creative_catalog(browser, unsafe, owner):
         assert first.status_code == 201, first.text
         repeated = await client.post(SOURCE_PATH, content=source_body, headers=source_headers)
         assert repeated.json() == first.json() and len(source_reads) == 1
+        publish_path = ITEM + "/" + first.json()["id"] + "/publish"
+        published = await client.post(
+            publish_path,
+            json={"expected_revision": first.json()["revision"]},
+            headers={HEADER: await assertion("POST", publish_path)},
+        )
+        assert published.status_code == 200, published.text
+        package_path = (
+            "/v1/creative-workshop/releases/" + published.json()["current_release_id"] + "/package"
+        )
+        assert (await client.get(package_path)).status_code == 401
+        package = await client.get(
+            package_path, headers={HEADER: await assertion("GET", package_path)}
+        )
+        assert package.status_code == 200, package.text
+        assert package.json()["parts"][0]["release"]["author_name"] == "Identity Admin"
 
     lookup = {
         "assertion": token,

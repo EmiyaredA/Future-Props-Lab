@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "openapi_sha256": "8c05163c12993e8ae45cdbf04e12e61765dcd260a5df52ab4bc01ab213675875",
+  "openapi_sha256": "2b4cdb1e3260912e922af77b5d1780c891472ac2a055636454c5419d07f766f8",
   "operations": [
     {
       "service": "identity",
@@ -673,6 +673,12 @@
       "method": "GET",
       "path": "/v1/creative-workshop/releases/{release_id}/cover",
       "operation_id": "release_cover_v1_creative_workshop_releases__release_id__cover_get"
+    },
+    {
+      "service": "creative",
+      "method": "GET",
+      "path": "/v1/creative-workshop/releases/{release_id}/package",
+      "operation_id": "download_package_v1_creative_workshop_releases__release_id__package_get"
     },
     {
       "service": "models",

@@ -1638,6 +1638,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/creative-workshop/releases/{release_id}/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Package */
+        get: operations["download_package_v1_creative_workshop_releases__release_id__package_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/demo-services/model/chat/completions": {
         parameters: {
             query?: never;
@@ -10712,6 +10729,33 @@ export interface components {
             updated_at: string;
             /** Version */
             version: number | null;
+        };
+        /** CreativePackage */
+        CreativePackage: {
+            /** Parts */
+            parts: components["schemas"]["CreativePackagePart"][];
+            /** Release Id */
+            release_id: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+        };
+        /** CreativePackagePart */
+        CreativePackagePart: {
+            /**
+             * Archive Base64
+             * @default
+             */
+            archive_base64: string;
+            /**
+             * Archive Sha256
+             * @default
+             */
+            archive_sha256: string;
+            release: components["schemas"]["CreativeReleaseOut"];
         };
         /** CreativePageOut */
         CreativePageOut: {
@@ -27928,6 +27972,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_package_v1_creative_workshop_releases__release_id__package_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                release_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreativePackage"];
                 };
             };
             /** @description Validation Error */

@@ -1331,3 +1331,5 @@ Web 通用 UI 验收放在 `web/tests/shared/`，API、SSE、下载与传输验�
 ## DSH-FPL 存储交接
 
 `scripts/storage_transfer/` 拥有显式停写、恢复、范围统计和公开快照命令。`studio/assembly/independent/storage_export.py` 明确列出各提供方的表声明和素材/渲染闭包；`storage_completion.py` 只消费公开快照，补齐去重与项目关联依赖。`studio/runtime/database/storage_bundle.py` 提供只读查询、私有清单和有界原件复制，不打开目标数据库。操作流程见 [DSH-FPL 交接](../operations/dsh-storage-transfer.md)。
+
+创意工坊 `apps/creative_workshop/packages.py` 提供公开固定版本与有界 Skill 归档，线协议归 `contracts/creative_workshop/package.py`；HTTP 装配沿用创意工坊目录。

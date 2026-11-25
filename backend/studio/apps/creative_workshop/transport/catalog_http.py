@@ -18,6 +18,7 @@ from studio.contracts.creative_workshop.catalog import (
     CreativeStdioSetupIn,
 )
 from studio.contracts.creative_workshop.errors import CreativeError, CreativeFileError
+from studio.contracts.creative_workshop.package import CreativePackage
 from studio.contracts.integrations.errors import IntegrationValidationError
 from studio.runtime.files.image_sizes import ThumbnailSize
 from studio.runtime.files.raster import RasterPreviewError
@@ -88,6 +89,20 @@ async def get_release(
             release_id
         )
     except CreativeError as exc:
+        _raise(exc)
+
+
+@catalog_router.get("/releases/{release_id}/package", response_model=CreativePackage)
+async def download_package(
+    request: Request, session: SessionDep, principal: StudioAuth, release_id: str
+):
+    from studio.apps.creative_workshop.packages import release_package
+
+    try:
+        return await release_package(
+            request.app.state.creative_catalog(request, session, principal), release_id
+        )
+    except (CreativeError, CreativeFileError) as exc:
         _raise(exc)
 
 

@@ -1063,6 +1063,16 @@ class CreativeItemOut(WireModel):
     updated_at: str = Field(default=..., alias='updated_at')
     version: int | None = Field(default=..., alias='version')
 
+class CreativePackage(WireModel):
+    parts: list[CreativePackagePart] = Field(default=..., alias='parts', min_length=1, max_length=30)
+    release_id: str = Field(default=..., alias='release_id')
+    schema_version: Literal[1] = Field(default=1, alias='schema_version')
+
+class CreativePackagePart(WireModel):
+    archive_base64: str = Field(default='', alias='archive_base64', max_length=29360128)
+    archive_sha256: str = Field(default='', alias='archive_sha256')
+    release: CreativeReleaseOut = Field(default=..., alias='release')
+
 class CreativePageOut(WireModel):
     items: list[CreativeItemOut] = Field(default=..., alias='items')
     next_cursor: str | None = Field(default=None, alias='next_cursor')
@@ -6754,6 +6764,8 @@ CreativeInstallPartOut.model_rebuild()
 CreativeInstallPreviewIn.model_rebuild()
 CreativeInstallPreviewOut.model_rebuild()
 CreativeItemOut.model_rebuild()
+CreativePackage.model_rebuild()
+CreativePackagePart.model_rebuild()
 CreativePageOut.model_rebuild()
 CreativeReleaseOut.model_rebuild()
 CreativeRevisionIn.model_rebuild()
