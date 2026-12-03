@@ -239,7 +239,7 @@ export function safeReadPath(value: unknown) {
   const resolved = new URL(path, window.location.origin);
   if (
     resolved.origin !== window.location.origin ||
-    !/^\/v1\/(video-editor|visual-workshop|thought-workshop|presentation-workshop|galgame-workshop|audio-annotation|director-desk|motion-compositor)(?:\/[a-zA-Z0-9_/?=&.%-]*)?$/.test(
+    !/^\/v1\/(video-editor|visual-workshop|thought-workshop|presentation-workshop|galgame-workshop|audio-annotation|director-desk)(?:\/[a-zA-Z0-9_/?=&.%-]*)?$/.test(
       path,
     ) ||
     resolved.pathname !== path.split("?", 1)[0]

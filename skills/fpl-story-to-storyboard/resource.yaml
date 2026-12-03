@@ -1,0 +1,33 @@
+{
+  "id": "fpl-story-to-storyboard",
+  "name": "故事转剧本与分镜",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "将故事、梗概或已有剧本整理为视觉创作工坊中的场景、角色／道具需求和逐镜分镜，保留原文追溯、镜头连续性与制作可行性；适用于故事规划及分镜修订。",
+  "license": "MIT",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "LICENSE",
+    "SKILL.md",
+    "references/storyboard-example.json",
+    "references/workshop-access.md"
+  ],
+  "tags": [
+    "官方基础",
+    "视觉创作",
+    "剧本",
+    "分镜"
+  ],
+  "targets": [
+    "视觉创作工坊"
+  ],
+  "origin": "Future Props Lab 原创官方基础 Skill",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [
+    "LICENSE"
+  ],
+  "license_notes": "本目录为原创指导与合成示例，按仓库 MIT 许可；外部文档仅链接引用，不随包复制。"
+}

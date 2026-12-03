@@ -1,5 +1,6 @@
-import { createPortal } from "react-dom";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { apiErrorMessage } from "@platform/api/errors";
+import { useAccountPermission } from "@platform/auth/AccountAccess";
+import { CustomSelect } from "@shared/ui/CustomSelect";
 import { useQuery } from "@tanstack/react-query";
 import {
   Clapperboard,
@@ -10,17 +11,17 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { useAccountPermission } from "@platform/auth/AccountAccess";
-import { apiErrorMessage } from "@platform/api/errors";
-import { CustomSelect } from "@shared/ui/CustomSelect";
-import { createSceneDocument } from "../../../../vendor/toonflow/trumanScene";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   mountTrumanMap,
   scriptSetOptions,
   type SceneDocument,
   type TrumanHostProps,
 } from "../../../../vendor/toonflow/trumanHost";
+import { createSceneDocument } from "../../../../vendor/toonflow/trumanScene";
 import { getScript, scriptKey, type ScriptSeed } from "../creative/api";
+import "../creative/creative.css";
 import {
   analyzeScript,
   analyzeWithRules,
@@ -29,7 +30,6 @@ import {
 } from "../creative/scriptAnalysis";
 import { TextModelSelect } from "../creative/TextModelSelect";
 import { createPrevis, type PrevisScene } from "./api";
-import "../creative/creative.css";
 import "./script-previs-draft.css";
 
 function transcriptFromAnalysis(raw: string, result: ScriptAnalysis) {
@@ -124,15 +124,25 @@ export default function ScriptPrevisDraft({
   });
   const scenes =
     script.data?.episodes.flatMap((episode) =>
-      episode.scenes.map((scene) => ({
-        scene,
-        label: `${episode.title} / ${scene.title}`,
-      })),
+      episode.scenes.flatMap((group) =>
+        group.shots.map((scene) => ({
+          scene,
+          context: group,
+          label: `${episode.title} / ${group.title} / ${scene.title}`,
+        })),
+      ),
     ) ?? [];
   const selected =
     scenes.find((entry) => entry.scene.id === chosen)?.scene ??
     (seed?.scene.id === chosen ? seed.scene : undefined);
-  const raw = mode === "script" && selected ? scriptText(selected) : paste;
+  const raw =
+    mode === "script" && selected
+      ? scriptText(
+          selected,
+          scenes.find((entry) => entry.scene.id === selected.id)?.context ??
+            seed?.context,
+        )
+      : paste;
   const source =
     mode === "script" && selected && script.data
       ? { scene_id: selected.id, revision: script.data.revision }

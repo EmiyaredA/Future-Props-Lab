@@ -15,18 +15,21 @@ from studio.apps.visual_workshop.acceptance.models import (
     NodeAcceptanceBinding,
 )
 from studio.apps.visual_workshop.acceptance.snapshots import acceptance_records
+from studio.apps.visual_workshop.creation_links.models import VisualCreationLinks
 from studio.apps.visual_workshop.creative_assets import (
     MODEL_MIME,
     remap_scene_models,
     scene_model_assets,
 )
 from studio.apps.visual_workshop.creative_snapshots import import_creative_workflow
+from studio.apps.visual_workshop.outputs.input_revision import input_asset_ids
 from studio.apps.visual_workshop.outputs.models import VisualNodeOutput
 from studio.apps.visual_workshop.outputs.snapshots import import_outputs
 from studio.apps.visual_workshop.previs_scenes import import_scenes
 from studio.apps.visual_workshop.project_values import project_out
 from studio.apps.visual_workshop.schemas.workshop import (
     VisualCanvasDocumentPutIn,
+    VisualProjectDesignWarning,
     VisualProjectSnapshotImportOut,
     VisualWorkshopProjectCreateIn,
     default_material_categories,
@@ -42,6 +45,7 @@ from studio.apps.visual_workshop.storage.models import (
     VisualAssetCard,
     VisualCanvasDocument,
     VisualPrevisScene,
+    VisualProjectSetting,
     VisualScript,
     VisualWorkshopProject,
 )
@@ -59,6 +63,8 @@ OWNED_RECORDS = {
         VisualScript,
         VisualStoryboard,
         VisualAssetCard,
+        VisualProjectSetting,
+        VisualCreationLinks,
         VisualPrevisScene,
         VisualNodeOutput,
         NodeAcceptanceBinding,
@@ -124,7 +130,8 @@ class SnapshotResult(BaseModel):
 
 
 class SnapshotValues:
-    def __init__(self, staged):
+    def __init__(self, staged, *, preserve_bindings=False):
+        self.preserve_bindings = preserve_bindings
         payload = staged.project
         if payload.get("schema_version") != 1 or not isinstance(payload.get("project"), dict):
             raise ProjectSnapshotError("project.json 不是受支持的视觉工坊快照")
@@ -161,13 +168,39 @@ class SnapshotValues:
             raise ProjectSnapshotError("视觉项目快照结构或关联无效") from exc
 
     def _build(self, owner, project_id, asset_ids, model_ids):
-        nodes, edges, warnings = remap_canvas(self.canvas, asset_ids, model_ids, self.references)
+        nodes, edges, warnings = remap_canvas(
+            self.canvas,
+            asset_ids,
+            model_ids,
+            self.references,
+            preserve_bindings=self.preserve_bindings,
+        )
+        if self.preserve_bindings and self.creative.get("copy_scope") == "design-v1":
+            warnings.extend(
+                VisualProjectDesignWarning.model_validate(item)
+                for item in self.creative.get("copy_warnings", [])
+            )
         original_nodes = [node["id"] for node in nodes]
-        outputs = import_outputs(self.outputs, nodes, edges, asset_ids, project_id)
+        outputs = import_outputs(
+            self.outputs,
+            nodes,
+            edges,
+            asset_ids,
+            project_id,
+            model_ids=model_ids,
+            preserve_bindings=self.preserve_bindings,
+        )
+        if self.preserve_bindings:
+            for output in outputs:
+                output.generation_task_id = None
         metadata = {asset_ids[row["id"]]: row for row in self.assets}
         validate_output_media(outputs, metadata)
         creative, creative_assets, models = import_creative_workflow(
-            self.creative, owner, project_id, asset_ids
+            self.creative,
+            owner,
+            project_id,
+            asset_ids,
+            preserve_bindings=self.preserve_bindings,
         )
         if any(metadata[asset]["media_kind"] != kind for asset, kind in creative_assets.items()):
             raise ProjectSnapshotError("设定卡引用的素材类型不匹配")
@@ -179,8 +212,66 @@ class SnapshotValues:
         node_ids = dict(zip(original_nodes, [node["id"] for node in nodes], strict=True))
         scene_keys = [new_id() for _ in self.scenes]
         scene_ids = dict(zip(self.creative.get("previs_scene_ids", []), scene_keys, strict=False))
-        storyboard, _detached = import_storyboard(self.creative, project_id, node_ids, scene_ids)
-        _detached |= bool(self.creative.get("creation_links"))
+        storyboard, _detached = import_storyboard(
+            self.creative,
+            project_id,
+            node_ids,
+            scene_ids,
+            preserve_bindings=self.preserve_bindings,
+        )
+        links = self.creative.get("creation_links")
+        if self.preserve_bindings and links:
+            creative.append(
+                VisualCreationLinks(
+                    project_id=project_id,
+                    scenes=[
+                        {
+                            **item,
+                            "previs_scene_id": scene_ids.get(
+                                item["previs_scene_id"], item["previs_scene_id"]
+                            ),
+                        }
+                        for item in links["scenes"]
+                    ],
+                    objects=[
+                        {
+                            **item,
+                            "previs_scene_id": scene_ids.get(
+                                item["previs_scene_id"], item["previs_scene_id"]
+                            ),
+                        }
+                        for item in links["objects"]
+                    ],
+                    revision=0,
+                )
+            )
+        elif links:
+            _detached = True
+        script_cards_detached = any(
+            scene.get("scene_card_id")
+            or scene.get("character_card_ids")
+            or scene.get("prop_card_ids")
+            or scene.get("character_bindings")
+            or scene.get("prop_bindings")
+            or any(
+                block.get("speaker_card_id")
+                for shot in scene.get("shots", [])
+                for block in shot.get("blocks", [])
+            )
+            for episode in (self.creative.get("script") or {}).get("episodes", [])
+            for scene in episode.get("scenes", [])
+        )
+        if not self.preserve_bindings and (
+            script_cards_detached
+            or any(item.get("card_id") for item in self.creative.get("project_settings", []))
+        ):
+            warnings.append(
+                ProjectSnapshotImportWarning(
+                    code="storyboard_cards_detached",
+                    field="script.episodes.scenes",
+                    message="剧本与 Block 已导入；账号素材关联需要在目标项目重新选择。",
+                )
+            )
         if storyboard:
             creative.append(storyboard)
         if _detached:
@@ -207,6 +298,7 @@ class SnapshotValues:
                 node["approved"] = False
         canvas = VisualCanvasDocument(
             project_id=project_id,
+            project_card_ids=(self.canvas.project_card_ids or []) if self.preserve_bindings else [],
             nodes=nodes,
             edges=edges,
             groups=[
@@ -251,7 +343,7 @@ class SnapshotValues:
                     for phase in ([canvas, *outputs, *scenes, *creative], *acceptance)
                 ],
             ),
-            canvas_asset_ids(nodes) | output_references(outputs) | creative_assets | models,
+            canvas_asset_ids(nodes) | output_references(outputs) | set(creative_assets) | models,
             acceptance_references(acceptance),
         )
 
@@ -274,6 +366,7 @@ def output_references(outputs):
             row.asset_id,
             row.inspection_asset_id,
             *(item.get("asset_id") for item in row.input_snapshot),
+            *input_asset_ids(row.input_revision),
         )
         if identity
     }

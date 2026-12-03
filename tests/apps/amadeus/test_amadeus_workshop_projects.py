@@ -1,6 +1,7 @@
 """Verify project discovery and approval against independent workshop services."""
 
 from contextlib import AsyncExitStack
+from pathlib import Path
 from types import SimpleNamespace
 
 import httpx
@@ -12,17 +13,17 @@ from studio.assembly.independent.amadeus.application import (
 from studio.assembly.independent.amadeus.application import (
     create_app as amadeus_app,
 )
-from studio.assembly.independent.interview_assistant.application import (
-    MIGRATIONS as INTERVIEW_MIGRATIONS,
+from studio.assembly.independent.presentation_workshop.application import (
+    MIGRATIONS as PRESENTATION_MIGRATIONS,
 )
-from studio.assembly.independent.interview_assistant.application import (
-    create_app as interview_app,
+from studio.assembly.independent.presentation_workshop.application import (
+    create_app as presentation_app,
 )
-from studio.assembly.independent.motion_compositor.application import (
-    MIGRATIONS as MOTION_MIGRATIONS,
+from studio.assembly.independent.video_editor.application import (
+    MIGRATIONS as VIDEO_MIGRATIONS,
 )
-from studio.assembly.independent.motion_compositor.application import (
-    create_app as motion_app,
+from studio.assembly.independent.video_editor.application import (
+    create_app as video_app,
 )
 from studio.runtime.database.migrations import apply
 from tests.apps.thought_workshop.test_community_asset_protocol import (  # noqa: F401
@@ -33,6 +34,8 @@ from tests.apps.thought_workshop.test_community_asset_protocol import (  # noqa:
 )
 from tests.integration.test_independent_project_catalog import authorize
 
+CATALOG_ROOT = Path(__file__).resolve().parents[3]
+
 
 async def test_amadeus_reads_two_workshops_and_applies_one_revision_bound_edit(
     scenario,  # noqa: F811
@@ -41,11 +44,11 @@ async def test_amadeus_reads_two_workshops_and_applies_one_revision_bound_edit(
     case = scenario
     services = {
         "amadeus": (amadeus_app, AMADEUS_MIGRATIONS),
-        "interview": (interview_app, INTERVIEW_MIGRATIONS),
-        "motion": (motion_app, MOTION_MIGRATIONS),
+        "presentation": (presentation_app, PRESENTATION_MIGRATIONS),
+        "video": (video_app, VIDEO_MIGRATIONS),
     }
-    projects = "/v1/motion-compositor/projects"
-    rooms = "/v1/interview-assistant/rooms"
+    projects = "/v1/video-editor/projects"
+    rooms = "/v1/presentation-workshop/projects"
     async with AsyncExitStack() as stack:
         asset_authorization = LiveAuthorization(
             service="assets", credential=ASSETS_SECRET, transport=case.mesh
@@ -59,8 +62,13 @@ async def test_amadeus_reads_two_workshops_and_applies_one_revision_bound_edit(
             credential = f"isolated-{service}-workshop-credential-" * 2
             case.identity.state.identity_options["service_credentials"][service] = credential
             options = {
-                "motion": {"run_worker": False, "credential": credential},
+                "video": {
+                    "run_worker": False,
+                    "credential": credential,
+                    "schema_path": CATALOG_ROOT / "web/src/generated/openapi.json",
+                },
                 "amadeus": {"credential": credential},
+                "presentation": {"credential": credential, "run_worker": False},
             }
             app = create_app(
                 state_root=root,
@@ -81,18 +89,25 @@ async def test_amadeus_reads_two_workshops_and_applies_one_revision_bound_edit(
                 **kwargs,
             )
 
-        motion = await send("motion", "POST", projects, json={"title": "Intro effect"})
+        motion = await send("video", "POST", projects, json={"title": "Intro effect"})
         assert motion.status_code == 200, motion.text
         room = await send(
-            "interview",
+            "presentation",
             "POST",
             rooms,
             json={
-                "request_id": "amadeus-workshop-room",
+                "document": {
+                    "version": 3,
+                    "width": 1280,
+                    "height": 720,
+                    "slides": [
+                        {"id": "page-1", "background": "#ffffff", "elements": [], "notes": ""}
+                    ],
+                },
                 "title": "Practice room",
             },
         )
-        assert room.status_code == 201, room.text
+        assert room.status_code == 200, room.text
         project_id, room_id = motion.json()["id"], room.json()["id"]
 
         async def read(operation, arguments=None, *, actor=case):
@@ -105,8 +120,8 @@ async def test_amadeus_reads_two_workshops_and_applies_one_revision_bound_edit(
             )
 
         for operation, identity in (
-            ("motion_compositor.list_projects", project_id),
-            ("interview.list_interview_rooms", room_id),
+            ("video.list_projects", project_id),
+            ("presentation.list_projects", room_id),
         ):
             response = await read(operation)
             assert response.status_code == 200, response.text
@@ -129,8 +144,8 @@ async def test_amadeus_reads_two_workshops_and_applies_one_revision_bound_edit(
         assert login.status_code == 200, login.text
         actor = SimpleNamespace(browser=other, csrf=other.cookies["fpl_csrf"])
         for operation, key, identity in (
-            ("motion_compositor.get_project", "project_id", project_id),
-            ("interview.get_interview_room", "room_id", room_id),
+            ("video.get_project", "project_id", project_id),
+            ("presentation.get_project", "project_id", room_id),
         ):
             args = {"path_params": {key: identity}}
             assert (await read(operation, args)).json()["result"]["id"] == identity
@@ -147,7 +162,7 @@ async def test_amadeus_reads_two_workshops_and_applies_one_revision_bound_edit(
                 "POST",
                 actions,
                 json={
-                    "tool_name": "fpl_operation:motion_compositor.edit_document",
+                    "tool_name": "fpl_operation:video.apply_timeline_operations",
                     "arguments": {
                         "path_params": {"project_id": project_id},
                         "body": {
@@ -178,6 +193,6 @@ async def test_amadeus_reads_two_workshops_and_applies_one_revision_bound_edit(
             assert executed.json()["status"] == expected_status, executed.text
             assert (await send("amadeus", "POST", path + "/execute")).status_code == 409
 
-        document = await send("motion", "GET", f"{projects}/{project_id}/document")
+        document = await send("video", "GET", f"{projects}/{project_id}/timeline")
         assert document.json()["revision"] == 1
         assert document.json()["document"]["settings"]["backgroundColor"] == "#112233"

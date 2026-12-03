@@ -1,10 +1,10 @@
+import { relativeTime } from "@shared/lib/date";
 import type { ReactNode } from "react";
 import {
   ProjectCoverPreview,
-  type ProjectPreview,
   type PreviewRenderer,
+  type ProjectPreview,
 } from "./ProjectCoverPreview";
-import { relativeTime } from "@shared/lib/date";
 
 export type ProjectLibraryItem = {
   id: string;

@@ -36,14 +36,12 @@ WEB_APP_UNITS = (
     "presentation-workshop",
     "thought-workshop",
     "video-editor",
-    "motion-compositor",
     "visual-workshop",
     "director-desk",
 )
 # Only explicit public handoffs may cross app boundaries.
 ALLOWED_APP_HANDOFFS = {
     ("video-editor", "visual-workshop"),
-    ("motion-compositor", "video-editor"),
 }
 
 FORBIDDEN_BACKEND_DIRECTORIES = {"domain", "platform", "product", "services"}

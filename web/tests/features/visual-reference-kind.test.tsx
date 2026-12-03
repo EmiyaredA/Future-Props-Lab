@@ -102,6 +102,7 @@ test("card links follow resolved edge assets and retain all explicit association
     edges: [],
     removeEdge: () => {},
     replaceEdges: () => {},
+    replaceNodeInput: async () => {},
   };
   const input = {
     key: "edge:source",
@@ -175,6 +176,7 @@ test("manually selected assets retain project node card associations without inp
     edges: [],
     removeEdge: () => {},
     replaceEdges: () => {},
+    replaceNodeInput: async () => {},
   };
   expect(referenceCardIdsForInputs({ referenceContext })).toEqual({
     "manual-role": ["character", "prop"],

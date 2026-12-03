@@ -20,6 +20,13 @@ export const getMe = async () => unwrap(await requestCurrentSession());
 export const login = async (username: string, password: string) =>
   unwrap(await api.POST("/v1/auth/login", { body: { username, password } }));
 
+export const loginLocally = async () =>
+  unwrap(
+    await api.POST("/v1/auth/local-login", {
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+
 export const logout = async () => unwrap(await api.POST("/v1/auth/logout"));
 
 export const changePassword = async (

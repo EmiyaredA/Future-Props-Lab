@@ -10,6 +10,11 @@ from studio.apps.asset_library.clients.project_reveal_http import (
 from studio.apps.visual_workshop.canvas_documents import VisualCanvasError
 from studio.apps.visual_workshop.canvas_writes import PREFIX, CanvasWrites
 from studio.apps.visual_workshop.project_deletion import ProjectDeletion
+from studio.apps.visual_workshop.project_deletion_cards import (
+    ProjectDeletionCards,
+    ProjectDeletionImpact,
+    ProjectDeletionIn,
+)
 from studio.apps.visual_workshop.projects import Projects
 from studio.apps.visual_workshop.schemas.operations import VisualOperationsIn
 from studio.apps.visual_workshop.schemas.workshop import (
@@ -20,6 +25,7 @@ from studio.apps.visual_workshop.schemas.workshop import (
     VisualWorkshopProjectOut,
     VisualWorkshopProjectPatchIn,
 )
+from studio.apps.visual_workshop.transport.creative_asset_scope import creative_asset_inspection
 from studio.assembly.independent.asset_references import reference_lifespan
 from studio.contracts.asset_library.project_snapshots import ProjectFolderOpenOut
 from studio.runtime.database.operation_receipts import OperationError
@@ -71,9 +77,24 @@ async def delete_project(
     owner_user_id: OwnerDep,
     project_id: str,
     expected_revision: int = Query(ge=0),
+    body: ProjectDeletionIn | None = None,
 ) -> dict[str, bool]:
-    await ProjectDeletion(request, session, owner_user_id).delete(project_id, expected_revision)
+    await ProjectDeletion(request, session, owner_user_id).delete(
+        project_id, expected_revision, body
+    )
     return {"deleted": True}
+
+
+@router.get("/{project_id}/deletion-impact", response_model=ProjectDeletionImpact)
+async def project_deletion_impact(
+    request: Request,
+    session: SessionDep,
+    owner_user_id: OwnerDep,
+    project_id: str,
+):
+    return await ProjectDeletionCards(session, owner_user_id).preview(
+        project_id, creative_asset_inspection(request, session, owner_user_id)
+    )
 
 
 @router.get("/{project_id}/canvas", response_model=VisualCanvasDocumentOut)

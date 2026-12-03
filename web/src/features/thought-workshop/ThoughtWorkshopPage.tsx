@@ -1,4 +1,11 @@
 import {
+  type ComponentProps,
+  lazy as lazyHome,
+  Suspense as HomeSuspense,
+} from "react";
+import { WorkshopLanding } from "@shared/ui/workshop-home/WorkshopLanding";
+const ImportedHome = lazyHome(() => import("./home/ThoughtHome"));
+import {
   assistantElementSource,
   useAssistantElements,
 } from "@platform/assistantElements";
@@ -80,7 +87,7 @@ type Input = {
   initial?: string;
   apply: (value: string) => Promise<unknown>;
 };
-export function ThoughtWorkshopPage({
+function ThoughtWorkshopPageContent({
   page,
   projectId,
   noteId,
@@ -901,5 +908,23 @@ export function ThoughtWorkshopPage({
         }}
       />
     </div>
+  );
+}
+
+export function ThoughtWorkshopPage(
+  props: ComponentProps<typeof ThoughtWorkshopPageContent>,
+) {
+  if (
+    props.projectId ||
+    props.noteId ||
+    props.page !== "thought-workshop-notes"
+  )
+    return <ThoughtWorkshopPageContent {...props} />;
+  return (
+    <HomeSuspense fallback={<p role="status">正在打开工坊…</p>}>
+      <WorkshopLanding home={ImportedHome} utilities={props.utilityBar}>
+        <ThoughtWorkshopPageContent {...props} />
+      </WorkshopLanding>
+    </HomeSuspense>
   );
 }

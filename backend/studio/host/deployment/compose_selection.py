@@ -15,9 +15,7 @@ SERVICE_FILES = (
     ("spreadsheet", ("spreadsheet",)),
     ("annotation", ("annotation",)),
     ("video", ("video",)),
-    ("motion", ("motion",)),
     ("director", ("director",)),
-    ("interview", ("interview",)),
     ("tools", ("tools",)),
     ("amadeus", ("amadeus",)),
     ("agent-runtime", ("agent-runtime",)),
@@ -55,7 +53,6 @@ FEATURE_FILES = (
         ("FPL_VIDEO_SEGMENT_VISUAL_KEY", "FPL_VISUAL_SEGMENT_ASSETS_KEY"),
     ),
     ("tools-native", ("tools",), ("FPL_TOOLS_NATIVE_CONFIG",)),
-    ("interview-native", ("interview",), ("FPL_INTERVIEW_NATIVE_OPTIONS",)),
     ("amadeus-native", ("amadeus",), ("FPL_AMADEUS_NATIVE_CONFIG",)),
 )
 

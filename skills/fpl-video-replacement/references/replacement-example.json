@@ -1,0 +1,65 @@
+{
+  "example_only": true,
+  "record_type": "replacement-production",
+  "source": {
+    "asset_id": "demo-source-video",
+    "revision": 1
+  },
+  "preserve": [
+    "源动作",
+    "源镜头",
+    "源时长",
+    "原音轨"
+  ],
+  "subjects": [
+    {
+      "source_id": "source-A",
+      "visible_anchor": "woman in red coat",
+      "target_id": "demo-character-01",
+      "reference_asset": null
+    },
+    {
+      "source_id": "source-B",
+      "visible_anchor": "man with black hat",
+      "target_id": "demo-character-02",
+      "reference_asset": null
+    }
+  ],
+  "scene_change": {
+    "target": "demo-scene-01",
+    "route_status": "needs_capability_check"
+  },
+  "prop_changes": [
+    {
+      "source_prop": "source-cup",
+      "target": "demo-prop-01",
+      "contact_event": "A 右手递出，B 接稳后 A 松手",
+      "route_status": "needs_capability_check"
+    }
+  ],
+  "shots": [
+    {
+      "shot_id": "s01",
+      "source_range_seconds": [
+        0,
+        8
+      ],
+      "subjects": [
+        "source-A",
+        "source-B"
+      ],
+      "risk": "交叉与递物",
+      "model_route": null,
+      "capability_snapshot": null,
+      "input_references": [],
+      "task_id": null,
+      "candidates": [],
+      "selected_output": null,
+      "review": {
+        "static": "not_checked",
+        "motion": "not_checked",
+        "audio": "not_checked"
+      }
+    }
+  ]
+}

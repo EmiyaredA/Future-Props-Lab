@@ -12,6 +12,8 @@ from studio.apps.visual_workshop.outputs.schemas import (
     VisualNodeOutputCreateIn,
     VisualNodeOutputListOut,
     VisualNodeOutputOut,
+    VisualOutputInputBindingIn,
+    VisualOutputInputCandidatesOut,
 )
 from studio.apps.visual_workshop.schemas.workshop import VisualCanvasDocumentOut
 from studio.apps.visual_workshop.transport.projects_http import canvas_writes
@@ -19,6 +21,42 @@ from studio.apps.visual_workshop.uploads import Uploads
 from studio.runtime.http.dependencies import OwnerDep, SessionDep
 
 router = APIRouter(prefix=PREFIX, tags=["visual-workshop"])
+
+
+@router.get(
+    "/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates",
+    response_model=VisualOutputInputCandidatesOut,
+)
+async def output_input_candidates(
+    project_id: str, node_id: str, output_id: str, session: SessionDep, owner_user_id: OwnerDep
+):
+    try:
+        return await OutputQueries(session, owner_user_id).input_candidates(
+            project_id, node_id, output_id
+        )
+    except OutputError as exc:
+        raise HTTPException(exc.status, {"code": exc.code, "message": str(exc)}) from None
+
+
+@router.put(
+    "/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding",
+    response_model=VisualCanvasDocumentOut,
+)
+async def bind_output_input(
+    request: Request,
+    project_id: str,
+    node_id: str,
+    output_id: str,
+    body: VisualOutputInputBindingIn,
+    session: SessionDep,
+    owner_user_id: OwnerDep,
+):
+    try:
+        return await canvas_writes(request, session, owner_user_id).bind_output_input(
+            project_id, node_id, output_id, body
+        )
+    except OutputError as exc:
+        raise HTTPException(exc.status, {"code": exc.code, "message": str(exc)}) from None
 
 
 @router.get("/{project_id}/nodes/{node_id}/outputs", response_model=VisualNodeOutputListOut)

@@ -1,6 +1,6 @@
 """Publish Galgame originals and their initial Story pins after an exact source decision."""
 
-from studio.apps.asset_library.motion.motion_archives import PortableProjectArchives
+from studio.apps.asset_library.project_archives import PortableProjectArchives
 from studio.apps.asset_library.storage.service_models import (
     AssetReferencePin,
     GalgameArchiveBatch,

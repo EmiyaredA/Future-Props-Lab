@@ -1,12 +1,11 @@
-import type { Dispatch, SetStateAction } from "react";
-import { Focus, Hand, Minus, MousePointer2, Plus } from "lucide-react";
 import type { Viewport } from "@features/visual-workshop/canvas/geometry";
 import type { CanvasTool } from "@features/visual-workshop/canvas/useCanvasPointerInteractions";
+import { Focus, Hand, Minus, MousePointer2, Plus } from "lucide-react";
+import type { Dispatch, SetStateAction } from "react";
 import { CanvasArrangeControls } from "./CanvasArrangeControls";
 import type { CanvasLayoutMode } from "./canvasLayout";
 
 type CanvasViewControlsProps = {
-  assetsOpen: boolean;
   toolMode: CanvasTool;
   setToolMode: Dispatch<SetStateAction<CanvasTool>>;
   viewport: Viewport;
@@ -18,7 +17,6 @@ type CanvasViewControlsProps = {
 };
 
 export function CanvasViewControls({
-  assetsOpen,
   toolMode,
   setToolMode,
   viewport,
@@ -29,10 +27,7 @@ export function CanvasViewControls({
   onArrange,
 }: CanvasViewControlsProps) {
   return (
-    <div
-      className={`canvas-controls${assetsOpen ? " with-assets" : ""}`}
-      aria-label="画布视图控制"
-    >
+    <div className="canvas-controls" aria-label="画布视图控制">
       <div
         className="canvas-control-mode"
         role="group"

@@ -1,3 +1,10 @@
+import {
+  type ComponentProps,
+  lazy as lazyHome,
+  Suspense as HomeSuspense,
+} from "react";
+import { WorkshopLanding } from "@shared/ui/workshop-home/WorkshopLanding";
+const ImportedHome = lazyHome(() => import("./home/PresentationHome"));
 import type { ReactNode } from "react";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { TemplateDesignerPage } from "./master/TemplateDesignerPage";
@@ -17,7 +24,7 @@ import "./presentation-dialog.css";
 import "./master/master.css";
 import "./master/master-studio.css";
 
-export function PresentationWorkshopPage({
+function PresentationWorkshopPageContent({
   utilities,
   projectId,
   templateId,
@@ -98,5 +105,19 @@ export function PresentationWorkshopPage({
       onBack={onBack}
       registerNavigationGuard={registerNavigationGuard}
     />
+  );
+}
+
+export function PresentationWorkshopPage(
+  props: ComponentProps<typeof PresentationWorkshopPageContent>,
+) {
+  if (props.projectId || props.templateId || props.templates)
+    return <PresentationWorkshopPageContent {...props} />;
+  return (
+    <HomeSuspense fallback={<p role="status">正在打开工坊…</p>}>
+      <WorkshopLanding home={ImportedHome} utilities={props.utilities}>
+        <PresentationWorkshopPageContent {...props} />
+      </WorkshopLanding>
+    </HomeSuspense>
   );
 }

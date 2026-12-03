@@ -34,12 +34,6 @@ export const workshopProjects = [
     list: "list_projects",
   },
   {
-    resource: "motion_compositor",
-    app: "motion-compositor",
-    title: "特效制作工坊",
-    list: "list_projects",
-  },
-  {
     resource: "annotation",
     app: "audio-annotation",
     title: "录音标注工坊",
@@ -51,12 +45,6 @@ export const workshopProjects = [
     title: "导演台",
     list: "list_projects",
     paginated: true,
-  },
-  {
-    resource: "interview",
-    app: "interview-assistant",
-    title: "面试助手",
-    list: "list_interview_rooms",
   },
 ] as const;
 

@@ -1,160 +1,252 @@
-.visual-project-workspace .script-page.script-episode-page {
+.visual-project-workspace .visual-script .script-page.script-episode-page {
   display: block;
-  width: min(100%, 1280px);
+  width: min(100%, 1120px);
+  margin: 0;
+  padding: 24px 32px 40px;
 }
+/* Spacing and tonal surfaces establish the reading order without rule lines. */
 .script-episode-overview {
   min-width: 0;
   margin-top: 20px;
 }
 .script-episode-heading {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-bottom: 18px;
-}
-.script-episode-heading h2 {
-  margin: 0;
+  margin: 0 0 16px;
   font-size: 17px;
-  overflow-wrap: anywhere;
-}
-.script-episode-heading :is(span, small) {
-  color: var(--muted);
-}
-.script-episode-heading small {
-  flex-basis: 100%;
 }
 .script-episode-sequence {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  align-items: stretch;
-  gap: 20px 16px;
+  gap: 6px;
+  list-style: none;
   margin: 0;
   padding: 0;
-  list-style: none;
 }
-.script-episode-block {
+.script-episode-row {
   position: relative;
-  display: flex;
-  flex-direction: column;
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-soft);
 }
-.script-episode-block + .script-episode-block::before {
-  content: "→";
-  position: absolute;
-  inset-inline-start: -15px;
-  top: 11px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.script-episode-block-toolbar {
-  display: flex;
+.visual-script .script-shot-row-link {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 16px;
   align-items: center;
-  justify-content: space-between;
-  padding: 6px 10px;
-  min-height: 36px;
+  gap: 8px 14px;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 44px 14px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.visual-script .script-shot-row-link:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--surface-hover) 65%, transparent);
+}
+.script-shot-row-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 .script-episode-number {
-  color: var(--accent-hover);
-  font-size: 13px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-text);
+  font-size: 12px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.script-episode-block-toolbar > div {
-  display: flex;
-  gap: 2px;
-}
-.script-episode-block-toolbar button {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 5px;
-  color: var(--muted);
-  background: transparent;
-}
-.script-episode-block-toolbar button[draggable="true"] {
-  cursor: grab;
-}
-.script-episode-block-toolbar button:hover:not(:disabled) {
-  background: var(--surface-hover);
-  color: var(--text);
-}
-.script-episode-block-toolbar button:disabled {
-  opacity: 0.35;
-}
-.script-episode-thumbnail {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-block: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted);
-}
-.script-episode-thumbnail :is(img, video, .fpl-image-preview) {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.script-episode-block-copy {
-  flex: 1;
-  padding: 12px;
+.script-shot-row-title {
   min-width: 0;
-}
-.script-episode-block-copy h3 {
-  margin: 0 0 6px;
   font-size: 14px;
+  font-weight: 600;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.script-episode-block-copy small {
-  color: var(--muted);
-}
-.script-episode-block-copy p {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  overflow: hidden;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.7;
-  margin: 10px 0 0;
-  font-size: 12px;
-}
-.script-episode-block footer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px 12px;
-}
-.script-episode-block footer span {
-  font-size: 11px;
-  color: var(--muted);
-}
-.script-episode-productions {
-  display: grid;
-  gap: 4px;
-  padding: 0 12px 12px;
-}
-.script-episode-productions button {
-  justify-content: flex-start;
-  min-width: 0;
-}
-.script-episode-productions span {
+.script-shot-row-summary {
+  grid-column: 2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.script-shot-row-arrow {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  color: var(--muted);
+}
+.script-shot-row-references {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+  color: var(--muted);
+}
+.script-shot-row-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.script-shot-setting-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.script-shot-setting-tag svg {
+  flex: none;
+}
+.script-shot-setting-tag > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.visual-script .script-shot-row-menu {
+  position: absolute;
+  right: 4px;
+  top: 12px;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  opacity: 0;
+  background: transparent;
+  border: 0;
+}
+.script-episode-row:is(:hover, :focus-within) .script-shot-row-menu {
+  opacity: 1;
+}
+@media (hover: none) {
+  .visual-script .script-shot-row-menu {
+    opacity: 1;
+  }
 }
 @media (max-width: 700px) {
-  .script-episode-block + .script-episode-block::before {
-    content: "↓";
-    inset-inline-start: 50%;
-    top: -20px;
+  .visual-project-workspace .visual-script .script-page.script-episode-page {
+    padding: 12px;
   }
+  .visual-script .script-shot-row-link {
+    grid-template-columns: 28px minmax(0, 1fr) 16px;
+    padding: 12px 32px 12px 4px;
+    gap: 6px 8px;
+  }
+  .script-episode-number {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+  .script-shot-row-summary {
+    grid-column: 2;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .script-shot-row-arrow {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .script-shot-row-references {
+    grid-column: 2;
+    gap: 6px 10px;
+  }
+}
+.script-breadcrumb,
+.script-scene-order,
+.script-scene-section-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.script-breadcrumb {
+  font-size: 13px;
+  color: var(--muted);
+}
+.script-scene-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.script-scene-details label,
+.script-shot-context label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  min-width: 0;
+}
+.script-scene-details :is(input, select, textarea),
+.script-shot-context select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--surface-soft);
+  font: inherit;
+}
+.script-scene-synopsis {
+  grid-column: 1 / -1;
+}
+.script-scene-synopsis textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.script-scene-details span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.script-scene-section {
+  margin: 20px 0;
+}
+.script-shot-context {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  margin: 14px 0;
+  font-size: 13px;
+}
+.script-shot-context p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.script-directory-list .script-tree-scenes {
+  padding-inline-start: 12px;
+}
+.script-directory-list small {
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .script-scene-details {
+    grid-template-columns: 1fr;
+  }
+  .script-breadcrumb {
+    gap: 3px;
+  }
+}
+
+.visual-previs-scenes li.script-tree-group {
+  display: block;
 }

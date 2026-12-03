@@ -12,6 +12,7 @@ export {
   deleteManagedFile,
   exportLibraryFolderArchive,
   getFiles,
+  getFilePreview,
   getFolders,
   getStorageLayoutStatus,
   importFile,

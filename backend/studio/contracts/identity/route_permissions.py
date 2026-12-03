@@ -24,11 +24,6 @@ OPERATIONS: dict[str, tuple[tuple[str, str], ...]] = {
         ("POST", "/v1/spreadsheet-workshop/projects/{project_id}/operations"),
         ("POST", "/v1/spreadsheet-workshop/imports/preview"),
         ("POST", "/v1/spreadsheet-workshop/imports/{import_id}/confirm"),
-        ("POST", "/v1/interview-assistant/rooms"),
-        ("DELETE", "/v1/interview-assistant/rooms/{room_id}"),
-        ("POST", "/v1/interview-assistant/rooms/{room_id}/materials"),
-        ("POST", "/v1/interview-assistant/rooms/{room_id}/preparations"),
-        ("POST", "/v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/cancel"),
         ("POST", "/v1/thought-workshop/templates"),
         ("PUT", "/v1/thought-workshop/templates/{template_id}"),
         ("DELETE", "/v1/thought-workshop/templates/{template_id}"),
@@ -67,19 +62,6 @@ OPERATIONS: dict[str, tuple[tuple[str, str], ...]] = {
         ("POST", "/v1/amadeus/conversations/{conversation_id}/runs/{run_id}/heartbeat"),
         ("POST", "/v1/amadeus/conversations/{conversation_id}/runs/{run_id}/finish"),
         ("POST", "/v1/amadeus/conversations/{conversation_id}/runs/{run_id}/cancel"),
-        ("POST", "/v1/motion-compositor/projects"),
-        ("POST", "/v1/motion-compositor/projects/snapshot-imports"),
-        ("PATCH", "/v1/motion-compositor/projects/{project_id}"),
-        ("DELETE", "/v1/motion-compositor/projects/{project_id}"),
-        ("POST", "/v1/motion-compositor/projects/{project_id}/document/operations"),
-        ("POST", "/v1/motion-compositor/projects/{project_id}/assets"),
-        ("POST", "/v1/motion-compositor/projects/{project_id}/assets/import"),
-        ("POST", "/v1/motion-compositor/projects/{project_id}/exports"),
-        ("POST", "/v1/motion-compositor/projects/{project_id}/exports/{task_id}/cancel"),
-        (
-            "POST",
-            "/v1/motion-compositor/projects/{project_id}/exports/{task_id}/video-editor-handoffs",
-        ),
         ("POST", "/v1/model-inference/assets"),
         ("POST", "/v1/model-inference/assets/import"),
         ("DELETE", "/v1/model-inference/assets/{asset_id}"),
@@ -274,13 +256,6 @@ OPERATIONS: dict[str, tuple[tuple[str, str], ...]] = {
         ("GET", "/v1/account/directory"),
         ("GET", "/v1/code-agents"),
         ("POST", "/v1/code-agents/detect"),
-        ("GET", "/v1/interview-assistant/executor"),
-        ("GET", "/v1/interview-assistant/rooms"),
-        ("GET", "/v1/interview-assistant/rooms/{room_id}"),
-        ("GET", "/v1/interview-assistant/rooms/{room_id}/materials/{material_id}/download"),
-        ("GET", "/v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/bundle"),
-        ("GET", "/v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/events"),
-        ("GET", "/v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/export"),
         ("GET", "/v1/thought-workshop/search"),
         ("POST", "/v1/thought-workshop/references/resolve"),
         ("GET", "/v1/thought-workshop/notes/{note_id}/backlinks"),
@@ -321,20 +296,6 @@ OPERATIONS: dict[str, tuple[tuple[str, str], ...]] = {
         (
             "GET",
             "/v1/amadeus/conversations/{conversation_id}/skills/{skill_id}/{version}/files/{relative_path}",
-        ),
-        ("GET", "/v1/motion-compositor/import-sources"),
-        ("GET", "/v1/motion-compositor/projects"),
-        ("GET", "/v1/motion-compositor/projects/{project_id}"),
-        ("GET", "/v1/motion-compositor/projects/{project_id}/snapshot"),
-        ("GET", "/v1/motion-compositor/projects/{project_id}/document"),
-        ("GET", "/v1/motion-compositor/projects/{project_id}/assets"),
-        ("GET", "/v1/motion-compositor/projects/{project_id}/assets/{asset_id}/file"),
-        ("GET", "/v1/motion-compositor/projects/{project_id}/preview/frame"),
-        ("GET", "/v1/motion-compositor/projects/{project_id}/exports"),
-        ("GET", "/v1/motion-compositor/projects/{project_id}/exports/{task_id}"),
-        (
-            "GET",
-            "/v1/motion-compositor/projects/{project_id}/exports/{task_id}/download/{format_name}",
         ),
         ("GET", "/v1/thought-workshop/link-preview"),
         ("POST", "/v1/files/{asset_id}/crop"),
@@ -694,6 +655,34 @@ OPERATIONS["configuration.manage"] += (
 
 OPERATIONS["projects.certify"] = (
     ("PATCH", "/v1/account/project-certification/{kind}/{project_id}"),
+)
+
+OPERATIONS["content.read"] += (
+    ("GET", "/v1/visual-workshop/asset-cards/cleanups"),
+    ("GET", "/v1/visual-workshop/asset-cards/cleanups/{request_id}"),
+    ("GET", "/v1/visual-workshop/projects/{project_id}/settings"),
+    ("GET", "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/impact"),
+    ("GET", "/v1/visual-workshop/asset-cards/{card_id}/setting-impact"),
+    ("GET", "/v1/visual-workshop/projects/{project_id}/deletion-impact"),
+    (
+        "GET",
+        "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates",
+    ),
+)
+
+OPERATIONS["content.write"] += (
+    ("POST", "/v1/visual-workshop/asset-cards/archive"),
+    ("POST", "/v1/visual-workshop/asset-cards/deletion-impact"),
+    ("POST", "/v1/visual-workshop/asset-cards/deletions"),
+    ("POST", "/v1/visual-workshop/asset-cards/cleanups/{request_id}/retry"),
+    ("POST", "/v1/visual-workshop/projects/{project_id}/settings"),
+    ("PUT", "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}"),
+    ("POST", "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/association"),
+    (
+        "PUT",
+        "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding",
+    ),
+    ("POST", "/v1/visual-workshop/projects/{project_id}/copies"),
 )
 
 ROUTE_PERMISSIONS = {

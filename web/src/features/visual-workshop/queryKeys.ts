@@ -1,4 +1,5 @@
 export const visualWorkshopQueryKeys = {
+  canvasPrefix: ["visual-workshop-canvas"] as const,
   storyboard: (project: string) => ["visual-storyboard", project] as const,
   previs: (projectId: string) => ["visual-previs-scenes", projectId] as const,
   videoMediaInfo: (assetId: string) =>

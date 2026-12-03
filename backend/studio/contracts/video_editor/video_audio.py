@@ -5,7 +5,7 @@ import re
 from pydantic import BaseModel, ConfigDict, Field
 
 from studio.contracts.asset_library.descriptions import ID
-from studio.contracts.motion_compositor.motion_preview import DIGEST
+from studio.contracts.media_rendering.frame_sources import DIGEST
 from studio.contracts.video_editor.video_assets import SOURCE
 
 AUDIO_SEAMS = "/_internal/v1/video-audio-seams"

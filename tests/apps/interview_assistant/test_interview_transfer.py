@@ -1,42 +1,40 @@
 """Rehearse sealed Interview history, original bytes and first isolated startup."""
 
-import asyncio
 import hashlib
 import json
 import os
 import subprocess
 import sys
-from pathlib import Path
-from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import httpx
-import pytest
 from cryptography.fernet import Fernet
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from scripts.website import legacy_snapshot
 from scripts.website.migrate_interview import transfer_materials
 from scripts.website.migration_transfer import pages, project_datasets, transfer
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from studio.apps.interview_assistant.rooms import Rooms
+from studio.apps.identity.storage.models.accounts import User
+from studio.apps.interview_assistant.files import material_path
 from studio.apps.interview_assistant.storage.migration_materials import PREFIX as ORIGINALS
 from studio.apps.interview_assistant.storage.migrations.registry import MIGRATIONS
-from studio.apps.interview_assistant.storage.models import InterviewPreparation, InterviewRoom
-from studio.assembly.independent.interview_assistant.application import create_app
+from studio.apps.interview_assistant.storage.models import (
+    InterviewMaterial,
+    InterviewPreparation,
+    InterviewRoom,
+)
 from studio.assembly.independent.interview_assistant.maintenance import (
     DATASETS,
     PREFIX,
     RELATIONSHIPS,
 )
-from studio.contracts.gateway.routing import RouteCatalog
-from studio.contracts.interview_assistant.documents import InterviewCreateIn
 from studio.contracts.management.migration_batches import MigrationPlan
 from studio.runtime.database.migrations import apply
-from studio.runtime.database.operation_receipts import OperationError
+from studio.runtime.database.project_operations import ProjectOperationReceipt
+from studio.runtime.time import utc_now
 from tests.apps.tools.test_tools_navigation_migration import available_ports, listener
-from tests.integration.test_website_legacy_snapshot import configuration, website
+from tests.integration.test_website_legacy_snapshot import configuration
 
 CONTENTS = ("候选人附件内容\n".encode(), b"second isolated material")
 ROOMS = "/v1/interview-assistant/rooms"
@@ -151,62 +149,96 @@ def seed_legacy(tmp_path):
     )
     create = {"request_id": "隔离：" * 27, "title": "原场次"}
     removed = {"request_id": "deleted-room", "title": "已删除场次"}
-    with website(config, old_port) as (client, origin):
-        login = checked(
-            client.post("/v1/auth/login", json={"username": "e2e-admin", "password": password})
-        )
-        owner = UUID(login["user"]["id"])
-        auth = {"Origin": origin, "X-CSRF-Token": client.cookies["fpl_csrf"]}
-        room = checked(client.post(ROOMS, headers=auth, json=create))
-        room_path = f"{ROOMS}/{room['id']}"
-        deleted = checked(client.post(ROOMS, headers=auth, json=removed))
-        checked(
-            client.delete(
-                f"{ROOMS}/{deleted['id']}",
-                headers=auth,
-                params={"expected_revision": deleted["revision"]},
-            )
-        )
-        for filename, content in zip(("简历.md", "notes.txt"), CONTENTS, strict=True):
-            room = checked(
-                client.post(
-                    room_path + "/materials",
-                    headers=auth,
-                    params={"expected_revision": room["revision"]},
-                    files={"file": (filename, content, "text/plain")},
+    engine = create_engine(f"sqlite:///{old / legacy_snapshot.DATABASE}")
+    now = utc_now()
+    try:
+        with Session(engine) as db:
+            user = db.scalar(select(User).where(User.username == "e2e-admin"))
+            owner = UUID(user.id)
+            room = {
+                "id": str(uuid4()),
+                "title": create["title"],
+                "revision": 0,
+                "input_version": 0,
+                "active_task_id": None,
+                "active_bundle_id": None,
+                "materials": [],
+                "tasks": [],
+                "created_at": now.isoformat(),
+                "updated_at": now.isoformat(),
+            }
+            db.add(
+                InterviewRoom(
+                    id=room["id"],
+                    owner_user_id=str(owner),
+                    user_id=str(owner),
+                    title=room["title"],
+                    revision=2,
                 )
             )
-        cookies = dict(client.cookies)
+            db.flush()
+            for body in (create, removed):
+                result = {
+                    **room,
+                    "id": room["id"] if body is create else str(uuid4()),
+                    "title": body["title"],
+                }
+                db.add(
+                    ProjectOperationReceipt(
+                        owner_user_id=str(owner),
+                        resource_kind="interview-create",
+                        resource_id=str(owner),
+                        request_id=body["request_id"],
+                        fingerprint="a" * 64,
+                        result=result,
+                    )
+                )
+            for filename, content in zip(("简历.md", "notes.txt"), CONTENTS, strict=True):
+                material = {
+                    "id": str(uuid4()),
+                    "filename": filename,
+                    "sha256": hashlib.sha256(content).hexdigest(),
+                    "size": len(content),
+                    "created_at": now.isoformat(),
+                }
+                room["materials"].append(material)
+                db.add(InterviewMaterial(**{**material, "created_at": now, "room_id": room["id"]}))
+                file = material_path(
+                    str(owner), room["id"], material["id"], filename, state_root=old
+                )
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(content)
+            db.commit()
+    finally:
+        engine.dispose()
     task, delivered, bundle = add_fixture_preparations(
-        old / legacy_snapshot.DATABASE,
-        room["id"],
-        room["materials"][0],
+        old / legacy_snapshot.DATABASE, room["id"], room["materials"][0]
     )
     sealed = tmp_path / "sealed"
     version = "e" * 40
     receipt = legacy_snapshot.create(old, config, sealed, version)
     restored = tmp_path / "restored"
     legacy_snapshot.restore(sealed, restored, version, receipt["manifest_sha256"])
-    restore_config = configuration(
-        restored / "backend" / "verify.toml",
-        database=restored / ".runtime" / legacy_snapshot.DATABASE,
-        key=key,
-        port=restored_port,
-        web=web,
-    )
-    with website(restore_config, restored_port) as (client, origin):
-        client.cookies.update(cookies)
-        auth = {"Origin": origin, "X-CSRF-Token": client.cookies["fpl_csrf"]}
-        recovered = checked(client.post(ROOMS, headers=auth, json=create))
-        assert recovered["id"] == room["id"]
-        assert recovered["active_bundle_id"] == delivered
-        assert checked(client.get(f"{room_path}/preparations/{delivered}/bundle")) == bundle
-        assert (
-            next(row for row in recovered["tasks"] if row["id"] == task)["status"] == "interrupted"
-        )
+    # Recovery remains byte-for-byte valid after the business application is retired.
+    restored_engine = create_engine(f"sqlite:///{restored / '.runtime' / legacy_snapshot.DATABASE}")
+    try:
+        with Session(restored_engine) as db:
+            assert db.get(InterviewRoom, room["id"]).active_bundle_id == delivered
+            assert db.get(InterviewPreparation, task).status == "running"
+            assert db.get(InterviewPreparation, delivered).result == bundle
         for material, original in zip(room["materials"], CONTENTS, strict=True):
-            received = client.get(f"{room_path}/materials/{material['id']}/download")
-            assert received.content == original
+            assert (
+                material_path(
+                    str(owner),
+                    room["id"],
+                    material["id"],
+                    material["filename"],
+                    state_root=restored / ".runtime",
+                ).read_bytes()
+                == original
+            )
+    finally:
+        restored_engine.dispose()
     return owner, sealed, version, room, task, delivered, bundle, create, removed
 
 
@@ -298,27 +330,18 @@ def test_interview_migrates_history_with_verified_originals_and_safe_startup(tmp
                 == file_receipt
             )
 
-    async def first_start():
-        app = create_app(
-            state_root=state,
-            catalog=RouteCatalog.read(Path("deploy/contracts/ownership.json")),
-            public_key=Ed25519PrivateKey.generate().public_key(),
-        )
-        async with app.router.lifespan_context(app):
-            async with app.state.database.sessions(info={"owner_user_id": str(owner)}) as session:
-                principal = SimpleNamespace(owner_user_id=str(owner), user_id=str(owner))
-                use = Rooms(session, principal, state_root=app.state.interview_files_root)
-                result = await use.create(InterviewCreateIn.model_validate(create))
-                assert result.id == room["id"]
-                assert result.active_bundle_id == delivered
-                interrupted = next(entry for entry in result.tasks if entry.id == task)
-                assert (interrupted.status, interrupted.revision) == ("interrupted", 4)
-                assert interrupted.events[0].message == "原任务事件"
-                for material, original in zip(room["materials"], CONTENTS, strict=True):
-                    file, filename = await use.material(room["id"], material["id"])
-                    assert (filename, file.read_bytes()) == (material["filename"], original)
-                with pytest.raises(OperationError) as missing:
-                    await use.create(InterviewCreateIn.model_validate(removed))
-                assert missing.value.code == "not_found"
-
-    asyncio.run(first_start())
+    recovered_engine = create_engine(f"sqlite:///{state / 'service.db'}")
+    try:
+        with Session(recovered_engine) as db:
+            assert db.get(InterviewRoom, room["id"]).active_bundle_id == delivered
+            assert db.get(InterviewPreparation, task).status == "running"
+            assert db.get(InterviewPreparation, delivered).result == bundle
+        for material, original in zip(room["materials"], CONTENTS, strict=True):
+            assert (
+                material_path(
+                    str(owner), room["id"], material["id"], material["filename"], state_root=state
+                ).read_bytes()
+                == original
+            )
+    finally:
+        recovered_engine.dispose()

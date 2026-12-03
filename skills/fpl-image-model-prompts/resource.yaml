@@ -1,0 +1,34 @@
+{
+  "id": "fpl-image-model-prompts",
+  "name": "生图模型提示词",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "根据实际生图模型和工坊接口，编写文生图、参考图生成、局部编辑、角色／场景／道具多视图提示词；覆盖 Seedream 与可用的 GPT Image、Gemini 图像接口，不代替模型接入。",
+  "license": "MIT",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "LICENSE",
+    "SKILL.md",
+    "references/model-profiles.md",
+    "references/prompt-example.json",
+    "references/workshop-access.md"
+  ],
+  "tags": [
+    "官方基础",
+    "视觉创作",
+    "生图",
+    "提示词"
+  ],
+  "targets": [
+    "视觉创作工坊"
+  ],
+  "origin": "Future Props Lab 原创官方基础 Skill",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [
+    "LICENSE"
+  ],
+  "license_notes": "本目录为原创指导与合成示例，按仓库 MIT 许可；外部文档仅链接引用，不随包复制。"
+}

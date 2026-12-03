@@ -1,0 +1,25 @@
+{
+  "id": "thought-knowledge-library",
+  "name": "thought-knowledge-library",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "Manages Thought Workshop knowledge bases and directory trees via thought.*. Use when creating/listing/trashing knowledge bases, browsing directory, moving entries, or creating notes—the Thought Workshop home surface.",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md"
+  ],
+  "tags": [
+    "FPL 自动化"
+  ],
+  "targets": [
+    "FPL 工坊"
+  ],
+  "origin": "fpl-automation/skills/thought-workshop/thought-knowledge-library",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

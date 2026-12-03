@@ -36,9 +36,6 @@ from studio.contracts.identity.claims import issue_context, verify_context
 from studio.contracts.identity.delegation import RequestGrant, permitted, target_permission_path
 from studio.contracts.identity.principal import StudioPrincipal
 from studio.contracts.identity.route_permissions import route_permission
-from studio.contracts.motion_compositor.motion_exports import render_grant as motion_export_grant
-from studio.contracts.motion_compositor.motion_preview import motion_preview_grant
-from studio.contracts.motion_compositor.motion_snapshot import motion_snapshot_grant
 from studio.contracts.thought_workshop.community_uploads import (
     upload_grant as community_upload_grant,
 )
@@ -46,6 +43,8 @@ from studio.contracts.video_editor.video_audio import audio_grant
 from studio.contracts.video_editor.video_frames import frame_grant as video_frame_grant
 from studio.contracts.video_editor.video_segment_handoff import target_grant as segment_target_grant
 from studio.contracts.video_editor.video_snapshot import snapshot_grant as video_snapshot_grant
+from studio.contracts.visual_workshop.card_cleanup import cleanup_grant
+from studio.contracts.visual_workshop.copy_permissions import copy_grant
 from studio.contracts.visual_workshop.visual_acceptance_assets import acceptance_asset_grant
 from studio.contracts.visual_workshop.visual_agent_review import agent_review_grant
 from studio.contracts.visual_workshop.visual_catalog import (
@@ -157,15 +156,14 @@ async def authorize_delegation(app, body, credential):
             or galgame_frame_grant(grant)
             or (galgame_export_grant(grant) and grant.purpose == GALGAME_EXPORT_INPUT)
             or galgame_annotation_grant(grant)
-            or motion_preview_grant(grant)
-            or motion_snapshot_grant(grant)
             or video_frame_grant(grant)
             or audio_grant(grant)
             or video_snapshot_grant(grant)
         )
         else (
             "content.write"
-            if motion_export_grant(grant)
+            if copy_grant(grant)
+            or cleanup_grant(grant)
             or segment_target_grant(grant)
             or galgame_upload_grant(grant)
             or galgame_archive_grant(grant)

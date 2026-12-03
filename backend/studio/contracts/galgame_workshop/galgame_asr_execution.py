@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from studio.contracts.asset_library.descriptions import ID
 from studio.contracts.galgame_workshop.galgame_assets import SOURCE
-from studio.contracts.motion_compositor.motion_preview import DIGEST, sha256
+from studio.contracts.media_rendering.frame_sources import DIGEST, sha256
 from studio.runtime.files.signed_payloads import ModelOutputDescription
 
 CATALOG = "/_internal/v1/galgame-asr-catalog"

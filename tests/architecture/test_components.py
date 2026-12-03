@@ -14,9 +14,7 @@ STUDIO = ROOT / "backend/studio"
 
 def test_interview_file_scope_is_explicit():
     files = STUDIO / "apps/interview_assistant/files.py"
-    rooms = STUDIO / "apps/interview_assistant/rooms.py"
     assert "get_settings" not in files.read_text()
-    assert "session.info" not in rooms.read_text()
     for node in ast.walk(ast.parse(files.read_text())):
         if isinstance(node, ast.FunctionDef) and node.name in {"room_root", "material_path"}:
             index = [arg.arg for arg in node.args.kwonlyargs].index("state_root")
@@ -68,7 +66,6 @@ def test_migrated_apps_never_select_process_global_configuration(application):
             "presentation_workshop",
             {"presentation_project_assets", "presentation_retention", "presentation_import"},
         ),
-        ("motion_compositor", {"motion_project_resources"}),
         ("video_editor", {"video_project_layouts", "video_timeline_assets"}),
         ("model_service", {"native_model_readiness"}),
     ],

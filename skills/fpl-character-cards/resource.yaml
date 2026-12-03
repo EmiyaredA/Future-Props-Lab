@@ -1,0 +1,33 @@
+{
+  "id": "fpl-character-cards",
+  "name": "角色卡与三视图",
+  "type": "skill",
+  "version": "0.1.1",
+  "description": "在视觉创作工坊创建或修订角色卡，将文字、剧本或参考图整理为角色设定、基准形象、三视图及镜头参考；适用于角色资产准备，不负责整段视频替换。",
+  "license": "MIT",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "LICENSE",
+    "SKILL.md",
+    "references/card-example.json",
+    "references/workshop-access.md"
+  ],
+  "tags": [
+    "官方基础",
+    "视觉创作",
+    "角色设计",
+    "素材卡"
+  ],
+  "targets": [
+    "视觉创作工坊"
+  ],
+  "origin": "Future Props Lab 原创官方基础 Skill",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [
+    "LICENSE"
+  ],
+  "license_notes": "本目录为原创指导与合成示例，按仓库 MIT 许可；外部文档仅链接引用，不随包复制。"
+}

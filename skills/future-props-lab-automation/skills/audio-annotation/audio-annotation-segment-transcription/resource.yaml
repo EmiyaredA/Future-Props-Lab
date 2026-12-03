@@ -1,0 +1,25 @@
+{
+  "id": "audio-annotation-segment-transcription",
+  "name": "audio-annotation-segment-transcription",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "Uses Audio Annotation waveform and segment transcription—get/put waveform, transcribe segments, download segment audio, import transcription JSON/tasks. Use when ASR-assisting annotation segments or importing existing transcripts.",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md"
+  ],
+  "tags": [
+    "FPL 自动化"
+  ],
+  "targets": [
+    "FPL 工坊"
+  ],
+  "origin": "fpl-automation/skills/audio-annotation/audio-annotation-segment-transcription",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

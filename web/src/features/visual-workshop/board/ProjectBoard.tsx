@@ -1,15 +1,34 @@
-import { VisualProjectHeader } from "../canvas/VisualProjectHeader";
-import { useWorkspaceSidebarState } from "../useWorkspaceSidebarState";
-import { NodeApproval } from "../NodeApproval";
-import { BoardNodeEditor } from "./BoardNodeEditor";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
-import { TransferFeedback } from "@shared/ui/TransferFeedback";
-import { LoadingState } from "@shared/ui/LoadingState";
+import { FolderOpen } from "lucide-react";
+import { CanvasAssetsDrawer } from "../canvas/CanvasAssetsDrawer";
+import type { AssetViewMode } from "@features/files";
 import { invalidateFileScope, type ManagedFile } from "@features/files";
-import { lazy, Suspense, useRef, useState } from "react";
 import { apiErrorMessage } from "@platform/api/errors";
-import { CommonDesignCards } from "./CommonDesignCards";
-import { designKind } from "./designCategories";
+import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { LoadingState } from "@shared/ui/LoadingState";
+import { TextInputDialog } from "@shared/ui/TextInputDialog";
+import { TransferFeedback } from "@shared/ui/TransferFeedback";
+import {
+  ChevronDown,
+  LayoutGrid,
+  PanelsTopLeft,
+  Plus,
+  Upload,
+} from "lucide-react";
+import { lazy, Suspense, useRef, useState } from "react";
+import { NodeApproval } from "../NodeApproval";
+import type { VisualCanvasNode } from "../api";
+import {
+  getVisualCanvas,
+  putVisualCanvas,
+  type MaterialUploadDestination,
+  type VisualMaterialCategory,
+} from "../api";
+import { CanvasSaveError } from "../canvas/CanvasSaveError";
+import { VisualProjectHeader } from "../canvas/VisualProjectHeader";
+import { isCanvasMediaKind } from "../canvas/canvasAssetDrag";
+import { batchInsertionAnchor, placeNode } from "../canvas/canvasPlacement";
+import { nextNodeId } from "../canvas/geometry";
 import { DesignCardPicker } from "../creative/DesignCardPicker";
 import {
   cardsKey,
@@ -18,48 +37,30 @@ import {
   type CardKind,
 } from "../creative/api";
 import { resolveDesignImage } from "../creative/cardMedia";
-import { useBoardGenerationTasks } from "./useBoardGenerationTasks";
-import {
-  FolderOpen,
-  Plus,
-  ChevronDown,
-  PanelsTopLeft,
-  LayoutGrid,
-  Upload,
-} from "lucide-react";
-import { MaterialViews, type MaterialView } from "./MaterialViews";
-import { TextInputDialog } from "@shared/ui/TextInputDialog";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
-import { CanvasAssetsDrawer } from "../canvas/CanvasAssetsDrawer";
-import { isCanvasMediaKind } from "../canvas/canvasAssetDrag";
-import { batchInsertionAnchor, placeNode } from "../canvas/canvasPlacement";
-import { nextNodeId } from "../canvas/geometry";
-import {
-  getVisualCanvas,
-  putVisualCanvas,
-  type VisualMaterialCategory,
-  type MaterialUploadDestination,
-} from "../api";
 import { visualWorkshopQueryKeys } from "../queryKeys";
+import { useWorkspaceSidebarState } from "../useWorkspaceSidebarState";
+import { BoardMenu } from "./BoardMenu";
+import { BoardNodeEditor } from "./BoardNodeEditor";
+import { CommonDesignCards } from "./CommonDesignCards";
+import { MaterialTree, type TreeAction } from "./MaterialTree";
+import { MaterialUpload } from "./MaterialUpload";
+import { MaterialViews, type MaterialView } from "./MaterialViews";
+import type { NodeManagementAction } from "./NodeManagementMenu";
+import { OutputHistory } from "./OutputHistory";
+import { StatusBoard } from "./StatusBoard";
+import "./board-design-cards.css";
+import { statusIcons, statusKeys, typeIcons } from "./boardPresentation";
 import {
   nodeStatus,
   nodeTypeNames,
   type ProjectBoardProps,
 } from "./boardTypes";
-import { OutputHistory } from "./OutputHistory";
-import { BoardMenu } from "./BoardMenu";
-import { MaterialTree, type TreeAction } from "./MaterialTree";
-import { MaterialUpload } from "./MaterialUpload";
-import type { NodeManagementAction } from "./NodeManagementMenu";
-import { StatusBoard } from "./StatusBoard";
+import { designKind } from "./designCategories";
 import { downloadNodeOutput } from "./downloadNodeOutput";
-import { statusIcons, statusKeys, typeIcons } from "./boardPresentation";
-import { GenerationSpinner } from "../generation/GenerationActivity";
-import type { VisualCanvasNode } from "../api";
 import "./project-board.css";
-import "./board-design-cards.css";
-import "./workbench.css";
 import "./status-board.css";
+import { useBoardGenerationTasks } from "./useBoardGenerationTasks";
+import "./workbench.css";
 
 const ProjectAssetCardEditor = lazy(() =>
   import("../creative/AssetCards").then(({ AssetCards }) => ({
@@ -118,12 +119,22 @@ export function ProjectBoard({
   const [downloading, setDownloading] = useState(false);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
+  const [assetsOpen, setAssetsOpen] = useState(false);
+  const [assetTab, setAssetTab] = useState<"project" | "cross" | "library">(
+    "project",
+  );
+  const [assetView, setAssetView] = useState<AssetViewMode>("list");
   const [uploadDestination, setUploadDestination] =
     useState<MaterialUploadDestination>();
   const materialBatch = useRef<{
     files: ManagedFile[];
     nodes: VisualCanvasNode[];
   }>(undefined);
+  const uploadTrigger = useRef<HTMLButtonElement>(null);
+  const closeUpload = () => {
+    setUploadDestination(undefined);
+    requestAnimationFrame(() => uploadTrigger.current?.focus());
+  };
   const savingTitle = useRef(false);
   const [newKind, setNewKind] = useState("image");
   const {
@@ -405,7 +416,7 @@ export function ProjectBoard({
             }
             footer={
               <div className="board-material-footer">
-                <button onClick={() => c.setAssetsOpen(true)}>
+                <button onClick={() => setAssetsOpen(true)}>
                   <FolderOpen size={15} /> 导入 / 管理素材
                 </button>
               </div>
@@ -531,43 +542,29 @@ export function ProjectBoard({
                     />
                   </div>
                   <button
+                    ref={uploadTrigger}
                     className="board-upload"
-                    disabled={c.upload.isPending || !c.canvasReady}
+                    disabled={
+                      c.upload.isPending ||
+                      !c.canvasReady ||
+                      Boolean(c.conflict)
+                    }
+                    aria-haspopup="dialog"
                     aria-expanded={!!uploadDestination}
                     onClick={() => {
-                      setUploadDestination(
-                        uploadDestination
-                          ? undefined
-                          : {
-                              category_id: selectedDesignKind
-                                ? null
-                                : (selected?.category_id ?? null),
-                              group: selectedDesignKind
-                                ? null
-                                : (selected?.group ?? null),
-                            },
-                      );
+                      setUploadDestination({
+                        category_id: selectedDesignKind
+                          ? null
+                          : (selected?.category_id ?? null),
+                        group: selectedDesignKind
+                          ? null
+                          : (selected?.group ?? null),
+                      });
                     }}
                   >
                     <Upload size={14} /> 上传素材
                   </button>
                 </div>
-                {uploadDestination && (
-                  <MaterialUpload
-                    projectId={c.projectId}
-                    categories={categories.filter(
-                      (category) => !designKind(category),
-                    )}
-                    destination={uploadDestination}
-                    disabled={c.upload.isPending || !c.canvasReady}
-                    onChange={setUploadDestination}
-                    onUpload={(files, destination) => {
-                      c.uploadPosition.current = undefined;
-                      c.upload.mutate({ files, destination });
-                    }}
-                    onAddFiles={addExistingMaterials}
-                  />
-                )}
                 <MaterialTree
                   projectId={c.projectId}
                   categories={categories}
@@ -602,7 +599,9 @@ export function ProjectBoard({
                       group: null,
                     })
                   }
-                  uploadDisabled={c.upload.isPending || !c.canvasReady}
+                  uploadDisabled={
+                    c.upload.isPending || !c.canvasReady || Boolean(c.conflict)
+                  }
                 />
               </>
             )}
@@ -677,9 +676,7 @@ export function ProjectBoard({
             </div>
           )}
           {view === "board" && c.saveMessage && (
-            <p className="board-notice" role="alert">
-              {c.saveMessage}
-            </p>
+            <CanvasSaveError controller={c} />
           )}
           {view === "canvas" ? (
             canvasContent
@@ -709,7 +706,12 @@ export function ProjectBoard({
               }}
             />
           ) : selected ? (
-            <div className="board-workbench" key={selected.id}>
+            <div
+              className="board-workbench"
+              key={selected.id}
+              data-amadeus-id={selected.id}
+              data-amadeus-kind="node"
+            >
               <section className="board-editor">
                 <div className="board-node-heading">
                   <div className="board-node-topline">
@@ -720,11 +722,7 @@ export function ProjectBoard({
                     <span
                       className={`board-state-badge is-${statusKeys[selectedStatus]}`}
                     >
-                      {selectedStatus === "生成中" ? (
-                        <GenerationSpinner />
-                      ) : (
-                        <SelectedStatusIcon size={12} />
-                      )}
+                      <SelectedStatusIcon size={12} />
                       {selectedStatus}
                     </span>
                     <NodeApproval
@@ -745,6 +743,8 @@ export function ProjectBoard({
                 </div>
                 <BoardNodeEditor
                   key={selected.id}
+                  preview={previews[selected.id]}
+                  onReturnToDraft={() => onPreview(selected.id, undefined)}
                   controller={c}
                   node={selected}
                   legacyKind={legacyKind}
@@ -784,14 +784,29 @@ export function ProjectBoard({
           )}
         </main>
       </div>
-      {c.assetsOpen && (
+      {assetsOpen && (
         <CanvasAssetsDrawer
           projectId={c.projectId}
-          assetTab={c.assetTab}
-          assetView={c.assetView}
-          onAssetTabChange={c.setAssetTab}
-          onAssetViewChange={c.setAssetView}
-          onClose={() => c.setAssetsOpen(false)}
+          assetTab={assetTab}
+          assetView={assetView}
+          onAssetTabChange={setAssetTab}
+          onAssetViewChange={setAssetView}
+          onClose={() => setAssetsOpen(false)}
+        />
+      )}
+      {uploadDestination && (
+        <MaterialUpload
+          projectId={c.projectId}
+          categories={categories.filter((category) => !designKind(category))}
+          destination={uploadDestination}
+          disabled={c.upload.isPending || !c.canvasReady || Boolean(c.conflict)}
+          onChange={setUploadDestination}
+          onClose={closeUpload}
+          onUpload={async (files, destination) => {
+            c.uploadPosition.current = undefined;
+            await c.upload.mutateAsync({ files, destination });
+          }}
+          onAddFiles={addExistingMaterials}
         />
       )}
       <TextInputDialog

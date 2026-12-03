@@ -1,3 +1,12 @@
+import type {
+  VisualCanvasEdge,
+  VisualCanvasNode,
+} from "@features/visual-workshop/api";
+import {
+  NODE_DRAG_BLOCKER_SELECTOR,
+  NODE_SIZE,
+  type Viewport,
+} from "@features/visual-workshop/canvas/geometry";
 import {
   type Dispatch,
   type PointerEvent,
@@ -8,15 +17,6 @@ import {
   useRef,
   useState,
 } from "react";
-import type {
-  VisualCanvasEdge,
-  VisualCanvasNode,
-} from "@features/visual-workshop/api";
-import {
-  NODE_DRAG_BLOCKER_SELECTOR,
-  NODE_SIZE,
-  type Viewport,
-} from "@features/visual-workshop/canvas/geometry";
 
 export type CanvasTool = "select" | "pan";
 
@@ -74,7 +74,6 @@ type UseCanvasPointerInteractionsOptions = {
   lastPointer: RefObject<{ x: number; y: number }>;
   closeContextMenu: () => void;
   clearEdgeSelection: () => void;
-  closeAssets: () => void;
   enqueueSave: (nodes: VisualCanvasNode[]) => void;
   recordHistory: (snapshot: {
     nodes: VisualCanvasNode[];
@@ -272,7 +271,6 @@ export function useCanvasPointerInteractions({
   lastPointer,
   closeContextMenu,
   clearEdgeSelection,
-  closeAssets,
   enqueueSave,
   recordHistory,
   clearAutoSave,
@@ -484,7 +482,6 @@ export function useCanvasPointerInteractions({
       (selectedNodeIds.includes(node.id) ? selectedNodeIds : [node.id]);
     if (groupIds || !selectedNodeIds.includes(node.id)) setSelectedNodeIds(ids);
     clearEdgeSelection();
-    closeAssets();
     closeContextMenu();
     nodeDrag.current = {
       id: node.id,

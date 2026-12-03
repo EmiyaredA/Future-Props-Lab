@@ -162,27 +162,11 @@ def run(options):
             ),
         }:
             raise ValueError("演示导入对等凭据必须独立")
-        motion_key = (
-            options.motion_archive_key.read_text().strip()
-            if options.motion_archive_key.is_file()
-            else None
-        )
-        if motion_key is not None and motion_key in {
-            archive_key,
-            credential,
-            *(
-                set()
-                if thought_peer is None
-                else {thought_peer.community, thought_peer.upload_receipt}
-            ),
-        }:
-            raise ValueError("特效归档对等凭据必须独立")
         video_key = load_peer_key(
             options.video_originals_key,
             excluded=(
                 credential,
                 archive_key,
-                motion_key,
                 thought_peer.community if thought_peer else None,
                 thought_peer.upload_receipt if thought_peer else None,
             ),
@@ -192,7 +176,6 @@ def run(options):
             excluded=(
                 credential,
                 archive_key,
-                motion_key,
                 video_key,
                 thought_peer.community if thought_peer else None,
                 thought_peer.upload_receipt if thought_peer else None,
@@ -203,7 +186,6 @@ def run(options):
             excluded=(
                 credential,
                 archive_key,
-                motion_key,
                 video_key,
                 video_archive,
                 thought_peer.community if thought_peer else None,
@@ -215,7 +197,6 @@ def run(options):
             excluded=(
                 credential,
                 archive_key,
-                motion_key,
                 video_key,
                 video_archive,
                 visual_segment_assets,
@@ -228,7 +209,6 @@ def run(options):
             excluded=(
                 credential,
                 archive_key,
-                motion_key,
                 video_key,
                 video_archive,
                 visual_segment_assets,
@@ -255,7 +235,6 @@ def run(options):
             else None,
             thought_upload_result_key=thought_peer.upload_receipt if thought_peer else None,
             presentation_archive_key=archive_key,
-            motion_archive_key=motion_key,
             video_originals_key=video_key,
             video_archive_key=video_archive,
             galgame_archive_key=galgame_archive,

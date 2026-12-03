@@ -25,7 +25,7 @@ from studio.contracts.galgame_workshop.galgame_snapshot import (
 )
 from studio.contracts.identity.claims import HEADER
 from studio.contracts.identity.delegation import RequestGrant
-from studio.contracts.motion_compositor.motion_preview import FrameFile
+from studio.contracts.media_rendering.frame_sources import FrameFile
 from studio.contracts.motion_compositor.motion_snapshot import SnapshotScope
 from studio.runtime.files.project_archives import (
     ProjectSnapshotError,

@@ -12,7 +12,7 @@ from studio.contracts.asset_library.descriptions import (
     LibraryAssetDescription,
     LibraryAssetQuery,
 )
-from studio.contracts.motion_compositor.motion_preview import DIGEST, sha256
+from studio.contracts.media_rendering.frame_sources import DIGEST, sha256
 from studio.contracts.visual_workshop.visual_agent_report import AgentReport
 from studio.contracts.visual_workshop.visual_review import start_source
 from studio.contracts.visual_workshop.visual_samples import MAX_FRAME_BYTES

@@ -23,6 +23,30 @@ class Visual:
         'Create Account Asset Card. POST /v1/visual-workshop/asset-cards'
         return self._client._call('POST', '/v1/visual-workshop/asset-cards', parameters=[], body=body, media_type='application/json', response_type=models.CardOut)
 
+    def archive_asset_cards(self, *, body: models.CardArchiveIn | dict) -> list[models.CardOut]:
+        'Archive Asset Cards. POST /v1/visual-workshop/asset-cards/archive'
+        return self._client._call('POST', '/v1/visual-workshop/asset-cards/archive', parameters=[], body=body, media_type='application/json', response_type=list[models.CardOut])
+
+    def list_asset_card_cleanups(self) -> list[models.CardCleanupSummary]:
+        'List Asset Card Cleanups. GET /v1/visual-workshop/asset-cards/cleanups'
+        return self._client._call('GET', '/v1/visual-workshop/asset-cards/cleanups', parameters=[], response_type=list[models.CardCleanupSummary])
+
+    def get_asset_card_cleanup(self, *, request_id: str) -> models.CardCleanupOut:
+        'Get Asset Card Cleanup. GET /v1/visual-workshop/asset-cards/cleanups/{request_id}'
+        return self._client._call('GET', '/v1/visual-workshop/asset-cards/cleanups/{request_id}', parameters=[('request_id', 'path', request_id)], response_type=models.CardCleanupOut)
+
+    def retry_asset_card_cleanup(self, *, request_id: str) -> models.CardCleanupOut:
+        'Retry Asset Card Cleanup. POST /v1/visual-workshop/asset-cards/cleanups/{request_id}/retry'
+        return self._client._call('POST', '/v1/visual-workshop/asset-cards/cleanups/{request_id}/retry', parameters=[('request_id', 'path', request_id)], response_type=models.CardCleanupOut)
+
+    def preview_asset_card_deletion(self, *, body: models.CardSelection | dict) -> models.CardDeletionImpact:
+        'Preview Asset Card Deletion. POST /v1/visual-workshop/asset-cards/deletion-impact'
+        return self._client._call('POST', '/v1/visual-workshop/asset-cards/deletion-impact', parameters=[], body=body, media_type='application/json', response_type=models.CardDeletionImpact)
+
+    def delete_asset_cards(self, *, body: models.CardDeletionIn | dict) -> models.CardCleanupOut:
+        'Delete Asset Cards. POST /v1/visual-workshop/asset-cards/deletions'
+        return self._client._call('POST', '/v1/visual-workshop/asset-cards/deletions', parameters=[], body=body, media_type='application/json', response_type=models.CardCleanupOut)
+
     def regroup_account_asset_cards(self, *, body: models.CardRegroupIn | dict) -> list[models.CardOut]:
         'Regroup Account Asset Cards. POST /v1/visual-workshop/asset-cards/regroup'
         return self._client._call('POST', '/v1/visual-workshop/asset-cards/regroup', parameters=[], body=body, media_type='application/json', response_type=list[models.CardOut])
@@ -34,6 +58,10 @@ class Visual:
     def put_account_asset_card(self, *, card_id: str, body: models.CardUpdate | dict) -> models.CardOut:
         'Put Account Asset Card. PUT /v1/visual-workshop/asset-cards/{card_id}'
         return self._client._call('PUT', '/v1/visual-workshop/asset-cards/{card_id}', parameters=[('card_id', 'path', card_id)], body=body, media_type='application/json', response_type=models.CardOut)
+
+    def card_setting_impact(self, *, card_id: str) -> models.SettingImpact:
+        'Card Setting Impact. GET /v1/visual-workshop/asset-cards/{card_id}/setting-impact'
+        return self._client._call('GET', '/v1/visual-workshop/asset-cards/{card_id}/setting-impact', parameters=[('card_id', 'path', card_id)], response_type=models.SettingImpact)
 
     def get_visual_material_usage(self) -> models.MaterialUsageOut:
         'Get Visual Material Usage. GET /v1/visual-workshop/material-usage'
@@ -51,9 +79,9 @@ class Visual:
         'Import Project Snapshot. POST /v1/visual-workshop/projects/snapshot-imports'
         return self._client._call('POST', '/v1/visual-workshop/projects/snapshot-imports', parameters=[], body=body, media_type='multipart/form-data', files=files, response_type=models.VisualProjectSnapshotImportOut)
 
-    def delete_project(self, *, project_id: str, expected_revision: int) -> dict[str, bool]:
+    def delete_project(self, *, project_id: str, expected_revision: int, body: models.ProjectDeletionIn | None | dict | Unset = UNSET) -> dict[str, bool]:
         'Delete Project. DELETE /v1/visual-workshop/projects/{project_id}'
-        return self._client._call('DELETE', '/v1/visual-workshop/projects/{project_id}', parameters=[('project_id', 'path', project_id), ('expected_revision', 'query', expected_revision)], response_type=dict[str, bool])
+        return self._client._call('DELETE', '/v1/visual-workshop/projects/{project_id}', parameters=[('project_id', 'path', project_id), ('expected_revision', 'query', expected_revision)], body=body, media_type='application/json', response_type=dict[str, bool])
 
     def get_project(self, *, project_id: str) -> models.VisualWorkshopProjectOut:
         'Get Project. GET /v1/visual-workshop/projects/{project_id}'
@@ -107,6 +135,10 @@ class Visual:
         'Apply Canvas Operations. POST /v1/visual-workshop/projects/{project_id}/canvas/operations'
         return self._client._call('POST', '/v1/visual-workshop/projects/{project_id}/canvas/operations', parameters=[('project_id', 'path', project_id)], body=body, media_type='application/json', response_type=models.VisualCanvasDocumentOut)
 
+    def duplicate_project(self, *, project_id: str, body: models.VisualProjectCopyIn | dict) -> models.VisualProjectCopyOut:
+        'Duplicate Project. POST /v1/visual-workshop/projects/{project_id}/copies'
+        return self._client._call('POST', '/v1/visual-workshop/projects/{project_id}/copies', parameters=[('project_id', 'path', project_id)], body=body, media_type='application/json', response_type=models.VisualProjectCopyOut)
+
     def get_creation_links(self, *, project_id: str) -> models.CreationLinksOut:
         'Get Creation Links. GET /v1/visual-workshop/projects/{project_id}/creation-links'
         return self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/creation-links', parameters=[('project_id', 'path', project_id)], response_type=models.CreationLinksOut)
@@ -114,6 +146,10 @@ class Visual:
     def save_creation_links(self, *, project_id: str, body: models.CreationLinksUpdate | dict) -> models.CreationLinksOut:
         'Save Creation Links. PUT /v1/visual-workshop/projects/{project_id}/creation-links'
         return self._client._call('PUT', '/v1/visual-workshop/projects/{project_id}/creation-links', parameters=[('project_id', 'path', project_id)], body=body, media_type='application/json', response_type=models.CreationLinksOut)
+
+    def project_deletion_impact(self, *, project_id: str) -> models.ProjectDeletionImpact:
+        'Project Deletion Impact. GET /v1/visual-workshop/projects/{project_id}/deletion-impact'
+        return self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/deletion-impact', parameters=[('project_id', 'path', project_id)], response_type=models.ProjectDeletionImpact)
 
     def upload_material_node(self, *, project_id: str, body: models.Body_upload_material_node_v1_visual_workshop_projects__project_id__node_uploads_post | dict, files: dict | list | None = None) -> models.VisualCanvasDocumentOut:
         'Upload Material Node. POST /v1/visual-workshop/projects/{project_id}/node-uploads'
@@ -142,6 +178,14 @@ class Visual:
     def get_node_output(self, *, project_id: str, node_id: str, output_id: str) -> models.VisualNodeOutputOut:
         'Get Node Output. GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}'
         return self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}', parameters=[('project_id', 'path', project_id), ('node_id', 'path', node_id), ('output_id', 'path', output_id)], response_type=models.VisualNodeOutputOut)
+
+    def bind_output_input(self, *, project_id: str, node_id: str, output_id: str, body: models.VisualOutputInputBindingIn | dict) -> models.VisualCanvasDocumentOut:
+        'Bind Output Input. PUT /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding'
+        return self._client._call('PUT', '/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding', parameters=[('project_id', 'path', project_id), ('node_id', 'path', node_id), ('output_id', 'path', output_id)], body=body, media_type='application/json', response_type=models.VisualCanvasDocumentOut)
+
+    def output_input_candidates(self, *, project_id: str, node_id: str, output_id: str) -> models.VisualOutputInputCandidatesOut:
+        'Output Input Candidates. GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates'
+        return self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates', parameters=[('project_id', 'path', project_id), ('node_id', 'path', node_id), ('output_id', 'path', output_id)], response_type=models.VisualOutputInputCandidatesOut)
 
     def reveal_project_folder(self, *, project_id: str) -> models.ProjectFolderOpenOut:
         'Reveal Project Folder. POST /v1/visual-workshop/projects/{project_id}/open-folder'
@@ -179,6 +223,26 @@ class Visual:
         'Put Visual Script. PUT /v1/visual-workshop/projects/{project_id}/script'
         return self._client._call('PUT', '/v1/visual-workshop/projects/{project_id}/script', parameters=[('project_id', 'path', project_id)], body=body, media_type='application/json', response_type=models.ScriptOut)
 
+    def list_project_settings(self, *, project_id: str) -> list[models.ProjectSettingOut]:
+        'List Project Settings. GET /v1/visual-workshop/projects/{project_id}/settings'
+        return self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/settings', parameters=[('project_id', 'path', project_id)], response_type=list[models.ProjectSettingOut])
+
+    def create_project_setting(self, *, project_id: str, body: models.ProjectSettingCreate | dict) -> models.ProjectSettingOut:
+        'Create Project Setting. POST /v1/visual-workshop/projects/{project_id}/settings'
+        return self._client._call('POST', '/v1/visual-workshop/projects/{project_id}/settings', parameters=[('project_id', 'path', project_id)], body=body, media_type='application/json', response_type=models.ProjectSettingOut)
+
+    def update_project_setting(self, *, project_id: str, setting_id: str, body: models.ProjectSettingUpdate | dict) -> models.ProjectSettingOut:
+        'Update Project Setting. PUT /v1/visual-workshop/projects/{project_id}/settings/{setting_id}'
+        return self._client._call('PUT', '/v1/visual-workshop/projects/{project_id}/settings/{setting_id}', parameters=[('project_id', 'path', project_id), ('setting_id', 'path', setting_id)], body=body, media_type='application/json', response_type=models.ProjectSettingOut)
+
+    def associate_project_setting(self, *, project_id: str, setting_id: str, body: models.SettingAssociation | dict) -> models.SettingAssociationResult:
+        'Associate Project Setting. POST /v1/visual-workshop/projects/{project_id}/settings/{setting_id}/association'
+        return self._client._call('POST', '/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/association', parameters=[('project_id', 'path', project_id), ('setting_id', 'path', setting_id)], body=body, media_type='application/json', response_type=models.SettingAssociationResult)
+
+    def project_setting_impact(self, *, project_id: str, setting_id: str, card_id: str | None | Unset = UNSET) -> models.SettingImpact:
+        'Project Setting Impact. GET /v1/visual-workshop/projects/{project_id}/settings/{setting_id}/impact'
+        return self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/impact', parameters=[('project_id', 'path', project_id), ('setting_id', 'path', setting_id), ('card_id', 'query', card_id)], response_type=models.SettingImpact)
+
     def export_project_snapshot(self, *, project_id: str) -> Download:
         'Export Project Snapshot. GET /v1/visual-workshop/projects/{project_id}/snapshot'
         return self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/snapshot', parameters=[('project_id', 'path', project_id)], response_type=Any)
@@ -207,6 +271,30 @@ class AsyncVisual:
         'Create Account Asset Card. POST /v1/visual-workshop/asset-cards'
         return await self._client._call('POST', '/v1/visual-workshop/asset-cards', parameters=[], body=body, media_type='application/json', response_type=models.CardOut)
 
+    async def archive_asset_cards(self, *, body: models.CardArchiveIn | dict) -> list[models.CardOut]:
+        'Archive Asset Cards. POST /v1/visual-workshop/asset-cards/archive'
+        return await self._client._call('POST', '/v1/visual-workshop/asset-cards/archive', parameters=[], body=body, media_type='application/json', response_type=list[models.CardOut])
+
+    async def list_asset_card_cleanups(self) -> list[models.CardCleanupSummary]:
+        'List Asset Card Cleanups. GET /v1/visual-workshop/asset-cards/cleanups'
+        return await self._client._call('GET', '/v1/visual-workshop/asset-cards/cleanups', parameters=[], response_type=list[models.CardCleanupSummary])
+
+    async def get_asset_card_cleanup(self, *, request_id: str) -> models.CardCleanupOut:
+        'Get Asset Card Cleanup. GET /v1/visual-workshop/asset-cards/cleanups/{request_id}'
+        return await self._client._call('GET', '/v1/visual-workshop/asset-cards/cleanups/{request_id}', parameters=[('request_id', 'path', request_id)], response_type=models.CardCleanupOut)
+
+    async def retry_asset_card_cleanup(self, *, request_id: str) -> models.CardCleanupOut:
+        'Retry Asset Card Cleanup. POST /v1/visual-workshop/asset-cards/cleanups/{request_id}/retry'
+        return await self._client._call('POST', '/v1/visual-workshop/asset-cards/cleanups/{request_id}/retry', parameters=[('request_id', 'path', request_id)], response_type=models.CardCleanupOut)
+
+    async def preview_asset_card_deletion(self, *, body: models.CardSelection | dict) -> models.CardDeletionImpact:
+        'Preview Asset Card Deletion. POST /v1/visual-workshop/asset-cards/deletion-impact'
+        return await self._client._call('POST', '/v1/visual-workshop/asset-cards/deletion-impact', parameters=[], body=body, media_type='application/json', response_type=models.CardDeletionImpact)
+
+    async def delete_asset_cards(self, *, body: models.CardDeletionIn | dict) -> models.CardCleanupOut:
+        'Delete Asset Cards. POST /v1/visual-workshop/asset-cards/deletions'
+        return await self._client._call('POST', '/v1/visual-workshop/asset-cards/deletions', parameters=[], body=body, media_type='application/json', response_type=models.CardCleanupOut)
+
     async def regroup_account_asset_cards(self, *, body: models.CardRegroupIn | dict) -> list[models.CardOut]:
         'Regroup Account Asset Cards. POST /v1/visual-workshop/asset-cards/regroup'
         return await self._client._call('POST', '/v1/visual-workshop/asset-cards/regroup', parameters=[], body=body, media_type='application/json', response_type=list[models.CardOut])
@@ -218,6 +306,10 @@ class AsyncVisual:
     async def put_account_asset_card(self, *, card_id: str, body: models.CardUpdate | dict) -> models.CardOut:
         'Put Account Asset Card. PUT /v1/visual-workshop/asset-cards/{card_id}'
         return await self._client._call('PUT', '/v1/visual-workshop/asset-cards/{card_id}', parameters=[('card_id', 'path', card_id)], body=body, media_type='application/json', response_type=models.CardOut)
+
+    async def card_setting_impact(self, *, card_id: str) -> models.SettingImpact:
+        'Card Setting Impact. GET /v1/visual-workshop/asset-cards/{card_id}/setting-impact'
+        return await self._client._call('GET', '/v1/visual-workshop/asset-cards/{card_id}/setting-impact', parameters=[('card_id', 'path', card_id)], response_type=models.SettingImpact)
 
     async def get_visual_material_usage(self) -> models.MaterialUsageOut:
         'Get Visual Material Usage. GET /v1/visual-workshop/material-usage'
@@ -235,9 +327,9 @@ class AsyncVisual:
         'Import Project Snapshot. POST /v1/visual-workshop/projects/snapshot-imports'
         return await self._client._call('POST', '/v1/visual-workshop/projects/snapshot-imports', parameters=[], body=body, media_type='multipart/form-data', files=files, response_type=models.VisualProjectSnapshotImportOut)
 
-    async def delete_project(self, *, project_id: str, expected_revision: int) -> dict[str, bool]:
+    async def delete_project(self, *, project_id: str, expected_revision: int, body: models.ProjectDeletionIn | None | dict | Unset = UNSET) -> dict[str, bool]:
         'Delete Project. DELETE /v1/visual-workshop/projects/{project_id}'
-        return await self._client._call('DELETE', '/v1/visual-workshop/projects/{project_id}', parameters=[('project_id', 'path', project_id), ('expected_revision', 'query', expected_revision)], response_type=dict[str, bool])
+        return await self._client._call('DELETE', '/v1/visual-workshop/projects/{project_id}', parameters=[('project_id', 'path', project_id), ('expected_revision', 'query', expected_revision)], body=body, media_type='application/json', response_type=dict[str, bool])
 
     async def get_project(self, *, project_id: str) -> models.VisualWorkshopProjectOut:
         'Get Project. GET /v1/visual-workshop/projects/{project_id}'
@@ -291,6 +383,10 @@ class AsyncVisual:
         'Apply Canvas Operations. POST /v1/visual-workshop/projects/{project_id}/canvas/operations'
         return await self._client._call('POST', '/v1/visual-workshop/projects/{project_id}/canvas/operations', parameters=[('project_id', 'path', project_id)], body=body, media_type='application/json', response_type=models.VisualCanvasDocumentOut)
 
+    async def duplicate_project(self, *, project_id: str, body: models.VisualProjectCopyIn | dict) -> models.VisualProjectCopyOut:
+        'Duplicate Project. POST /v1/visual-workshop/projects/{project_id}/copies'
+        return await self._client._call('POST', '/v1/visual-workshop/projects/{project_id}/copies', parameters=[('project_id', 'path', project_id)], body=body, media_type='application/json', response_type=models.VisualProjectCopyOut)
+
     async def get_creation_links(self, *, project_id: str) -> models.CreationLinksOut:
         'Get Creation Links. GET /v1/visual-workshop/projects/{project_id}/creation-links'
         return await self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/creation-links', parameters=[('project_id', 'path', project_id)], response_type=models.CreationLinksOut)
@@ -298,6 +394,10 @@ class AsyncVisual:
     async def save_creation_links(self, *, project_id: str, body: models.CreationLinksUpdate | dict) -> models.CreationLinksOut:
         'Save Creation Links. PUT /v1/visual-workshop/projects/{project_id}/creation-links'
         return await self._client._call('PUT', '/v1/visual-workshop/projects/{project_id}/creation-links', parameters=[('project_id', 'path', project_id)], body=body, media_type='application/json', response_type=models.CreationLinksOut)
+
+    async def project_deletion_impact(self, *, project_id: str) -> models.ProjectDeletionImpact:
+        'Project Deletion Impact. GET /v1/visual-workshop/projects/{project_id}/deletion-impact'
+        return await self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/deletion-impact', parameters=[('project_id', 'path', project_id)], response_type=models.ProjectDeletionImpact)
 
     async def upload_material_node(self, *, project_id: str, body: models.Body_upload_material_node_v1_visual_workshop_projects__project_id__node_uploads_post | dict, files: dict | list | None = None) -> models.VisualCanvasDocumentOut:
         'Upload Material Node. POST /v1/visual-workshop/projects/{project_id}/node-uploads'
@@ -326,6 +426,14 @@ class AsyncVisual:
     async def get_node_output(self, *, project_id: str, node_id: str, output_id: str) -> models.VisualNodeOutputOut:
         'Get Node Output. GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}'
         return await self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}', parameters=[('project_id', 'path', project_id), ('node_id', 'path', node_id), ('output_id', 'path', output_id)], response_type=models.VisualNodeOutputOut)
+
+    async def bind_output_input(self, *, project_id: str, node_id: str, output_id: str, body: models.VisualOutputInputBindingIn | dict) -> models.VisualCanvasDocumentOut:
+        'Bind Output Input. PUT /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding'
+        return await self._client._call('PUT', '/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding', parameters=[('project_id', 'path', project_id), ('node_id', 'path', node_id), ('output_id', 'path', output_id)], body=body, media_type='application/json', response_type=models.VisualCanvasDocumentOut)
+
+    async def output_input_candidates(self, *, project_id: str, node_id: str, output_id: str) -> models.VisualOutputInputCandidatesOut:
+        'Output Input Candidates. GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates'
+        return await self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates', parameters=[('project_id', 'path', project_id), ('node_id', 'path', node_id), ('output_id', 'path', output_id)], response_type=models.VisualOutputInputCandidatesOut)
 
     async def reveal_project_folder(self, *, project_id: str) -> models.ProjectFolderOpenOut:
         'Reveal Project Folder. POST /v1/visual-workshop/projects/{project_id}/open-folder'
@@ -362,6 +470,26 @@ class AsyncVisual:
     async def put_visual_script(self, *, project_id: str, body: models.ScriptUpdate | dict) -> models.ScriptOut:
         'Put Visual Script. PUT /v1/visual-workshop/projects/{project_id}/script'
         return await self._client._call('PUT', '/v1/visual-workshop/projects/{project_id}/script', parameters=[('project_id', 'path', project_id)], body=body, media_type='application/json', response_type=models.ScriptOut)
+
+    async def list_project_settings(self, *, project_id: str) -> list[models.ProjectSettingOut]:
+        'List Project Settings. GET /v1/visual-workshop/projects/{project_id}/settings'
+        return await self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/settings', parameters=[('project_id', 'path', project_id)], response_type=list[models.ProjectSettingOut])
+
+    async def create_project_setting(self, *, project_id: str, body: models.ProjectSettingCreate | dict) -> models.ProjectSettingOut:
+        'Create Project Setting. POST /v1/visual-workshop/projects/{project_id}/settings'
+        return await self._client._call('POST', '/v1/visual-workshop/projects/{project_id}/settings', parameters=[('project_id', 'path', project_id)], body=body, media_type='application/json', response_type=models.ProjectSettingOut)
+
+    async def update_project_setting(self, *, project_id: str, setting_id: str, body: models.ProjectSettingUpdate | dict) -> models.ProjectSettingOut:
+        'Update Project Setting. PUT /v1/visual-workshop/projects/{project_id}/settings/{setting_id}'
+        return await self._client._call('PUT', '/v1/visual-workshop/projects/{project_id}/settings/{setting_id}', parameters=[('project_id', 'path', project_id), ('setting_id', 'path', setting_id)], body=body, media_type='application/json', response_type=models.ProjectSettingOut)
+
+    async def associate_project_setting(self, *, project_id: str, setting_id: str, body: models.SettingAssociation | dict) -> models.SettingAssociationResult:
+        'Associate Project Setting. POST /v1/visual-workshop/projects/{project_id}/settings/{setting_id}/association'
+        return await self._client._call('POST', '/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/association', parameters=[('project_id', 'path', project_id), ('setting_id', 'path', setting_id)], body=body, media_type='application/json', response_type=models.SettingAssociationResult)
+
+    async def project_setting_impact(self, *, project_id: str, setting_id: str, card_id: str | None | Unset = UNSET) -> models.SettingImpact:
+        'Project Setting Impact. GET /v1/visual-workshop/projects/{project_id}/settings/{setting_id}/impact'
+        return await self._client._call('GET', '/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/impact', parameters=[('project_id', 'path', project_id), ('setting_id', 'path', setting_id), ('card_id', 'query', card_id)], response_type=models.SettingImpact)
 
     async def export_project_snapshot(self, *, project_id: str) -> AsyncDownload:
         'Export Project Snapshot. GET /v1/visual-workshop/projects/{project_id}/snapshot'

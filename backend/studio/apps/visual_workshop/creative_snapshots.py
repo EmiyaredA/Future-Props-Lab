@@ -1,15 +1,21 @@
 """Freeze and remap the project script and design library in portable snapshots."""
 
+from sqlalchemy import select
+
 from studio.apps.visual_workshop.creation_links.models import VisualCreationLinks
 from studio.apps.visual_workshop.creative_assets import model_id, model_path
 from studio.apps.visual_workshop.previs_scenes import scene_rows
+from studio.apps.visual_workshop.project_settings import out as setting_out
 from studio.apps.visual_workshop.schemas.creative_workflow import (
     CardOut,
     ScriptOut,
     current_card_data,
 )
+from studio.apps.visual_workshop.schemas.project_settings import ProjectSettingOut
+from studio.apps.visual_workshop.script_blocks import stored_episodes
 from studio.apps.visual_workshop.storage.models import (
     VisualAssetCard,
+    VisualProjectSetting,
     VisualScript,
 )
 from studio.apps.visual_workshop.storyboard.snapshots import export_storyboard
@@ -21,6 +27,12 @@ async def export_creative_workflow(session, project_id):
     script = await session.get(VisualScript, project_id)
     links = await session.get(VisualCreationLinks, project_id)
     return {
+        "project_settings": [
+            setting_out(row).model_dump()
+            for row in await session.scalars(
+                select(VisualProjectSetting).where(VisualProjectSetting.project_id == project_id)
+            )
+        ],
         "previs_scene_ids": [row.id for row in await scene_rows(session, project_id)],
         "creation_links": {
             "scenes": links.scenes,
@@ -40,7 +52,7 @@ def card_image_ids(card):
     )
 
 
-def import_creative_workflow(payload, owner, project_id, asset_ids):
+def import_creative_workflow(payload, owner, project_id, asset_ids, *, preserve_bindings=False):
     try:
         raw = payload.get("asset_cards", [])
         if not isinstance(raw, list) or len(raw) > 500:
@@ -55,7 +67,54 @@ def import_creative_workflow(payload, owner, project_id, asset_ids):
             if payload.get("script") is not None
             else None
         )
-        rows = [VisualScript(project_id=project_id, **script.model_dump())] if script else []
+        definitions = [
+            ProjectSettingOut.model_validate(item) for item in payload.get("project_settings", [])
+        ]
+        if len(definitions) > 500 or len({item.id for item in definitions}) != len(definitions):
+            raise ValueError("项目设定数量或标识无效")
+        setting_ids = {item.id: new_id() for item in definitions}
+        # Account library identities do not travel as authorized project bindings.
+        if script:
+            for episode in script.episodes:
+                for scene in episode.scenes:
+                    if not preserve_bindings:
+                        scene.scene_card_id = None
+                        scene.character_card_ids = []
+                        scene.prop_card_ids = []
+                        scene.character_bindings = {}
+                        scene.prop_bindings = {}
+                    for shot in scene.shots:
+                        shot.setting_ids = [setting_ids[identity] for identity in shot.setting_ids]
+                        for block in shot.blocks:
+                            if not preserve_bindings:
+                                block.speaker_card_id = None
+                            if block.speaker_setting_id:
+                                block.speaker_setting_id = setting_ids[block.speaker_setting_id]
+                            for mention in block.mentions:
+                                mention.setting_id = setting_ids[mention.setting_id]
+        rows = (
+            [
+                VisualScript(
+                    project_id=project_id,
+                    episodes=stored_episodes(script.episodes),
+                    revision=script.revision,
+                )
+            ]
+            if script
+            else []
+        )
+        rows.extend(
+            VisualProjectSetting(
+                id=setting_ids[item.id],
+                project_id=project_id,
+                kind=item.kind,
+                title=item.title,
+                design=item.design,
+                card_id=item.card_id if preserve_bindings else None,
+                revision=0,
+            )
+            for item in definitions
+        )
         for card in cards:
             parent = by_id.get(card.parent_id)
             if card.parent_id and (

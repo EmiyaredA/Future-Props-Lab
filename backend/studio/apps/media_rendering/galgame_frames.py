@@ -22,7 +22,7 @@ from studio.contracts.galgame_workshop.galgame_frames import (
 )
 from studio.contracts.identity.claims import HEADER, verify_context
 from studio.contracts.identity.permissions import effective_permissions
-from studio.contracts.motion_compositor.motion_preview import sha256
+from studio.contracts.media_rendering.frame_sources import sha256
 
 from .scoped_originals import original_files
 

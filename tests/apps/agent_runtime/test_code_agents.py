@@ -558,7 +558,7 @@ async def test_cli_defaults_for_active_accounts_and_preserves_owner_boundary():
         async with SessionLocal() as session:
             assert await authorized(session, admin_id, admin_id, "codex", "amadeus")
             assert await authorized(session, user_id, user_id, "codex", "visual_acceptance")
-            assert await authorized(session, user_id, user_id, "codex", "interview_preparation")
+            assert not await authorized(session, user_id, user_id, "codex", "interview_preparation")
             assert not await authorized(
                 session, user_id, user_id, "claude-code", "interview_preparation"
             )
@@ -798,7 +798,7 @@ async def test_probe_config_precedence_and_bad_executable(configured, monkeypatc
     monkeypatch.setattr(settings, "fpl_interview_codex_executable", "/b")
     assert connection(settings, "codex")[1] == configured
     monkeypatch.setattr(settings, "fpl_code_agents_codex_executable", "")
-    assert "冲突" in connection(settings, "codex")[2]
+    assert connection(settings, "codex")[1] == "/a"
     monkeypatch.setattr(settings, "fpl_code_agents_codex_executable", "/does-not-exist")
     assert (await inspect_connection(settings, "codex"))["status"] == "not_installed"
 

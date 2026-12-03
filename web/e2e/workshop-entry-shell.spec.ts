@@ -18,7 +18,7 @@ const workshops = [
     "搜索知识库",
     "创建知识库",
   ],
-  ["interview-assistant", "interview", "面试助手", null, null, "新建面试"],
+
   [
     "visual-workshop",
     "visual",
@@ -43,14 +43,7 @@ const workshops = [
     "搜索剪辑项目",
     "新建剪辑",
   ],
-  [
-    "motion-compositor",
-    "motion",
-    "特效制作工坊",
-    "我的特效项目",
-    "搜索特效项目",
-    "新建项目",
-  ],
+
   [
     "audio-annotation",
     "annotation",
@@ -243,7 +236,7 @@ for (const assembly of ["website", "independent"] as const) {
     });
     expect(login.ok()).toBe(true);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/apps/interview-assistant");
+    await page.goto("/apps/visual-workshop");
     const toolbar = barFor(page);
     await toolbar.getByRole("button", { name: "深色" }).click();
     const account = toolbar.getByRole("button", { name: "账号菜单" });
@@ -271,7 +264,7 @@ for (const assembly of ["website", "independent"] as const) {
     ).toBeVisible();
     await expect(page.locator("body")).toHaveAttribute(
       "data-assistant-source",
-      "面试助手 /apps/interview-assistant",
+      "视觉创作工坊 /apps/visual-workshop",
     );
     await page.getByRole("button", { name: "关闭 Amadeus" }).click();
     await expect(assistant).toBeFocused();
@@ -453,7 +446,6 @@ for (const assembly of ["monolith", "independent"] as const) {
       director,
       galgame,
       thought,
-      motion,
       annotation,
     ] = await Promise.all([
       project("visual-workshop", { kind: "canvas" }),
@@ -462,7 +454,6 @@ for (const assembly of ["monolith", "independent"] as const) {
       project("director-desk"),
       project("galgame-workshop"),
       project("thought-workshop", {}, "knowledge-bases"),
-      project("motion-compositor"),
       project("audio-annotation", { asset_id: (await upload.json()).id }),
     ]);
     const routes = [
@@ -481,7 +472,6 @@ for (const assembly of ["monolith", "independent"] as const) {
       `/apps/galgame-workshop/projects/${galgame}/editor`,
       `/apps/thought-workshop/knowledge-bases/${thought}`,
       "/apps/thought-workshop/community",
-      `/apps/motion-compositor/projects/${motion}/editor`,
       `/apps/audio-annotation/projects/${annotation}`,
     ];
     for (const path of routes) {

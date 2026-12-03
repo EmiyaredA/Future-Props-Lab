@@ -15,6 +15,7 @@ os.environ["FPL_STUDIO_TOKEN"] = ""
 from fastapi import FastAPI  # noqa: E402
 
 from studio.apps.management.transport.service import router as management_router  # noqa: E402
+from studio.assembly.independent.visual_workshop.schema import schema as visual_schema  # noqa: E402
 from studio.assembly.website.http import create_http_app  # noqa: E402
 
 
@@ -31,6 +32,10 @@ def aggregate_schema():
     management = management_schema()
     schema["paths"].update(management["paths"])
     schema["components"]["schemas"].update(management["components"]["schemas"])
+    visual = visual_schema()
+    for path, operations in visual["paths"].items():
+        schema["paths"].setdefault(path, {}).update(operations)
+    schema["components"]["schemas"].update(visual["components"]["schemas"])
     return schema
 
 

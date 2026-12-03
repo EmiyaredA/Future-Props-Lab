@@ -2,18 +2,15 @@
 
 from sqlalchemy import select, text
 
-from studio.apps.asset_library.motion.motion_files import file_record
 from studio.apps.asset_library.storage.file_paths import AssetStorage
 from studio.apps.asset_library.storage.models import VisualAsset
 from studio.apps.asset_library.storage.service_models import (
-    MotionFileWriteReceipt,
     VideoFileWriteReceipt,
 )
 from studio.apps.asset_library.storage.uploads import AssetLibrary
 from studio.apps.asset_library.video.video_files import record as video_file_record
 from studio.contracts.asset_library.errors import AssetError
 from studio.contracts.asset_library.file_types import VIDEO_EDITABLE_EXTENSIONS
-from studio.contracts.motion_compositor.motion_assets import MOTION_EXTENSIONS
 
 from .library_outputs import VerifiedOutput
 from .scoped_project_files import check_writable
@@ -139,15 +136,6 @@ class ScopedFileWrites:
             if not committing:
                 for _, path in staged:
                     path.unlink(missing_ok=True)
-
-
-class MotionFileWrites(ScopedFileWrites):
-    service = "motion"
-    project_column = "motion_compositor_project_id"
-    receipt_model = MotionFileWriteReceipt
-    extensions = MOTION_EXTENSIONS
-    record = staticmethod(file_record)
-    invalid_source = "invalid_motion"
 
 
 class VideoFileWrites(ScopedFileWrites):

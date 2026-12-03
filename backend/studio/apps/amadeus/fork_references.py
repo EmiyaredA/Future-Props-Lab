@@ -6,7 +6,10 @@ from studio.runtime.database.operation_receipts import OperationError
 
 def project_reader(call_read):
     async def can_read(resource, project_id):
-        operation, parameter = PROJECT_READS[resource]
+        reader = PROJECT_READS.get(resource)
+        if reader is None:
+            return False
+        operation, parameter = reader
         try:
             await call_read(f"{resource}.{operation}", {"path_params": {parameter: project_id}})
         except OperationError as error:

@@ -1,0 +1,59 @@
+{
+  "id": "research-to-document",
+  "name": "调研到文档",
+  "type": "skill",
+  "version": "0.2.2",
+  "description": "综合论文、官方研究、开源实现与社区讨论，记录影响力及原文图文证据，生成逐篇报告、总报告和思绪工坊多维台账。",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md",
+    "agents/openai.yaml",
+    "assets/ledger-tables.json",
+    "assets/product-report.md",
+    "assets/project-home.md",
+    "assets/project.json",
+    "assets/source-report.md",
+    "assets/technical-report.md",
+    "references/impact.md",
+    "references/methods.md",
+    "references/multitable.md",
+    "references/records.md",
+    "references/reporting.md",
+    "references/research.md",
+    "references/storage.md",
+    "scripts/check_project.py",
+    "assets/source-report.mdx",
+    "assets/technical-report.mdx",
+    "assets/report-preview.css"
+  ],
+  "tags": [
+    "FPL 自动化",
+    "研究调研",
+    "图文证据",
+    "影响力"
+  ],
+  "targets": [
+    "思绪工坊",
+    "Codex"
+  ],
+  "origin": "codex/research-to-document、fpl-automation/skills/thought-workshop/research-to-document",
+  "previews": [
+    {
+      "path": "previews/reading-template.png",
+      "kind": "image",
+      "label": "逐篇精读MDX模板"
+    },
+    {
+      "path": "previews/synthesis-template.png",
+      "kind": "image",
+      "label": "综合调研MDX模板"
+    }
+  ],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。",
+  "preview_content_sha256": "39cf0aaa792a6544b7a95c25f8adeb5c9dbbfc213f62b386a24acb01312e39a8"
+}

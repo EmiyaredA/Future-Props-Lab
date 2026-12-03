@@ -68,3 +68,9 @@ echo '{
 ## 相关 skill
 
 `workshop-project-library`、`visual-project-assets`、`visual-generation-tasks`。
+
+## DSH 媒体交付
+
+使用 DSH 工坊连接器时，候选读取和任务完成应展示图片或视频结果卡片。需要显式展示时调用 `fpl_visual_preview_output`，传入已绑定项目的 `node_id`、`output_id`；更多候选按输出 ID 分批查看。通用 FPL CLI 环境不保证提供此 DSH 工具，应以运行时工具目录为准，并返回工坊打开入口。
+
+媒体加载失败应说明失败，不能将元数据或提示词检查称为实际看片；不要搜索凭据、猜测端口或重新提交付费生成来补救预览。

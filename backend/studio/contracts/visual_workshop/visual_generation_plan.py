@@ -3,8 +3,8 @@
 from pydantic import UUID4, BaseModel, ConfigDict, Field, model_validator
 
 from studio.contracts.asset_library.descriptions import ID
+from studio.contracts.media_rendering.frame_sources import FrameFile, sha256
 from studio.contracts.model_service.generation_tasks import GenerationTaskCreateIn
-from studio.contracts.motion_compositor.motion_preview import FrameFile, sha256
 from studio.contracts.visual_workshop.visual_generation import (
     MAX_REFERENCES,
     PLANS,

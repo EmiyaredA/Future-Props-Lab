@@ -183,7 +183,9 @@ async def test_delete_visual_project_fences_writes_and_replays_after_lost_receip
 
         faults.before_source_commit = competing_upload
         lost = await send("DELETE", path, params={"expected_revision": 0})
-        assert lost.status_code == 503 and lost.json()["code"] == "project_deletion_unconfirmed"
+        assert (
+            lost.status_code == 503 and lost.json()["code"] == "project_deletion_committed_pending"
+        )
         assert not faults.drop_commit_reply
         assert (await send("GET", path)).status_code == 404
         await visual.state.reference_delivery.process_once()

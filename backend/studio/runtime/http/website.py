@@ -184,6 +184,9 @@ class WebsiteTransport:
             **scope.get("state", {}),
             "website_local": not (public or happier_local),
             "website_happier_local": happier_local,
+            "local_login_origin": (self.frontend_origin or f"http://{host}")
+            if local and not (public or happier_local)
+            else None,
         }
         if scope["type"] == "http" and scope["path"].startswith("/v1/"):
             if self.api_paths is None:
@@ -215,6 +218,8 @@ class WebsiteTransport:
                 and scope["path"] == "/v1/auth/me"
             ):
                 MutableHeaders(scope=message)["X-Fpl-Invite-Registration"] = "allowed"
+                if scope["state"].get("local_login_origin"):
+                    MutableHeaders(scope=message)["X-Fpl-Local-Login"] = "allowed"
             if (
                 message["type"] == "http.response.start"
                 and 200 <= message["status"] < 300

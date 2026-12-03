@@ -13,7 +13,7 @@ from studio.apps.video_editor.snapshot_queries import output_asset_ids, timeline
 from studio.apps.video_editor.timeline_read import VideoTimelineRead
 from studio.contracts.identity.claims import HEADER
 from studio.contracts.identity.delegation import RequestGrant
-from studio.contracts.motion_compositor.motion_preview import FrameFile
+from studio.contracts.media_rendering.frame_sources import FrameFile
 from studio.contracts.motion_compositor.motion_snapshot import SnapshotScope
 from studio.contracts.video_editor.video_assets import PREFIX, VideoAsset
 from studio.contracts.video_editor.video_snapshot import PURPOSE

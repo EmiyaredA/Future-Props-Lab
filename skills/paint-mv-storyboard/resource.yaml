@@ -1,0 +1,25 @@
+{
+  "id": "paint-mv-storyboard",
+  "name": "水彩 MV 分镜",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "Writes STORYBOARD.md for a paint-mv music video the way the PDoomVideo storyboard was written, with everything specific taken from the song's own lyrics: a concept with a twist that bookends the video, a cast designed from who and what the lyrics sing about, one set per chapter drawn from the lyrics' imagery, a shot per lyric line and motivated transitions; then applies the plan to the project (song.js wipes and meter, chapter stubs, studio.html). Use when planning, writing or revising the concept, characters, chapters, shots or transitions of an MV made with paint-mv, or when asked for an MV storyboard / 分镜 / 镜头表 / 角色设计.",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md"
+  ],
+  "tags": [
+    "Skill"
+  ],
+  "targets": [
+    "通用 Agent"
+  ],
+  "origin": "codex/paint-mv-storyboard",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

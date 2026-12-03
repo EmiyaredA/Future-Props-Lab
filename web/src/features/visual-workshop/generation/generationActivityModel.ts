@@ -1,5 +1,5 @@
-import type { GenerationBatch, GenerationTask, VisualCanvasNode } from "../api";
 import type { TaskExecutionInfo } from "@shared/ui/taskExecutionPresentation";
+import type { GenerationBatch, GenerationTask, VisualCanvasNode } from "../api";
 
 const activeTaskStatuses = new Set<GenerationTask["status"]>([
   "queued",
@@ -15,6 +15,23 @@ export type GenerationActivity = {
   progress?: number;
   executionInfo?: TaskExecutionInfo | null;
 };
+
+export function latestNodeGenerationTask(
+  node: VisualCanvasNode,
+  tasks: GenerationTask[],
+): GenerationTask | undefined {
+  if (node.kind === "text") return;
+  return tasks
+    .filter(
+      (task) =>
+        task.canvas_node_id === node.id || task.id === node.generation_task_id,
+    )
+    .reduce<GenerationTask | undefined>(
+      (current, task) =>
+        !current || task.created_at > current.created_at ? task : current,
+      undefined,
+    );
+}
 
 export function taskActivity(
   task?: GenerationTask | null,

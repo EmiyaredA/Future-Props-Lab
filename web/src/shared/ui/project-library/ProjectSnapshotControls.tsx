@@ -1,6 +1,6 @@
 import { LoadingScene } from "@shared/ui/LoadingScene";
+import { Copy, Download, FolderOpen, Upload } from "lucide-react";
 import { useRef, type ChangeEvent } from "react";
-import { Download, FolderOpen, Upload } from "lucide-react";
 
 export function ProjectSnapshotImportButton({
   pending,
@@ -44,15 +44,32 @@ export function ProjectSnapshotCardActions({
   opening,
   onExport,
   onOpenFolder,
+  copying = false,
+  copyDisabled = false,
+  onCopy,
 }: {
   title: string;
   exporting: boolean;
-  opening: boolean;
+  opening?: boolean;
   onExport: () => void;
-  onOpenFolder: () => void;
+  onOpenFolder?: () => void;
+  copying?: boolean;
+  copyDisabled?: boolean;
+  onCopy?: () => void;
 }) {
   return (
     <>
+      {onCopy && (
+        <button
+          type="button"
+          aria-label={`复制“${title}”项目设计`}
+          title="复制项目设计"
+          disabled={copying || copyDisabled}
+          onClick={onCopy}
+        >
+          {copying ? <LoadingScene /> : <Copy aria-hidden />}
+        </button>
+      )}
       <button
         type="button"
         aria-label={`导出“${title}”项目快照`}
@@ -62,15 +79,17 @@ export function ProjectSnapshotCardActions({
       >
         {exporting ? <LoadingScene /> : <Download aria-hidden />}
       </button>
-      <button
-        type="button"
-        aria-label={`打开“${title}”项目文件夹`}
-        title="打开项目文件夹"
-        disabled={opening}
-        onClick={onOpenFolder}
-      >
-        {opening ? <LoadingScene /> : <FolderOpen aria-hidden />}
-      </button>
+      {onOpenFolder && (
+        <button
+          type="button"
+          aria-label={`打开“${title}”项目文件夹`}
+          title="打开项目文件夹"
+          disabled={opening}
+          onClick={onOpenFolder}
+        >
+          {opening ? <LoadingScene /> : <FolderOpen aria-hidden />}
+        </button>
+      )}
     </>
   );
 }

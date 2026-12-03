@@ -79,6 +79,10 @@ class Accounts:
         'Change Current Password. POST /v1/auth/change-password'
         return self._client._call('POST', '/v1/auth/change-password', parameters=[], body=body, media_type='application/json', response_type=Any)
 
+    def local_login(self) -> models.AuthMeOut:
+        'Local Login. POST /v1/auth/local-login'
+        return self._client._call('POST', '/v1/auth/local-login', parameters=[], response_type=models.AuthMeOut)
+
     def login(self, *, body: models.LoginIn | dict) -> models.AuthMeOut:
         'Login. POST /v1/auth/login'
         return self._client._call('POST', '/v1/auth/login', parameters=[], body=body, media_type='application/json', response_type=models.AuthMeOut)
@@ -166,6 +170,10 @@ class AsyncAccounts:
     async def change_current_password(self, *, body: models.ChangePasswordIn | dict) -> Any:
         'Change Current Password. POST /v1/auth/change-password'
         return await self._client._call('POST', '/v1/auth/change-password', parameters=[], body=body, media_type='application/json', response_type=Any)
+
+    async def local_login(self) -> models.AuthMeOut:
+        'Local Login. POST /v1/auth/local-login'
+        return await self._client._call('POST', '/v1/auth/local-login', parameters=[], response_type=models.AuthMeOut)
 
     async def login(self, *, body: models.LoginIn | dict) -> models.AuthMeOut:
         'Login. POST /v1/auth/login'

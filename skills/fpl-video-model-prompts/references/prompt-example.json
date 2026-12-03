@@ -1,0 +1,33 @@
+{
+  "example_only": true,
+  "record_type": "video-input-plan",
+  "model_route": {
+    "provider_kind": "autodl_video",
+    "slug": "minimax_h3_zm_titim",
+    "model_id": null
+  },
+  "prompt": "保留源视频两人的动作、运镜与递杯时序。源片红衣人物对应目标角色 A，黑帽人物对应目标角色 B；交叉换位和短暂遮挡后保持身份，递杯时维持原手部接触。背景与原音轨保持不变。",
+  "reference_plan": [
+    {
+      "slot": "source-video",
+      "asset_ref": null,
+      "purpose": "动作和镜头时序"
+    },
+    {
+      "slot": "target-A",
+      "asset_ref": null,
+      "purpose": "角色 A 身份"
+    },
+    {
+      "slot": "target-B",
+      "asset_ref": null,
+      "purpose": "角色 B 身份"
+    }
+  ],
+  "workflow_parameters": {
+    "video_subject_to_replace": "woman in red coat, man with black hat"
+  },
+  "duration": null,
+  "constraints": "执行前读取当前时长及尺寸范围，核对引用槽位；映射未经实片验证",
+  "state": "draft"
+}

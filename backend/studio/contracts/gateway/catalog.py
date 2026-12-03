@@ -56,16 +56,12 @@ SERVICES = (
         ("assets", "models", "rendering", "tools", "visual"),
     ),
     Service(
-        "motion", "特效制作工坊", ("/apps/motion-compositor",), ("assets", "rendering", "video")
-    ),
-    Service(
         "presentation", "演示文稿工坊", ("/apps/presentation-workshop",), ("assets", "rendering")
     ),
     Service(
         "annotation", "录音标注工坊", ("/apps/audio-annotation",), ("assets", "models", "rendering")
     ),
     Service("director", "导演台", ("/apps/director-desk",), ("assets", "rendering")),
-    Service("interview", "面试助手", ("/apps/interview-assistant",), ("assets", "agent-runtime")),
     Service(
         "creative",
         "创意工坊",
@@ -92,7 +88,9 @@ SERVICES = (
     Service("amadeus", "Amadeus", dependencies=("agent-runtime", "integrations", "assets")),
     Service("tools", "工具导航", ("/tools",), ("assets", "rendering"), ("host_tools",)),
 )
-BY_ID = {service.id: service for service in SERVICES}
+RETIRED_SERVICES = (Service("motion", "已停用特效制作"), Service("interview", "已停用面试助手"))
+RETIRED_SERVICE_IDS = frozenset(service.id for service in RETIRED_SERVICES)
+BY_ID = {service.id: service for service in (*SERVICES, *RETIRED_SERVICES)}
 
 
 def service_by_id(identity: str) -> Service:
@@ -103,7 +101,7 @@ def service_by_id(identity: str) -> Service:
 
 
 def validate_catalog() -> None:
-    if len(BY_ID) != len(SERVICES):
+    if len(BY_ID) != len(SERVICES) + len(RETIRED_SERVICES):
         raise ValueError("服务 ID 重复")
     pages = [page for service in SERVICES for page in service.page_roots]
     if len(set(pages)) != len(pages):

@@ -1,8 +1,8 @@
-import { useBackdropDismiss } from "@shared/ui/useBackdropDismiss";
-import { useEffect, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { apiErrorMessage } from "@platform/api/errors";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
+import { useBackdropDismiss } from "@shared/ui/useBackdropDismiss";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { cardsKey, createCard, listCards, type ScriptSeed } from "./api";
 import { analyzeScript, extractCards, scriptText } from "./scriptAnalysis";
 import { TextModelSelect } from "./TextModelSelect";
@@ -84,7 +84,7 @@ export function ScriptCardExtraction({
                 try {
                   const items = extractCards(
                     await analyzeScript(
-                      scriptText(seed.scene),
+                      scriptText(seed.scene, seed.context),
                       model,
                       controller.signal,
                     ),

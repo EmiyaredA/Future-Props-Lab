@@ -1,0 +1,6 @@
+interface:
+  display_name: "纯角色三视图"
+  short_description: "生成或提取仅含正面、严格侧面、背面全身图的角色与变体参考图"
+  default_prompt: "使用 $character-three-view 制作纯角色三视图，保持角色身份、画风和本版本服装一致。"
+policy:
+  allow_implicit_invocation: true

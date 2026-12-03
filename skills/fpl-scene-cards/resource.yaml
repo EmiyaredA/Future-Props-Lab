@@ -1,0 +1,33 @@
+{
+  "id": "fpl-scene-cards",
+  "name": "场景卡与空间多视图",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "在视觉创作工坊创建场景卡，整理布局、空间地标、光照及镜头参考；需要跨视图空间一致时先建立白模再生成多视图，单张氛围图不强制建模。",
+  "license": "MIT",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "LICENSE",
+    "SKILL.md",
+    "references/card-example.json",
+    "references/workshop-access.md"
+  ],
+  "tags": [
+    "官方基础",
+    "视觉创作",
+    "场景设计",
+    "白模预演"
+  ],
+  "targets": [
+    "视觉创作工坊"
+  ],
+  "origin": "Future Props Lab 原创官方基础 Skill",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [
+    "LICENSE"
+  ],
+  "license_notes": "本目录为原创指导与合成示例，按仓库 MIT 许可；外部文档仅链接引用，不随包复制。"
+}

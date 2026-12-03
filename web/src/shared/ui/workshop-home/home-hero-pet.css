@@ -1,0 +1,22 @@
+.home-hero-pet {
+  position: absolute;
+  top: 50%;
+  right: 26px;
+  z-index: 1;
+  width: 180px;
+  height: 180px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.home-hero-pet img,
+.home-hero-pet video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.home-hero-pet[data-playing="true"] > img {
+  visibility: hidden;
+}

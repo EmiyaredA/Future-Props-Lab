@@ -10,7 +10,7 @@ from studio.contracts.asset_library.descriptions import (
     LibraryAssetDescription,
     LibraryAssetQuery,
 )
-from studio.contracts.motion_compositor.motion_preview import DIGEST, FrameFile, FrameScope, sha256
+from studio.contracts.media_rendering.frame_sources import DIGEST, FrameFile, FrameScope, sha256
 from studio.contracts.visual_workshop.visual_review import start_source
 
 ASSETS = "/_internal/v1/visual-sample-assets"

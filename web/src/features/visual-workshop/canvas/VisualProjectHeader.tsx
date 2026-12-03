@@ -1,16 +1,16 @@
+import { AmadeusButton } from "@platform/AmadeusButton";
+import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
+import { useTheme } from "@shared/ui/theme";
+import { AppWindow, ArrowLeft, Moon, Pencil, Sun } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { BoardMenu } from "../board/BoardMenu";
 import {
   ProjectCreativeTools,
-  type CreativeToolActions,
   type CreativeTool,
+  type CreativeToolActions,
   type ProjectWorkspace,
 } from "../ProjectCreativeTools";
-import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
-import { AmadeusButton } from "@platform/AmadeusButton";
-import { AppWindow, ArrowLeft, Pencil, Sun, Moon } from "lucide-react";
-import { useTheme } from "@shared/ui/theme";
-import { BoardMenu } from "../board/BoardMenu";
 import { WorkbenchViewToggle } from "../WorkbenchViewToggle";
-import { useSyncExternalStore } from "react";
 
 const compactHeaderQuery = "(max-width: 700px)";
 function subscribeHeaderSize(notify: () => void) {

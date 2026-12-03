@@ -37,16 +37,6 @@ from studio.contracts.gateway.resource_routes import RESOURCE_ROUTES
 from studio.contracts.identity.approved_operations import PURPOSE as APPROVED_OPERATION
 from studio.contracts.identity.approved_operations import approved_source
 from studio.contracts.model_service.annotation import segment_grant
-from studio.contracts.motion_compositor.motion_assets import (
-    motion_asset_grant,
-    motion_asset_write_grant,
-)
-from studio.contracts.motion_compositor.motion_exports import render_grant as motion_export_grant
-from studio.contracts.motion_compositor.motion_preview import motion_preview_grant
-from studio.contracts.motion_compositor.motion_snapshot import (
-    motion_archive_grant,
-    motion_snapshot_grant,
-)
 from studio.contracts.presentation_workshop.presentation_archives import presentation_archive_grant
 from studio.contracts.presentation_workshop.presentation_assets import project_asset_grant
 from studio.contracts.video_editor.video_assets import video_asset_grant, video_write_grant
@@ -213,12 +203,9 @@ def target_permission_path(grant):
         or archive_grant(grant)
         or audio_asset_grant(grant)
         or project_asset_grant(grant)
-        or motion_asset_grant(grant)
         or video_asset_grant(grant)
         or video_write_grant(grant)
         or video_archive_grant(grant)
-        or motion_asset_write_grant(grant)
-        or motion_archive_grant(grant)
         or presentation_archive_grant(grant)
     ):
         return "/v1/files"
@@ -229,6 +216,11 @@ def target_permission_path(grant):
 
 
 def permitted(grant, catalog):
+    from studio.contracts.visual_workshop.card_cleanup import cleanup_grant
+    from studio.contracts.visual_workshop.copy_permissions import copy_grant
+
+    if copy_grant(grant) or cleanup_grant(grant):
+        return True
     if grant.target_sha256 is not None or grant.purpose == APPROVED_OPERATION:
         if not approved_source(grant):
             return False
@@ -260,11 +252,7 @@ def permitted(grant, catalog):
     from studio.contracts.tools.tools_video_library import library_grant
 
     if (
-        motion_preview_grant(grant)
-        or motion_snapshot_grant(grant)
-        or motion_export_grant(grant)
-        or video_frame_grant(grant)
-        or handoff_grant(grant)
+        video_frame_grant(grant)
         or reveal_grant(grant)
         or segment_bundle_grant(grant)
         or segment_target_grant(grant)
@@ -314,12 +302,9 @@ def permitted(grant, catalog):
         or community_upload_grant(grant)
         or audio_asset_grant(grant)
         or project_asset_grant(grant)
-        or motion_asset_grant(grant)
         or video_asset_grant(grant)
         or video_write_grant(grant)
         or video_archive_grant(grant)
-        or motion_asset_write_grant(grant)
-        or motion_archive_grant(grant)
         or presentation_archive_grant(grant)
     ):
         return True

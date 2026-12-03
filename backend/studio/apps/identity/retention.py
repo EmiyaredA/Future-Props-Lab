@@ -18,7 +18,6 @@ from studio.contracts.asset_library.retention_authority import (
 from studio.contracts.identity.claims import verify_context
 from studio.contracts.identity.principal import StudioPrincipal
 from studio.contracts.identity.route_permissions import route_permission
-from studio.contracts.motion_compositor.motion_assets import SOURCE as MOTION
 from studio.contracts.presentation_workshop.presentation_archives import (
     IMPORT as PRESENTATION_IMPORT,
 )
@@ -75,8 +74,17 @@ def _visual_canvas_source(body):
     output = re.fullmatch(
         re.escape(project) + r"/nodes/[^/]{1,64}/outputs/[^/]{1,128}", body.source_path
     )
+    binding = re.fullmatch(
+        re.escape(project) + r"/nodes/[^/]{1,64}/outputs/[^/]{1,128}/input-binding",
+        body.source_path,
+    )
     return canvas_metadata(body.caller, change) and (
-        (body.source_method, body.source_path)
+        (
+            body.source_method == "POST"
+            and body.source_path == "/v1/visual-workshop/asset-cards/deletions"
+        )
+        or (body.source_method == "PUT" and binding is not None)
+        or (body.source_method, body.source_path)
         in {("PUT", canvas), ("POST", canvas + "/operations")}
         or (body.source_method == "POST" and outputs is not None)
         or (body.source_method == "DELETE" and output is not None)
@@ -318,9 +326,7 @@ class RetentionAuthorization:
             or _galgame_file_source(body)
         ):
             raise HTTPException(403, "retention_resource_mismatch")
-        if body.caller in {"motion", "video"} and not _project_file_scope_source(
-            body, MOTION if body.caller == "motion" else VIDEO
-        ):
+        if body.caller == "video" and not _project_file_scope_source(body, VIDEO):
             raise HTTPException(403, "retention_resource_mismatch")
         if body.caller == "presentation" and not _presentation_source(body):
             raise HTTPException(403, "retention_resource_mismatch")

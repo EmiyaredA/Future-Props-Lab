@@ -1,4 +1,3 @@
-import { type TransferOptions } from "@platform/api/transfer";
 import type { components } from "@generated/api";
 import {
   api,
@@ -6,6 +5,7 @@ import {
   fetchApiJson,
   unwrap,
 } from "@platform/api/client";
+import { type TransferOptions } from "@platform/api/transfer";
 
 export type VisualWorkshopProject =
   components["schemas"]["VisualWorkshopProjectOut"];
@@ -92,13 +92,31 @@ export async function patchVisualWorkshopProject(
 
 export async function deleteVisualWorkshopProject(
   project: VisualWorkshopProject,
+  body?: components["schemas"]["ProjectDeletionIn"],
 ) {
   return unwrap(
     await api.DELETE("/v1/visual-workshop/projects/{project_id}", {
+      body,
       params: {
         path: { project_id: project.id },
         query: { expected_revision: project.revision },
       },
+    }),
+  );
+}
+
+export type ProjectDeletionImpact =
+  components["schemas"]["ProjectDeletionImpact"];
+export type ProjectDeletionChoice = components["schemas"]["ProjectDeletionIn"];
+
+export async function getProjectDeletionImpact(
+  project_id: string,
+  signal?: AbortSignal,
+) {
+  return unwrap(
+    await api.GET("/v1/visual-workshop/projects/{project_id}/deletion-impact", {
+      params: { path: { project_id } },
+      signal,
     }),
   );
 }
@@ -129,6 +147,18 @@ export function openVisualWorkshopProjectFolder(projectId: string) {
   return fetchApiJson<components["schemas"]["ProjectFolderOpenOut"]>(
     `/v1/visual-workshop/projects/${encodeURIComponent(projectId)}/open-folder`,
     { method: "POST" },
+  );
+}
+
+export async function copyVisualWorkshopProject(
+  projectId: string,
+  requestId: string,
+) {
+  return unwrap(
+    await api.POST("/v1/visual-workshop/projects/{project_id}/copies", {
+      params: { path: { project_id: projectId } },
+      body: { request_id: requestId },
+    }),
   );
 }
 
@@ -389,6 +419,42 @@ export async function getNodeOutput(
         params: {
           path: { project_id: projectId, node_id: nodeId, output_id: outputId },
         },
+      },
+    ),
+  );
+}
+export async function getOutputInputCandidates(
+  projectId: string,
+  nodeId: string,
+  outputId: string,
+) {
+  return unwrap(
+    await api.GET(
+      "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates",
+      {
+        params: {
+          path: { project_id: projectId, node_id: nodeId, output_id: outputId },
+        },
+      },
+    ),
+  );
+}
+
+export async function bindOutputInput(
+  projectId: string,
+  nodeId: string,
+  outputId: string,
+  taskId: string,
+  revision: number,
+) {
+  return unwrap(
+    await api.PUT(
+      "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding",
+      {
+        params: {
+          path: { project_id: projectId, node_id: nodeId, output_id: outputId },
+        },
+        body: { generation_task_id: taskId, expected_revision: revision },
       },
     ),
   );

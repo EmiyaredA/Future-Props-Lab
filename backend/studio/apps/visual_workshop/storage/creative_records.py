@@ -5,10 +5,10 @@ from sqlalchemy import exists, func, select, text
 from studio.apps.visual_workshop.creative_ports import CardEditContext
 from studio.apps.visual_workshop.projects import Projects
 from studio.apps.visual_workshop.schemas.creative_workflow import (
-    CardOut,
     ScriptOut,
-    current_card_data,
 )
+from studio.apps.visual_workshop.script_blocks import stored_episodes
+from studio.apps.visual_workshop.storage.creative_views import card_out
 from studio.apps.visual_workshop.storage.models import VisualAssetCard, VisualScript
 from studio.runtime.project_errors import ProjectResourceError
 
@@ -37,7 +37,35 @@ class SqlCreativeRecords:
             if current.revision != body.expected_revision:
                 raise ProjectResourceError("剧本已在其他窗口更新", "visual_script_conflict", 409)
             row = await self.session.get(VisualScript, project_id)
-            episodes = [episode.model_dump() for episode in body.episodes]
+            available = {card.id: card for card in await self.cards(project_id)}
+
+            def references(episodes):
+                for episode in episodes:
+                    for scene in episode.scenes:
+                        if scene.scene_card_id:
+                            yield scene.scene_card_id, "scene"
+                        for identity in scene.character_card_ids:
+                            yield identity, "character"
+                        for identity in scene.prop_card_ids:
+                            yield identity, "prop"
+                        for shot in scene.shots:
+                            for block in shot.blocks:
+                                if block.speaker_card_id:
+                                    yield block.speaker_card_id, "character"
+
+            previous = set(references(current.episodes))
+            for identity, kind in references(body.episodes):
+                card = available.get(identity)
+                if (identity, kind) not in previous and (
+                    not card or card.kind != kind or card.archived
+                ):
+                    raise ProjectResourceError(
+                        "素材不存在、类型不符或未加入当前项目", "visual_script_reference", 422
+                    )
+            from studio.apps.visual_workshop.project_settings import ProjectSettings
+
+            await ProjectSettings(self.session, self.owner).validate_script(project_id, body)
+            episodes = stored_episodes(body.episodes)
             if row is None:
                 self.session.add(VisualScript(project_id=project_id, episodes=episodes, revision=1))
             else:
@@ -109,28 +137,31 @@ class SqlCreativeRecords:
                     )
                 row = VisualAssetCard(owner_user_id=self.owner)
                 self.session.add(row)
-            else:
+            from studio.apps.visual_workshop.project_settings import ProjectSettings
+
+            settings = ProjectSettings(self.session, self.owner)
+            text_changed = previous is not None and (previous.title, previous.design) != (
+                prepared.data.title,
+                prepared.data.design,
+            )
+            if text_changed:
+                impact = await settings.impact(card_id=row.id)
+                if impact.affected:
+                    settings.confirm(impact, getattr(data, "sync_confirmation", None))
+            if previous is not None:
                 row.revision += 1
             row.data = prepared.data.model_dump()
             row.project_id = prepared.source_project_id
             row.media_projects = prepared.media_projects
             await self.session.flush()
+            if text_changed:
+                await settings.synchronize(row)
             result = card_out(row)
             await self.session.commit()
             return result
         except BaseException:
             await self.session.rollback()
             raise
-
-
-def card_out(row):
-    return CardOut(
-        id=row.id,
-        revision=row.revision,
-        source_project_id=row.project_id,
-        media_projects=row.media_projects,
-        **current_card_data(row.data),
-    )
 
 
 async def require_project_card_media_clear(session, owner, project_id):

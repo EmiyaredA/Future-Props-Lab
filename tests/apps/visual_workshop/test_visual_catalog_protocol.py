@@ -41,7 +41,7 @@ from studio.assembly.independent.media_rendering.application import create_app a
 from studio.contracts.asset_library.references import ReferenceUpdate
 from studio.contracts.identity.claims import HEADER, verify_context
 from studio.contracts.identity.delegation import RequestGrant
-from studio.contracts.motion_compositor.motion_preview import FrameFile
+from studio.contracts.media_rendering.frame_sources import FrameFile
 from studio.contracts.thought_workshop.thought_archives import ArchiveAuthenticator
 from studio.contracts.visual_workshop.visual_catalog import (
     ACCEPTANCE_TARGET,

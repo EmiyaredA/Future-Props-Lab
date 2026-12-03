@@ -9,18 +9,15 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from studio.apps.audio_annotation.storage.migrations.registry import MIGRATIONS as ANNOTATION
-from studio.apps.interview_assistant.storage.migrations.registry import MIGRATIONS as INTERVIEW
 from studio.apps.presentation_workshop.storage.migrations.registry import MIGRATIONS as PRESENTATION
 from studio.apps.tools.storage.migrations.registry import MIGRATIONS as TOOLS
 from studio.assembly.independent.audio_annotation.application import create_app as annotation
-from studio.assembly.independent.interview_assistant.application import create_app as interview
 from studio.assembly.independent.presentation_workshop.application import create_app as presentation
 from studio.assembly.independent.tools.application import create_app as tools
 from studio.contracts.gateway.protocol_hash import public_contract
 from studio.contracts.gateway.routing import RouteCatalog
 from studio.contracts.tools.tools_native import ToolsNativeOptions
 from studio.runtime.database.migrations import apply
-from studio.runtime.http.native_ingress import NativeWorkerOptions
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = "c" * 20
@@ -98,21 +95,12 @@ async def test_release_requires_healthy_delivery_worker(
             assert (await api.get("/ready")).status_code == 503
 
 
-@pytest.mark.parametrize("service", ["interview", "tools"])
+@pytest.mark.parametrize("service", ["tools"])
 async def test_native_readiness_tracks_only_authenticated_fresh_contact(tmp_path, service):
     options = {"ingress": INGRESS, "identity_credential": IDENTITY, "workers": {"fixture": WORKER}}
-    if service == "interview":
-        app = application(
-            tmp_path, service, INTERVIEW, interview, options=NativeWorkerOptions(**options)
-        )
-        path, body = "/_native/v1/beat", {"available": True, "code": "ready", "version": "fixture"}
-        page = "/apps/interview-assistant"
-    else:
-        app = application(
-            tmp_path, service, TOOLS, tools, native_options=ToolsNativeOptions(**options)
-        )
-        path, body = "/_native/v1/claim", {"wait_seconds": 0}
-        page = "/tools"
+    app = application(tmp_path, service, TOOLS, tools, native_options=ToolsNativeOptions(**options))
+    path, body = "/_native/v1/claim", {"wait_seconds": 0}
+    page = "/tools"
     headers = {"X-Fpl-Native-Ingress": INGRESS, "Authorization": "Bearer " + WORKER}
     async with app.router.lifespan_context(app), client(app) as api:
         assert (await api.get("/ready")).status_code == 503
@@ -125,11 +113,6 @@ async def test_native_readiness_tracks_only_authenticated_fresh_contact(tmp_path
             "version": BUILD,
         }
         assert (await api.get(page)).content == PAGE
-        if service == "interview":
-            host = app.state.interview_host
-            seen, status = host.workers["fixture"]
-            host.workers["fixture"] = (seen - 600, status)
-        else:
-            app.state.tools_host.last_worker_contact -= 600
+        app.state.tools_host.last_worker_contact -= 600
         assert (await api.get("/ready")).status_code == 503
         assert (await api.get("/health")).status_code == 200

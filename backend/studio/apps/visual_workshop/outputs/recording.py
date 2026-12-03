@@ -3,6 +3,7 @@
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from studio.apps.visual_workshop.outputs.input_revision import bind_input_to_node
 from studio.apps.visual_workshop.outputs.models import VisualNodeOutput
 from studio.runtime.ids import new_id
 
@@ -19,6 +20,7 @@ async def register_output(
     text: str | None = None,
     task_id: str | None = None,
     input_snapshot: list[dict] | None = None,
+    input_revision: dict | None = None,
 ) -> VisualNodeOutput:
     """Caller holds the canvas CAS write lock; duplicate completion is a no-op."""
     existing = await session.scalar(
@@ -28,6 +30,14 @@ async def register_output(
     )
     if existing:
         return existing
+    if source == "uploaded" and input_revision is None and node["kind"] != "text":
+        from studio.apps.visual_workshop.outputs.input_revision import freeze_upload
+        from studio.apps.visual_workshop.storage.models import VisualCanvasDocument
+
+        canvas = await session.get(VisualCanvasDocument, project_id)
+        input_revision = await freeze_upload(
+            session, project_id, node, canvas.edges if canvas else []
+        )
     version = (
         await session.scalar(
             select(func.max(VisualNodeOutput.version)).where(
@@ -53,6 +63,7 @@ async def register_output(
         source_key=source_key,
         generation_task_id=task_id,
         input_snapshot=input_snapshot or [],
+        input_revision=bind_input_to_node(input_revision, node["id"]),
         is_final=True,
     )
     session.add(row)

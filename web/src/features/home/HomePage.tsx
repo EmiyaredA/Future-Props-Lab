@@ -14,7 +14,7 @@ import type { ApplicationDefinition } from "@features/applications";
 import { TOOLS } from "@features/tools";
 import { CompactPanelTabs } from "@shared/ui/CompactPanelTabs";
 import { HomeInfrastructure } from "./HomeInfrastructure";
-import { HomeHeroPet } from "./HomeHeroPet";
+import { HomeHeroPet } from "@shared/ui/workshop-home/HomeHeroPet";
 import { HomeApplicationFolders } from "./HomeApplicationFolders";
 import { HomeFiles } from "./HomeFiles";
 import { HomeResourceSection as ResourceSection } from "./HomeResourceSection";

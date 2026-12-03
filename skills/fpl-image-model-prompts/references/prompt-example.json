@@ -1,0 +1,31 @@
+{
+  "example_only": true,
+  "record_type": "image-prompt-plan",
+  "model_route": {
+    "provider_kind": "volcengine_image",
+    "model_id": null,
+    "status": "resolve_from_runtime"
+  },
+  "mode": "reference-edit",
+  "prompt": "沿用角色参考的黑色短发、蓝色工作服和角色左腕红色腕带，置于场景参考的北窗内侧。半身严格侧面，人物面朝画面右侧，北窗自然光；只改变姿势和位置，保持服装和腕带归属。",
+  "references": [
+    {
+      "slot": "实际上传顺序 1",
+      "asset_ref": null,
+      "purpose": "角色身份"
+    },
+    {
+      "slot": "实际上传顺序 2",
+      "asset_ref": null,
+      "purpose": "场景结构"
+    }
+  ],
+  "parameters": {},
+  "review_points": [
+    "严格侧面",
+    "腕带左右",
+    "身份",
+    "窗位置"
+  ],
+  "state": "draft"
+}

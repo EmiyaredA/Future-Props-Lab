@@ -216,7 +216,7 @@ test("drags a connected image to the first position without changing links or op
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
-test("reorders asset mentions in every prompt variant, including inactive variants", async () => {
+test("reorders current input mentions while preserving the frozen inactive input", async () => {
   const { saved } = mount({
     ...initial,
     prompt_versions: [
@@ -236,7 +236,7 @@ test("reorders asset mentions in every prompt variant, including inactive varian
   const next = saved.mock.lastCall![0];
   expect(next.prompt_versions[0].prompt).toBe(next.prompt);
   expect(next.prompt_versions[1].prompt).toBe(
-    "<Picture 3> character, <Picture 2> pose; <Video 1> motion",
+    "<Picture 3> character, <Picture 1> pose; <Video 1> motion",
   );
   expect(next.active_prompt_version_id).toBe("one");
 });

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import deque
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -90,9 +91,25 @@ class VisualWorkshopProjectListOut(BaseModel):
     items: list[VisualWorkshopProjectOut]
 
 
+class VisualProjectDesignWarning(BaseModel):
+    code: Literal["design_bindings_follow_nodes"]
+    field: str
+    message: str
+
+
 class VisualProjectSnapshotImportOut(BaseModel):
     project: VisualWorkshopProjectOut
-    warnings: list[ProjectSnapshotImportWarning] = Field(default_factory=list)
+    warnings: list[ProjectSnapshotImportWarning | VisualProjectDesignWarning] = Field(
+        default_factory=list
+    )
+
+
+class VisualProjectCopyIn(BaseModel):
+    request_id: UUID
+
+
+class VisualProjectCopyOut(VisualProjectSnapshotImportOut):
+    copy_scope: Literal["full", "design-v1"]
 
 
 class VisualWorkshopProjectCreateIn(BaseModel):
@@ -488,10 +505,10 @@ class GenerationTaskOut(BaseModel):
         "senseaudio_image",
         "volcengine_video",
         "senseaudio_video",
-        "zealman_video",
-        "autodl_video",
         "senseaudio_music",
         "senseaudio_sfx",
+        "zealman_video",
+        "autodl_video",
     ]
     kind: Literal["image", "video", "audio"]
     provider_name: str

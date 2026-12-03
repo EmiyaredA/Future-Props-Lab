@@ -182,7 +182,7 @@ function text(kind: "image" | "video" | "audio") {
     : target.textContent;
 }
 async function select(name: string) {
-  await userEvent.click(screen.getByRole("combobox", { name: "提示词版本" }));
+  await userEvent.click(screen.getByRole("combobox", { name: "输入版本" }));
   await userEvent.click(screen.getByRole("option", { name }));
 }
 
@@ -238,26 +238,20 @@ test.each(["image", "video", "audio"] as const)(
       "第二版新内容",
     );
     write(kind, "第一版新内容");
-    await userEvent.click(
-      screen.getByRole("button", { name: "复制提示词版本" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "复制输入版本" }));
     expect(text(kind)).toBe("第一版新内容");
     expect(saved.mock.lastCall?.[1]).toBe(true);
     await userEvent.click(
-      screen.getByRole("button", { name: "重命名提示词版本" }),
+      screen.getByRole("button", { name: "重命名输入版本" }),
     );
-    const dialog = screen.getByRole("dialog", { name: "重命名提示词版本" });
+    const dialog = screen.getByRole("dialog", { name: "重命名输入版本" });
     await userEvent.clear(within(dialog).getByLabelText("版本名称"));
     await userEvent.type(within(dialog).getByLabelText("版本名称"), "舞蹈方案");
     await userEvent.click(within(dialog).getByRole("button", { name: "确认" }));
     expect(createGenerationTask).not.toHaveBeenCalled();
-    await userEvent.click(
-      screen.getByRole("button", { name: "新增提示词版本" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "新增输入版本" }));
     expect(text(kind)).toBe("");
-    await userEvent.click(
-      screen.getByRole("button", { name: "删除提示词版本" }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: "删除输入版本" }));
     await userEvent.click(screen.getByRole("button", { name: "删除版本" }));
     await select("v2");
     expect(text(kind)).toBe("第二版新内容");

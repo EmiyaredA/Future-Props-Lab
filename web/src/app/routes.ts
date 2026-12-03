@@ -29,7 +29,6 @@ export type StudioPage =
 export type WorkshopPage =
   | "spreadsheet-workshop-projects"
   | "spreadsheet-workshop-editor"
-  | "interview-assistant-session"
   | "presentation-workshop-projects"
   | "presentation-workshop-templates"
   | "presentation-workshop-template-editor"
@@ -50,8 +49,6 @@ export type WorkshopPage =
   | "video-editor-projects"
   | "video-editor-editor"
   | "video-editor-tasks"
-  | "motion-compositor-projects"
-  | "motion-compositor-editor"
   | "audio-annotation-projects"
   | "audio-annotation-editor"
   | "director-desk-projects"
@@ -84,13 +81,11 @@ export type AppRoute = {
 export function isWorkshopPage(page: AppPage): page is WorkshopPage {
   return (
     page.startsWith("spreadsheet-workshop-") ||
-    page.startsWith("interview-assistant-") ||
     page.startsWith("presentation-workshop-") ||
     page.startsWith("thought-workshop-") ||
     page.startsWith("visual-workshop-") ||
     page.startsWith("galgame-workshop-") ||
     page.startsWith("video-editor-") ||
-    page.startsWith("motion-compositor-") ||
     page.startsWith("audio-annotation-") ||
     page.startsWith("director-desk-")
   );
@@ -211,7 +206,6 @@ export function pathFor(
     "spreadsheet-workshop-projects": "/apps/spreadsheet-workshop",
     "spreadsheet-workshop-editor": "/apps/spreadsheet-workshop",
     ...studioPaths,
-    "interview-assistant-session": "/apps/interview-assistant",
     "presentation-workshop-projects": "/apps/presentation-workshop",
     "presentation-workshop-templates": "/apps/presentation-workshop/templates",
     "presentation-workshop-template-editor":
@@ -240,8 +234,6 @@ export function pathFor(
     "video-editor-projects": "/apps/video-editor",
     "video-editor-editor": "/apps/video-editor",
     "video-editor-tasks": "/apps/video-editor/tasks",
-    "motion-compositor-projects": "/apps/motion-compositor",
-    "motion-compositor-editor": "/apps/motion-compositor",
     "audio-annotation-projects": "/apps/audio-annotation",
     "audio-annotation-editor": "/apps/audio-annotation",
     "director-desk-projects": "/apps/director-desk",
@@ -264,7 +256,7 @@ export function hasReadOnlyRoute(page: AppPage) {
   return (
     page === "files" ||
     page === "model-test" ||
-    /^(visual-workshop|thought-workshop|galgame-workshop|video-editor|motion-compositor|audio-annotation)-/.test(
+    /^(visual-workshop|thought-workshop|galgame-workshop|video-editor|audio-annotation)-/.test(
       page,
     )
   );

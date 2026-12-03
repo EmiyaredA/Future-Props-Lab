@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+  <rect width="1536" height="1024" fill="#ffffff"/>
+  <g fill="none" stroke="#c9c9c9" stroke-width="2">
+    <rect x="12" y="12" width="384" height="491"/>
+    <rect x="12" y="511" width="384" height="193"/>
+    <rect x="20" y="550" width="180" height="146"/>
+    <rect x="208" y="550" width="180" height="146"/>
+    <rect x="404" y="12" width="236" height="692"/>
+    <rect x="648" y="12" width="236" height="692"/>
+    <rect x="892" y="12" width="236" height="692"/>
+    <rect x="1136" y="12" width="388" height="500"/>
+    <rect x="1144" y="57" width="182" height="214"/>
+    <rect x="1334" y="57" width="182" height="214"/>
+    <rect x="1144" y="279" width="182" height="225"/>
+    <rect x="1334" y="279" width="182" height="225"/>
+    <rect x="1136" y="520" width="388" height="184"/>
+    <rect x="12" y="716" width="247" height="296"/>
+    <rect x="265" y="716" width="247" height="296"/>
+    <rect x="518" y="716" width="247" height="296"/>
+    <rect x="771" y="716" width="247" height="296"/>
+    <rect x="1024" y="716" width="247" height="296"/>
+    <rect x="1277" y="716" width="247" height="296"/>
+  </g>
+  <g fill="#777777" font-family="PingFang SC, Helvetica, Arial, sans-serif" font-size="18" font-weight="400">
+    <text x="27" y="41">HEAD DETAIL</text>
+    <text x="27" y="540">HAIR</text>
+    <text x="522" y="41" text-anchor="middle">FRONT</text>
+    <text x="766" y="41" text-anchor="middle">STRICT SIDE</text>
+    <text x="1010" y="41" text-anchor="middle">BACK</text>
+    <text x="1151" y="41">COSTUME DETAIL</text>
+    <text x="1151" y="548">COLOR GUIDE</text>
+  </g>
+  <g fill="#777777" font-family="PingFang SC, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle">
+    <text x="135" y="743">平静 / NEUTRAL</text>
+    <text x="388" y="743">开心 / HAPPY</text>
+    <text x="641" y="743">生气 / ANGRY</text>
+    <text x="894" y="743">悲伤 / SAD</text>
+    <text x="1147" y="743">惊讶 / SURPRISED</text>
+    <text x="1400" y="743">害羞 / SHY</text>
+  </g>
+</svg>

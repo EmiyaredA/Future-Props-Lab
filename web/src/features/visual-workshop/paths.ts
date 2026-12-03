@@ -11,3 +11,7 @@ export function visualWorkshopPath(page: string, projectId?: string) {
   if (page === "visual-workshop-projects") return "/apps/visual-workshop";
   return undefined;
 }
+
+export function visualWorkshopCanvasPath(projectId: string) {
+  return visualWorkshopPath("visual-workshop-canvas", projectId)!;
+}

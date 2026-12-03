@@ -1,11 +1,11 @@
-import type { DragEvent } from "react";
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Grid2X2, List, X } from "lucide-react";
-import { AssetBrowser, type AssetViewMode } from "@features/files";
 import type { ManagedFile } from "@features/files";
+import { AssetBrowser, type AssetViewMode } from "@features/files";
 import { getVisualWorkshopProjects } from "@features/visual-workshop/api";
 import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight, Grid2X2, List, X } from "lucide-react";
+import type { DragEvent } from "react";
+import { useMemo, useState } from "react";
 import { visualWorkshopPath } from "../paths";
 import {
   isCanvasMediaKind,

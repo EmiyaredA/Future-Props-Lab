@@ -6,7 +6,9 @@ from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import Depends, HTTPException
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 
 from studio.apps.asset_library.clients.archive_transfer import (
     ArchiveTransport,
@@ -145,6 +147,19 @@ def create_app(
         run_worker=run_worker,
         ready_probe=ready,
     )
+
+    @app.exception_handler(IntegrityError)
+    async def cleanup_conflict(_request, exc):
+        if "visual_card_media_cleanup" not in str(exc.orig):
+            raise exc
+        return JSONResponse(
+            {
+                "code": "visual_card_media_cleanup",
+                "detail": "关联文件正在清理或已删除，请保留草稿并重新选择文件",
+            },
+            status_code=409,
+        )
+
     install_reference_runtime(
         app,
         service="visual",
@@ -161,6 +176,12 @@ def create_app(
     )
 
     app.include_router(material_router, prefix="/v1")
+    from studio.apps.visual_workshop.transport.card_management_http import (
+        router as card_management_router,
+    )
+
+    app.state.card_cleanup_lock = asyncio.Lock()
+    app.include_router(card_management_router, prefix="/v1")
     app.include_router(workflow_router, prefix="/v1")
     app.include_router(storyboard_router, prefix="/v1")
     app.include_router(creation_links_router, prefix="/v1")

@@ -1,10 +1,14 @@
-import { referenceCardIdsForInputs } from "./referenceCardLinks";
-import { VideoReferenceStrip } from "./VideoReferenceStrip";
-import { VideoContextReferences } from "./VideoContextReferences";
-import { VideoDesignReferences } from "./VideoDesignReferences";
-import { LoadingState } from "@shared/ui/LoadingState";
-import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
-import { useId, useState, type CSSProperties } from "react";
+import {
+  VideoSeedControl,
+  VideoSubjectControl,
+  WorkflowVideoControls,
+} from "@features/models";
+import { type VideoMode } from "@features/visual-workshop/generation/options";
+import { ProjectMediaPicker } from "@features/visual-workshop/generation/ProjectMediaPicker";
+import { ReferenceDropNotice } from "@features/visual-workshop/generation/ReferenceDropNotice";
+import { useGenerationDrawerController } from "@features/visual-workshop/generation/useGenerationDrawerController";
+import { CustomSelect } from "@shared/ui/CustomSelect";
+import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import {
   ArrowUp,
   ChevronDown,
@@ -13,24 +17,20 @@ import {
   Settings2,
   Video,
 } from "lucide-react";
-import {
-  VideoSeedControl,
-  VideoSubjectControl,
-  WorkflowVideoControls,
-} from "@features/models";
-import { CustomSelect } from "@shared/ui/CustomSelect";
-import { type VideoMode } from "@features/visual-workshop/generation/options";
-import { GenerationPromptField } from "./GenerationPromptField";
-import { promptReferenceSlotsForInputs } from "./promptReferenceSlots";
+import { useId, useState, type CSSProperties } from "react";
 import { GenerationSpinner } from "./GenerationActivity";
-import { ProjectMediaPicker } from "@features/visual-workshop/generation/ProjectMediaPicker";
-import { ReferenceDropNotice } from "@features/visual-workshop/generation/ReferenceDropNotice";
-import { TransferFeedback } from "@shared/ui/TransferFeedback";
-import { useGenerationDrawerController } from "@features/visual-workshop/generation/useGenerationDrawerController";
+import { GenerationPromptField } from "./GenerationPromptField";
+import { InputReferenceDiff } from "./InputDiff";
+import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
+import { promptReferenceSlotsForInputs } from "./promptReferenceSlots";
+import { referenceCardIdsForInputs } from "./referenceCardLinks";
 import {
   useProjectReferenceDrop,
   type ReferenceDropNotice as ReferenceDropNoticeState,
 } from "./useProjectReferenceDrop";
+import { VideoContextReferences } from "./VideoContextReferences";
+import { VideoDesignReferences } from "./VideoDesignReferences";
+import { VideoReferenceStrip } from "./VideoReferenceStrip";
 
 export function CompactVideoGenerationDrawer({
   controller,
@@ -257,238 +257,258 @@ export function CompactVideoGenerationDrawer({
       className={`canvas-generation-drawer is-compact video-node-composer${composerExpanded ? " is-expanded" : ""}`}
       aria-label="节点 AI 生成"
     >
-      <form className="video-node-composer-form" onSubmit={submit}>
+      <form
+        className="video-node-composer-form"
+        onSubmit={submit}
+        inert={controller.promptVersions?.busy || undefined}
+      >
         <div className="video-composer-body">
           <ProjectReferenceIssues issues={controller.referenceIssues} />
-          {!showUnifiedReferenceBar && (
-            <header className="reference-strip-toolbar">
-              {modeControl}
-              <VideoContextReferences controller={controller} />
-              {expandControl}
-            </header>
-          )}
-          {!showUnifiedReferenceBar && controller.lockedKind === "video" && (
-            <VideoDesignReferences controller={controller} />
-          )}
-          {showUnifiedReferenceBar ? (
-            <VideoReferenceStrip
-              controller={controller}
-              dropHandlers={referenceDrop.handlers}
-              dropActive={referenceDrop.active}
-              modeControl={modeControl}
-              expandControl={expandControl}
+          {controller.promptVersions?.comparing ? (
+            <InputReferenceDiff
+              versions={controller.promptVersions}
+              current={controller.inputReferences}
+              projectId={projectId}
+              context={controller.referenceContext}
             />
-          ) : showReferenceBar ? (
-            <div
-              className={`video-composer-reference${referenceDrop.active ? " is-reference-dragover" : ""}`}
-              {...referenceDrop.handlers}
-              onDragOverCapture={
-                isReferenceMode ? referenceDrop.handlers.onDragOver : undefined
-              }
-              onDropCapture={
-                isReferenceMode ? referenceDrop.handlers.onDrop : undefined
-              }
-              role="group"
-              aria-label="固定参考素材"
-            >
-              {videoMode === "image" ||
-              (firstFrame.length > 0 && videoMode !== "frames") ? (
-                <ProjectMediaPicker
-                  registerImage={
-                    controller.referenceContext?.registerReferenceImage
-                  }
-                  referenceCardIds={referenceCardIds}
-                  excludedAssetIds={controller.excludedAssetIds}
-                  onDropResult={setDropNotice}
-                  projectId={projectId}
-                  dropTargetKey={controller.canvasNodeId}
-                  label="起始画面"
-                  tileLabel="起始画面"
-                  minimal
-                  showLabel={controller.layout === "workbench"}
-                  value={firstFrame}
-                  disabled={videoMode !== "image"}
-                  onChange={(value) => {
-                    setFirstFrame(value);
-                    persistDraft(
-                      { first_frame_asset_id: value[0] ?? null },
-                      true,
-                    );
-                  }}
-                  onFilesLoaded={rememberPromptFiles}
-                  onInvalidSelection={invalidSelection}
+          ) : (
+            <>
+              {!showUnifiedReferenceBar && (
+                <header className="reference-strip-toolbar">
+                  {modeControl}
+                  <VideoContextReferences controller={controller} />
+                  {expandControl}
+                </header>
+              )}
+              {!showUnifiedReferenceBar &&
+                controller.lockedKind === "video" && (
+                  <VideoDesignReferences controller={controller} />
+                )}
+              {showUnifiedReferenceBar ? (
+                <VideoReferenceStrip
+                  controller={controller}
+                  dropHandlers={referenceDrop.handlers}
+                  dropActive={referenceDrop.active}
+                  modeControl={modeControl}
+                  expandControl={expandControl}
                 />
-              ) : null}
-              {videoMode === "frames" ? (
-                <>
-                  <ProjectMediaPicker
-                    registerImage={
-                      controller.referenceContext?.registerReferenceImage
-                    }
-                    referenceCardIds={referenceCardIds}
-                    excludedAssetIds={controller.excludedAssetIds}
-                    onDropResult={setDropNotice}
-                    projectId={projectId}
-                    dropTargetKey={controller.canvasNodeId}
-                    label="首帧"
-                    tileLabel="首帧"
-                    minimal
-                    showLabel={controller.layout === "workbench"}
-                    value={firstFrame}
-                    onChange={(value) => {
-                      setFirstFrame(value);
-                      persistDraft(
-                        { first_frame_asset_id: value[0] ?? null },
-                        true,
-                      );
-                    }}
-                    onFilesLoaded={rememberPromptFiles}
-                    onInvalidSelection={invalidSelection}
-                  />
-                  <ProjectMediaPicker
-                    registerImage={
-                      controller.referenceContext?.registerReferenceImage
-                    }
-                    referenceCardIds={referenceCardIds}
-                    excludedAssetIds={controller.excludedAssetIds}
-                    onDropResult={setDropNotice}
-                    projectId={projectId}
-                    dropTargetKey={controller.canvasNodeId}
-                    label="尾帧（可选）"
-                    tileLabel="尾帧·可选"
-                    minimal
-                    showLabel={controller.layout === "workbench"}
-                    value={lastFrame}
-                    onChange={(value) => {
-                      setLastFrame(value);
-                      persistDraft(
-                        { last_frame_asset_id: value[0] ?? null },
-                        true,
-                      );
-                    }}
-                    onFilesLoaded={rememberPromptFiles}
-                    onInvalidSelection={invalidSelection}
-                  />
-                </>
-              ) : null}
-              {lastFrame.length > 0 && videoMode !== "frames" ? (
-                <ProjectMediaPicker
-                  registerImage={
-                    controller.referenceContext?.registerReferenceImage
+              ) : showReferenceBar ? (
+                <div
+                  className={`video-composer-reference${referenceDrop.active ? " is-reference-dragover" : ""}`}
+                  {...referenceDrop.handlers}
+                  onDragOverCapture={
+                    isReferenceMode
+                      ? referenceDrop.handlers.onDragOver
+                      : undefined
                   }
-                  referenceCardIds={referenceCardIds}
-                  excludedAssetIds={controller.excludedAssetIds}
-                  onDropResult={setDropNotice}
-                  projectId={projectId}
-                  dropTargetKey={controller.canvasNodeId}
-                  label="尾帧"
-                  tileLabel="尾帧"
-                  minimal
-                  showLabel={controller.layout === "workbench"}
-                  value={lastFrame}
-                  disabled
-                  onChange={(value) => {
-                    setLastFrame(value);
-                    persistDraft(
-                      { last_frame_asset_id: value[0] ?? null },
-                      true,
-                    );
-                  }}
-                  onFilesLoaded={rememberPromptFiles}
-                  onInvalidSelection={invalidSelection}
-                />
+                  onDropCapture={
+                    isReferenceMode ? referenceDrop.handlers.onDrop : undefined
+                  }
+                  role="group"
+                  aria-label="固定参考素材"
+                >
+                  {videoMode === "image" ||
+                  (firstFrame.length > 0 && videoMode !== "frames") ? (
+                    <ProjectMediaPicker
+                      registerImage={
+                        controller.referenceContext?.registerReferenceImage
+                      }
+                      referenceCardIds={referenceCardIds}
+                      excludedAssetIds={controller.excludedAssetIds}
+                      onDropResult={setDropNotice}
+                      projectId={projectId}
+                      dropTargetKey={controller.canvasNodeId}
+                      label="起始画面"
+                      tileLabel="起始画面"
+                      minimal
+                      showLabel={controller.layout === "workbench"}
+                      value={firstFrame}
+                      disabled={videoMode !== "image"}
+                      onChange={(value) => {
+                        setFirstFrame(value);
+                        persistDraft(
+                          { first_frame_asset_id: value[0] ?? null },
+                          true,
+                        );
+                      }}
+                      onFilesLoaded={rememberPromptFiles}
+                      onInvalidSelection={invalidSelection}
+                    />
+                  ) : null}
+                  {videoMode === "frames" ? (
+                    <>
+                      <ProjectMediaPicker
+                        registerImage={
+                          controller.referenceContext?.registerReferenceImage
+                        }
+                        referenceCardIds={referenceCardIds}
+                        excludedAssetIds={controller.excludedAssetIds}
+                        onDropResult={setDropNotice}
+                        projectId={projectId}
+                        dropTargetKey={controller.canvasNodeId}
+                        label="首帧"
+                        tileLabel="首帧"
+                        minimal
+                        showLabel={controller.layout === "workbench"}
+                        value={firstFrame}
+                        onChange={(value) => {
+                          setFirstFrame(value);
+                          persistDraft(
+                            { first_frame_asset_id: value[0] ?? null },
+                            true,
+                          );
+                        }}
+                        onFilesLoaded={rememberPromptFiles}
+                        onInvalidSelection={invalidSelection}
+                      />
+                      <ProjectMediaPicker
+                        registerImage={
+                          controller.referenceContext?.registerReferenceImage
+                        }
+                        referenceCardIds={referenceCardIds}
+                        excludedAssetIds={controller.excludedAssetIds}
+                        onDropResult={setDropNotice}
+                        projectId={projectId}
+                        dropTargetKey={controller.canvasNodeId}
+                        label="尾帧（可选）"
+                        tileLabel="尾帧·可选"
+                        minimal
+                        showLabel={controller.layout === "workbench"}
+                        value={lastFrame}
+                        onChange={(value) => {
+                          setLastFrame(value);
+                          persistDraft(
+                            { last_frame_asset_id: value[0] ?? null },
+                            true,
+                          );
+                        }}
+                        onFilesLoaded={rememberPromptFiles}
+                        onInvalidSelection={invalidSelection}
+                      />
+                    </>
+                  ) : null}
+                  {lastFrame.length > 0 && videoMode !== "frames" ? (
+                    <ProjectMediaPicker
+                      registerImage={
+                        controller.referenceContext?.registerReferenceImage
+                      }
+                      referenceCardIds={referenceCardIds}
+                      excludedAssetIds={controller.excludedAssetIds}
+                      onDropResult={setDropNotice}
+                      projectId={projectId}
+                      dropTargetKey={controller.canvasNodeId}
+                      label="尾帧"
+                      tileLabel="尾帧"
+                      minimal
+                      showLabel={controller.layout === "workbench"}
+                      value={lastFrame}
+                      disabled
+                      onChange={(value) => {
+                        setLastFrame(value);
+                        persistDraft(
+                          { last_frame_asset_id: value[0] ?? null },
+                          true,
+                        );
+                      }}
+                      onFilesLoaded={rememberPromptFiles}
+                      onInvalidSelection={invalidSelection}
+                    />
+                  ) : null}
+                  {isReferenceMode || hasOmniReferences ? (
+                    <>
+                      {isReferenceMode ||
+                      references.length ||
+                      linkedAssetIds.image.length ? (
+                        <ProjectMediaPicker
+                          registerImage={
+                            controller.referenceContext?.registerReferenceImage
+                          }
+                          referenceCardIds={referenceCardIds}
+                          excludedAssetIds={controller.excludedAssetIds}
+                          onDropResult={setDropNotice}
+                          projectId={projectId}
+                          dropTargetKey={controller.canvasNodeId}
+                          label={
+                            characterReplacement ? "角色参考图" : "参考图片"
+                          }
+                          tileLabel="图片"
+                          onReorder={
+                            !characterReplacement || referenceLimits.image > 1
+                              ? reorderImages
+                              : undefined
+                          }
+                          minimal
+                          showLabel={controller.layout === "workbench"}
+                          value={references}
+                          linkedValue={linkedAssetIds.image}
+                          multiple
+                          max={referenceLimits.image}
+                          disabled={!isReferenceMode}
+                          onChange={changeImages}
+                          onFilesLoaded={rememberPromptFiles}
+                          onInvalidSelection={invalidSelection}
+                        />
+                      ) : null}
+                      {(isReferenceMode && referenceLimits.video > 0) ||
+                      videoReferences.length ||
+                      linkedAssetIds.video.length ? (
+                        <ProjectMediaPicker
+                          registerImage={
+                            controller.referenceContext?.registerReferenceImage
+                          }
+                          referenceCardIds={referenceCardIds}
+                          excludedAssetIds={controller.excludedAssetIds}
+                          onDropResult={setDropNotice}
+                          projectId={projectId}
+                          dropTargetKey={controller.canvasNodeId}
+                          label={characterReplacement ? "源视频" : "参考视频"}
+                          tileLabel={characterReplacement ? "源视频" : "视频"}
+                          kind="video"
+                          minimal
+                          showLabel={controller.layout === "workbench"}
+                          value={videoReferences}
+                          linkedValue={linkedAssetIds.video}
+                          multiple
+                          max={referenceLimits.video}
+                          disabled={!isReferenceMode}
+                          onChange={changeVideos}
+                          onFilesLoaded={rememberPromptFiles}
+                          onInvalidSelection={invalidSelection}
+                        />
+                      ) : null}
+                      {(isReferenceMode && referenceLimits.audio > 0) ||
+                      audioReferences.length ||
+                      linkedAssetIds.audio.length ? (
+                        <ProjectMediaPicker
+                          registerImage={
+                            controller.referenceContext?.registerReferenceImage
+                          }
+                          referenceCardIds={referenceCardIds}
+                          excludedAssetIds={controller.excludedAssetIds}
+                          onDropResult={setDropNotice}
+                          projectId={projectId}
+                          dropTargetKey={controller.canvasNodeId}
+                          label="参考音频"
+                          tileLabel="音频"
+                          kind="audio"
+                          minimal
+                          showLabel={controller.layout === "workbench"}
+                          value={audioReferences}
+                          linkedValue={linkedAssetIds.audio}
+                          multiple
+                          max={referenceLimits.audio}
+                          disabled={!isReferenceMode}
+                          onChange={changeAudio}
+                          onFilesLoaded={rememberPromptFiles}
+                          onInvalidSelection={invalidSelection}
+                        />
+                      ) : null}
+                    </>
+                  ) : null}
+                </div>
               ) : null}
-              {isReferenceMode || hasOmniReferences ? (
-                <>
-                  {isReferenceMode ||
-                  references.length ||
-                  linkedAssetIds.image.length ? (
-                    <ProjectMediaPicker
-                      registerImage={
-                        controller.referenceContext?.registerReferenceImage
-                      }
-                      referenceCardIds={referenceCardIds}
-                      excludedAssetIds={controller.excludedAssetIds}
-                      onDropResult={setDropNotice}
-                      projectId={projectId}
-                      dropTargetKey={controller.canvasNodeId}
-                      label={characterReplacement ? "角色参考图" : "参考图片"}
-                      tileLabel="图片"
-                      onReorder={
-                        !characterReplacement || referenceLimits.image > 1
-                          ? reorderImages
-                          : undefined
-                      }
-                      minimal
-                      showLabel={controller.layout === "workbench"}
-                      value={references}
-                      linkedValue={linkedAssetIds.image}
-                      multiple
-                      max={referenceLimits.image}
-                      disabled={!isReferenceMode}
-                      onChange={changeImages}
-                      onFilesLoaded={rememberPromptFiles}
-                      onInvalidSelection={invalidSelection}
-                    />
-                  ) : null}
-                  {(isReferenceMode && referenceLimits.video > 0) ||
-                  videoReferences.length ||
-                  linkedAssetIds.video.length ? (
-                    <ProjectMediaPicker
-                      registerImage={
-                        controller.referenceContext?.registerReferenceImage
-                      }
-                      referenceCardIds={referenceCardIds}
-                      excludedAssetIds={controller.excludedAssetIds}
-                      onDropResult={setDropNotice}
-                      projectId={projectId}
-                      dropTargetKey={controller.canvasNodeId}
-                      label={characterReplacement ? "源视频" : "参考视频"}
-                      tileLabel={characterReplacement ? "源视频" : "视频"}
-                      kind="video"
-                      minimal
-                      showLabel={controller.layout === "workbench"}
-                      value={videoReferences}
-                      linkedValue={linkedAssetIds.video}
-                      multiple
-                      max={referenceLimits.video}
-                      disabled={!isReferenceMode}
-                      onChange={changeVideos}
-                      onFilesLoaded={rememberPromptFiles}
-                      onInvalidSelection={invalidSelection}
-                    />
-                  ) : null}
-                  {(isReferenceMode && referenceLimits.audio > 0) ||
-                  audioReferences.length ||
-                  linkedAssetIds.audio.length ? (
-                    <ProjectMediaPicker
-                      registerImage={
-                        controller.referenceContext?.registerReferenceImage
-                      }
-                      referenceCardIds={referenceCardIds}
-                      excludedAssetIds={controller.excludedAssetIds}
-                      onDropResult={setDropNotice}
-                      projectId={projectId}
-                      dropTargetKey={controller.canvasNodeId}
-                      label="参考音频"
-                      tileLabel="音频"
-                      kind="audio"
-                      minimal
-                      showLabel={controller.layout === "workbench"}
-                      value={audioReferences}
-                      linkedValue={linkedAssetIds.audio}
-                      multiple
-                      max={referenceLimits.audio}
-                      disabled={!isReferenceMode}
-                      onChange={changeAudio}
-                      onFilesLoaded={rememberPromptFiles}
-                      onInvalidSelection={invalidSelection}
-                    />
-                  ) : null}
-                </>
-              ) : null}
-            </div>
-          ) : null}
+            </>
+          )}
           <ReferenceDropNotice notice={dropNotice} />
           {referenceDrop.dialogs}
           {referenceDrop.feedback}
@@ -732,6 +752,7 @@ export function CompactVideoGenerationDrawer({
           <button
             className="video-composer-submit"
             disabled={
+              controller.promptVersions?.comparing ||
               createMutation.isPending ||
               generating ||
               !modelId ||
@@ -757,13 +778,11 @@ export function CompactVideoGenerationDrawer({
             )}
             {controller.layout === "workbench" && (
               <span>
-                {generating ? (
-                  <LoadingState variant="inline" label="生成中" />
-                ) : createMutation.isPending ? (
-                  "提交中"
-                ) : (
-                  "生成"
-                )}
+                {generating
+                  ? "生成中"
+                  : createMutation.isPending
+                    ? "提交中"
+                    : "生成"}
               </span>
             )}
           </button>

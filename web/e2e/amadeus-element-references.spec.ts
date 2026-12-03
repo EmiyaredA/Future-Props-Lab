@@ -408,15 +408,6 @@ test("Galgame attaches and locates a story block", async ({ page }) => {
   await expect(refs(page)).toHaveCount(1);
 });
 
-test("motion references a composition layer", async ({ page }) => {
-  const { project } = await createProject(page, "motion-compositor");
-  await page.goto(`/apps/motion-compositor/projects/${project.id}/editor`);
-  await page.getByRole("button", { name: /图形与速度线/ }).click();
-  const layer = page.locator(".mc-layer-name[data-amadeus-id]").first();
-  await expect(layer).toBeVisible();
-  await attachAndLocate(page, (await layer.getAttribute("data-amadeus-id"))!);
-});
-
 test("audio annotation references a saved segment without copying its transcript", async ({
   page,
 }) => {
@@ -482,33 +473,4 @@ test("director references an entity selected in the scene workspace", async ({
   await expect(switcher).not.toHaveValue(sourceScene);
   await refs(page).first().locator(".amadeus-ref-content").click();
   await expect(switcher).toHaveValue(sourceScene);
-});
-
-test("interview references an uploaded item in a saved room", async ({
-  page,
-}) => {
-  const { project, auth } = await createProject(
-    page,
-    "interview-assistant",
-    { request_id: "ref-fixture" },
-    "rooms",
-  );
-  const uploaded = await page.request.post(
-    `/v1/interview-assistant/rooms/${project.id}/materials?expected_revision=${project.revision}`,
-    {
-      headers: auth,
-      multipart: {
-        file: {
-          name: "面试材料.txt",
-          mimeType: "text/plain",
-          buffer: Buffer.from("测试材料内容"),
-        },
-      },
-    },
-  );
-  expect(uploaded.ok(), await uploaded.text()).toBeTruthy();
-  const { materials } = await uploaded.json();
-  await page.reload();
-  await attachAndLocate(page, materials[0].id);
-  await expect(refs(page)).toContainText("面试材料.txt");
 });

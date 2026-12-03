@@ -1,0 +1,36 @@
+{
+  "id": "character-three-view",
+  "name": "纯角色三视图",
+  "type": "skill",
+  "version": "0.1.1",
+  "description": "制作仅含正面、严格侧面、背面全身图的角色和变体参考，支持从已有设定板提取重排。",
+  "license": "MIT",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "LICENSE",
+    "SKILL.md",
+    "agents/openai.yaml",
+    "assets/layout.svg",
+    "references/workshop-access.md",
+    "scripts/extract_views.py"
+  ],
+  "tags": [
+    "官方基础",
+    "视觉创作",
+    "角色设计",
+    "三视图"
+  ],
+  "targets": [
+    "视觉创作工坊",
+    "通用 Agent"
+  ],
+  "origin": "Future Props Lab 原创角色三视图制作规范",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [
+    "LICENSE"
+  ],
+  "license_notes": "原创制作规范、布局示意和提取脚本按仓库 MIT 许可；角色图片不包含在资源包中。"
+}

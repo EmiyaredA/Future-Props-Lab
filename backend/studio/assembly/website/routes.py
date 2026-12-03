@@ -15,7 +15,6 @@ from studio.apps.integrations.transport.catalog_http import router as integratio
 from studio.apps.integrations.transport.connections_http import (
     router as external_connections_router,
 )
-from studio.apps.interview_assistant.transport.website import router as interview_assistant_router
 from studio.apps.media_rendering.transport.website import (
     image_crop,
     media_info,
@@ -81,9 +80,6 @@ from studio.assembly.website.model_service.transport.website.model_templates imp
     router as model_templates_router,
 )
 from studio.assembly.website.model_service.transport.website.quotas import router as quotas_router
-from studio.assembly.website.motion_compositor.transport.website.compatibility import (
-    router as motion_compositor_router,
-)
 from studio.assembly.website.thought_workshop.transport.website import (
     router as thought_workshop_router,
 )
@@ -116,7 +112,6 @@ api_router.include_router(material_router, dependencies=[Depends(require_studio_
 api_router.include_router(cloud_control_router)
 api_router.include_router(local_models_router, dependencies=[Depends(require_studio_auth)])
 api_router.include_router(video_enhancement_router, dependencies=[Depends(require_studio_auth)])
-api_router.include_router(interview_assistant_router, dependencies=[Depends(require_studio_auth)])
 api_router.include_router(external_connections_router, dependencies=[Depends(require_studio_auth)])
 api_router.include_router(article_sync_router, dependencies=[Depends(require_studio_auth)])
 api_router.include_router(sync_records_router, dependencies=[Depends(require_studio_auth)])
@@ -194,9 +189,6 @@ api_router.include_router(
 )
 api_router.include_router(
     video_editor_router, dependencies=[Depends(require_studio_auth), ModelCapacity]
-)
-api_router.include_router(
-    motion_compositor_router, dependencies=[Depends(require_studio_auth), ModelCapacity]
 )
 
 api_router.include_router(

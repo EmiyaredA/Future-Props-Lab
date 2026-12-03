@@ -1,0 +1,60 @@
+{
+  "example_only": true,
+  "record_type": "storyboard",
+  "source": {
+    "id": "demo-story",
+    "revision": 1
+  },
+  "brief": "林夏在清晨工作室将一杯茶递给同伴。",
+  "adaptations": [],
+  "assets": {
+    "characters": [
+      "demo-character-01",
+      "demo-character-02"
+    ],
+    "scenes": [
+      "demo-scene-01"
+    ],
+    "props": [
+      "demo-prop-01"
+    ]
+  },
+  "shots": [
+    {
+      "shot_id": "s01",
+      "source_excerpt": "清晨工作室",
+      "duration_estimate_seconds": 4,
+      "purpose": "建立空间",
+      "framing": "固定全景",
+      "action": "两人分坐桌两侧",
+      "audio": "室内环境声",
+      "asset_refs": [
+        "demo-scene-01",
+        "demo-character-01",
+        "demo-character-02"
+      ],
+      "production_segments": []
+    },
+    {
+      "shot_id": "s02",
+      "source_excerpt": "将一杯茶递给同伴",
+      "duration_estimate_seconds": 6,
+      "purpose": "表现递茶关系",
+      "framing": "桌侧中近景，沿用同一轴线",
+      "action": "林夏右手握杯柄递出，同伴接稳后林夏松手",
+      "continuity": {
+        "from": "s01",
+        "prop_before": "林夏持有",
+        "prop_after": "同伴持有"
+      },
+      "audio": "陶杯轻响",
+      "asset_refs": [
+        "demo-character-01",
+        "demo-character-02",
+        "demo-prop-01"
+      ],
+      "production_segments": []
+    }
+  ],
+  "images_generated": false
+}

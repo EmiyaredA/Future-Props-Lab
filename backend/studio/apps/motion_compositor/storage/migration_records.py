@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field, field_validator, model_validator
 
-from studio.apps.motion_compositor.schemas import ExportCreateIn, OperationBatchIn
+from studio.apps.motion_compositor.storage.migration_schema import ExportCreateIn, OperationBatchIn
 from studio.apps.motion_compositor.storage.models import (
     MotionDocument,
     MotionOperationBatch,

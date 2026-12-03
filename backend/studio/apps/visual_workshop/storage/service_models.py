@@ -21,6 +21,10 @@ from studio.apps.visual_workshop.acceptance.models import (
 )
 from studio.apps.visual_workshop.creation_links.models import VisualCreationLinks
 from studio.apps.visual_workshop.outputs.models import VisualNodeOutput
+from studio.apps.visual_workshop.storage.card_cleanup import (
+    VisualCardCleanup,
+    VisualCardCleanupFile,
+)
 from studio.apps.visual_workshop.storage.generation_dispatch_records import (
     VisualGenerationDecision,
     VisualGenerationDispatch,
@@ -31,6 +35,7 @@ from studio.apps.visual_workshop.storage.models import (
     VisualGenerationBatch,
     VisualGenerationTask,
     VisualPrevisScene,
+    VisualProjectSetting,
     VisualScript,
     VisualWorkshopProject,
 )
@@ -76,6 +81,16 @@ class VisualMigrationReceipt(ImportReceiptFields, CanvasRetentionBase):
     __tablename__ = "visual_migration_receipts"
 
 
+class VisualProjectCopy(CanvasRetentionBase):
+    __tablename__ = "visual_project_copies"
+
+    owner_user_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    source_project_id: Mapped[str] = mapped_column(String(36))
+    batch_id: Mapped[str] = mapped_column(String(32))
+    copy_scope: Mapped[str] = mapped_column(String(24), default="design-v1")
+
+
 class VisualSnapshotImportBatch(CanvasRetentionBase):
     __tablename__ = "visual_snapshot_import_batches"
 
@@ -104,6 +119,9 @@ class VisualCompositionDispatch(CanvasRetentionBase):
 
 
 MODELS = (
+    VisualCardCleanup,
+    VisualCardCleanupFile,
+    VisualProjectCopy,
     VisualReviewDispatch,
     VisualGenerationDecision,
     VisualGenerationDispatch,
@@ -124,6 +142,7 @@ MODELS = (
     VisualStoryboard,
     VisualCreationLinks,
     VisualAssetCard,
+    VisualProjectSetting,
     VisualGenerationTask,
     VisualGenerationBatch,
     VisualNodeOutput,

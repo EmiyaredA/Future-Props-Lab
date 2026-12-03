@@ -4,9 +4,14 @@ import {
   type VisualCanvasGenerationDraft,
 } from "@features/visual-workshop/api";
 import type { GenerationKind } from "@features/visual-workshop/generation/options";
-import type { VisualCanvasNode, VisualCanvasEdge } from "../api";
+import type { VisualCanvasEdge, VisualCanvasNode } from "../api";
 
 export type CanvasReferenceContext = {
+  replaceNodeInput: (
+    nodeId: string,
+    draft: VisualCanvasGenerationDraft,
+    incoming: VisualCanvasEdge[],
+  ) => Promise<void>;
   projectCardIds?: string[];
   registerReferenceImage?: (
     input: Omit<

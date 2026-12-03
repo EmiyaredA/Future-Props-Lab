@@ -1,0 +1,25 @@
+{
+  "id": "video-media-assets",
+  "name": "video-media-assets",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "Manages Video Editor media—list/upload/import assets, retry proxy, get variants. Use when bringing disk or files-library media into a video project.",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md"
+  ],
+  "tags": [
+    "FPL 自动化"
+  ],
+  "targets": [
+    "FPL 工坊"
+  ],
+  "origin": "fpl-automation/skills/video-editor/video-media-assets",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

@@ -5,7 +5,7 @@ from fastapi import APIRouter
 from studio.apps.visual_workshop.creation_links.records import CreationLinkRecords
 from studio.apps.visual_workshop.creation_links.schemas import CreationLinksOut, CreationLinksUpdate
 from studio.apps.visual_workshop.transport.project_errors import resolve
-from studio.assembly.http_dependencies import OwnerDep, SessionDep
+from studio.runtime.http.dependencies import OwnerDep, SessionDep
 
 router = APIRouter(prefix="/visual-workshop", tags=["visual-workshop"])
 

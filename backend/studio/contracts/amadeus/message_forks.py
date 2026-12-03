@@ -13,8 +13,6 @@ PROJECT_READS = {
     "annotation": ("get_project", "project_id"),
     "director": ("get_project", "project_id"),
     "galgame": ("get_project", "project_id"),
-    "interview": ("get_interview_room", "room_id"),
-    "motion_compositor": ("get_project", "project_id"),
     "presentation": ("get_project", "project_id"),
     "thought": ("knowledge_base", "project_id"),
     "video": ("get_project", "project_id"),

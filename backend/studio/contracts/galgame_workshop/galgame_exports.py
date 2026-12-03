@@ -13,7 +13,7 @@ from studio.contracts.galgame_workshop.galgame_handoff import (
     HANDOFF_JOBS,
     HandoffMedia,
 )
-from studio.contracts.motion_compositor.motion_preview import DIGEST
+from studio.contracts.media_rendering.frame_sources import DIGEST
 from studio.runtime.files.signed_payloads import ModelOutputDescription
 
 JOBS = "/_internal/v1/galgame-render-exports"

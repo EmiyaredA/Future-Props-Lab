@@ -1,20 +1,29 @@
-import { CanvasProjectDesigns } from "./CanvasProjectDesigns";
-import type { Card, CardKind } from "../creative/api";
-import { canvasBounds } from "./canvasPlacement";
-import { ToonflowCanvas } from "./ToonflowCanvas";
-import { LoadingState } from "@shared/ui/LoadingState";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
-import { TransferFeedback } from "@shared/ui/TransferFeedback";
-import { CanvasSelectionActions } from "./CanvasSelectionActions";
-import { CanvasContextMenu } from "./CanvasContextMenu";
-import { NodeApproval } from "../NodeApproval";
+import { uploadManagedFile } from "@features/files";
+import type { GenerationBatch } from "@features/visual-workshop/api";
+import { CanvasEdgeLayer } from "@features/visual-workshop/canvas/CanvasEdgeLayer";
 import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+  CanvasAlignmentGuides,
+  CanvasSelectionOverlay,
+} from "@features/visual-workshop/canvas/CanvasInteractionOverlay";
+import {
+  CanvasMediaNodeActions,
+  CanvasMediaPreview,
+} from "@features/visual-workshop/canvas/CanvasMediaNode";
+import { CanvasMediaPreviewDialog } from "@features/visual-workshop/canvas/CanvasMediaPreviewDialog";
+import { CanvasNodeInspector } from "@features/visual-workshop/canvas/CanvasNodeInspector";
+import { CanvasScreenChrome } from "@features/visual-workshop/canvas/CanvasScreenChrome";
+import { nodeLabel } from "@features/visual-workshop/canvas/geometry";
+import { useImageGridComposition } from "@features/visual-workshop/canvas/useImageGridComposition";
+import { useVisualCanvasController } from "@features/visual-workshop/canvas/useVisualCanvasController";
+import {
+  VisualCanvasFrameExportDialog,
+  type VisualCanvasFrameExport,
+} from "@features/visual-workshop/canvas/VisualCanvasFrameExportDialog";
+import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
+import "@features/visual-workshop/visual-workshop.css";
+import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { LoadingState } from "@shared/ui/LoadingState";
+import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import {
   ArrowLeft,
   Copy,
@@ -26,30 +35,21 @@ import {
   Trash2,
   Video,
 } from "lucide-react";
-import { uploadManagedFile } from "@features/files";
-import { CanvasAssetsDrawer } from "@features/visual-workshop/canvas/CanvasAssetsDrawer";
-import { CanvasNodeInspector } from "@features/visual-workshop/canvas/CanvasNodeInspector";
-import { CanvasEdgeLayer } from "@features/visual-workshop/canvas/CanvasEdgeLayer";
 import {
-  CanvasAlignmentGuides,
-  CanvasSelectionOverlay,
-} from "@features/visual-workshop/canvas/CanvasInteractionOverlay";
-import { CanvasScreenChrome } from "@features/visual-workshop/canvas/CanvasScreenChrome";
-import {
-  CanvasMediaNodeActions,
-  CanvasMediaPreview,
-} from "@features/visual-workshop/canvas/CanvasMediaNode";
-import type { GenerationBatch } from "@features/visual-workshop/api";
-import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
-import { CanvasMediaPreviewDialog } from "@features/visual-workshop/canvas/CanvasMediaPreviewDialog";
-import {
-  VisualCanvasFrameExportDialog,
-  type VisualCanvasFrameExport,
-} from "@features/visual-workshop/canvas/VisualCanvasFrameExportDialog";
-import { nodeLabel } from "@features/visual-workshop/canvas/geometry";
-import { useVisualCanvasController } from "@features/visual-workshop/canvas/useVisualCanvasController";
-import { useImageGridComposition } from "@features/visual-workshop/canvas/useImageGridComposition";
-import "@features/visual-workshop/visual-workshop.css";
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import type { Card, CardKind } from "../creative/api";
+import { NodeApproval } from "../NodeApproval";
+import { CanvasContextMenu } from "./CanvasContextMenu";
+import { canvasBounds } from "./canvasPlacement";
+import { CanvasProjectDesigns } from "./CanvasProjectDesigns";
+import { CanvasSaveError } from "./CanvasSaveError";
+import { CanvasSelectionActions } from "./CanvasSelectionActions";
+import { ToonflowCanvas } from "./ToonflowCanvas";
 export function VisualWorkshopCanvasView({
   controller,
   onBoard,
@@ -120,12 +120,6 @@ export function VisualWorkshopCanvasView({
     setInspectedNodeId,
     contextMenu,
     setContextMenu,
-    assetsOpen,
-    setAssetsOpen,
-    assetTab,
-    setAssetTab,
-    assetView,
-    setAssetView,
     editingTitle,
     setEditingTitle,
     title,
@@ -200,7 +194,6 @@ export function VisualWorkshopCanvasView({
       client,
       setSelectedNodeIds,
       setInspectedNodeId,
-      setAssetsOpen,
     });
   useEffect(() => {
     if (interactiveVideoId && interactiveVideoId !== selectedId)
@@ -374,7 +367,6 @@ export function VisualWorkshopCanvasView({
               if (consumeSuppressedNodeClick(node.id)) return;
               setSelectedId(node.id);
               setSelectedEdgeId(undefined);
-              setAssetsOpen(false);
             }}
             onDoubleClick={(event) => {
               if (node.kind === "text") return;
@@ -463,7 +455,6 @@ export function VisualWorkshopCanvasView({
                     setSelectedId(node.id);
                     setInspectedNodeId(node.id);
                     setMediaEditorTab("content");
-                    setAssetsOpen(false);
                   }}
                   onPreview={
                     node.kind === "video"
@@ -517,7 +508,6 @@ export function VisualWorkshopCanvasView({
                     setSelectedId(node.id);
                     setInspectedNodeId(node.id);
                     setMediaEditorTab("content");
-                    setAssetsOpen(false);
                   }}
                 >
                   <RefreshCw aria-hidden />
@@ -577,6 +567,7 @@ export function VisualWorkshopCanvasView({
                     : undefined
                 }
                 referenceContext={{
+                  replaceNodeInput: controller.replaceNodeInput,
                   nodes,
                   edges,
                   replaceEdges,
@@ -671,10 +662,8 @@ export function VisualWorkshopCanvasView({
           title={title}
           editingTitle={editingTitle}
           saveState={saveState}
-          assetsOpen={assetsOpen}
           designKind={designKind}
           onDesign={(kind) => {
-            setAssetsOpen(false);
             setDesignKind((current) => (current === kind ? undefined : kind));
           }}
           createMenuOpen={!!contextMenu}
@@ -721,13 +710,7 @@ export function VisualWorkshopCanvasView({
               viewportAnchor: true,
             });
           }}
-          onToggleAssets={() => {
-            setDesignKind(undefined);
-            setSelectedId(undefined);
-            setAssetsOpen((value) => !value);
-          }}
           controls={{
-            assetsOpen,
             toolMode,
             setToolMode,
             viewport,
@@ -807,16 +790,6 @@ export function VisualWorkshopCanvasView({
           }}
         />
       )}
-      {!embedded && assetsOpen ? (
-        <CanvasAssetsDrawer
-          projectId={projectId}
-          assetTab={assetTab}
-          onAssetTabChange={setAssetTab}
-          assetView={assetView}
-          onAssetViewChange={setAssetView}
-          onClose={() => setAssetsOpen(false)}
-        />
-      ) : null}
       {previewNode ? (
         <CanvasMediaPreviewDialog
           key={previewNode.id}
@@ -872,9 +845,7 @@ export function VisualWorkshopCanvasView({
           </button>
         </div>
       ) : null}
-      {saveMessage ? (
-        <div className="canvas-save-error">{saveMessage}</div>
-      ) : null}
+      {saveMessage ? <CanvasSaveError controller={controller} /> : null}
       {clipboardNotice ? (
         <div
           className={`canvas-upload-notice is-${clipboardNotice.tone}`}

@@ -8,7 +8,7 @@ from studio.apps.visual_workshop.storage.asset_card_links import (
     explicit_card_links,
 )
 from studio.apps.visual_workshop.storage.material_usage import MaterialUsageOut, material_usage
-from studio.assembly.http_dependencies import OwnerDep, SessionDep
+from studio.runtime.http.dependencies import OwnerDep, SessionDep
 
 router = APIRouter(prefix="/visual-workshop", tags=["visual-workshop"])
 

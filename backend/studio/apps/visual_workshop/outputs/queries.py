@@ -1,11 +1,21 @@
 """Read Visual-owned node output history after verifying the project and node."""
 
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, literal, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from studio.apps.visual_workshop.outputs.input_revision import hydrate_output_inputs, legacy_input
 from studio.apps.visual_workshop.outputs.models import VisualNodeOutput
-from studio.apps.visual_workshop.outputs.schemas import VisualNodeOutputListOut, VisualNodeOutputOut
-from studio.apps.visual_workshop.storage.models import VisualCanvasDocument, VisualWorkshopProject
+from studio.apps.visual_workshop.outputs.schemas import (
+    VisualNodeOutputListOut,
+    VisualNodeOutputOut,
+    VisualOutputInputCandidate,
+    VisualOutputInputCandidatesOut,
+)
+from studio.apps.visual_workshop.storage.models import (
+    VisualCanvasDocument,
+    VisualGenerationTask,
+    VisualWorkshopProject,
+)
 from studio.runtime.time import iso_utc
 
 
@@ -15,7 +25,7 @@ class OutputError(Exception):
         self.code, self.status = code, status
 
 
-def output_out(row: VisualNodeOutput) -> VisualNodeOutputOut:
+def output_out(row: VisualNodeOutput, input_revision=None) -> VisualNodeOutputOut:
     return VisualNodeOutputOut(
         id=row.id,
         node_id=row.node_id,
@@ -27,6 +37,7 @@ def output_out(row: VisualNodeOutput) -> VisualNodeOutputOut:
         source=row.source,
         generation_task_id=row.generation_task_id,
         input_snapshot=row.input_snapshot or [],
+        input_revision=input_revision or row.input_revision,
         is_final=row.is_final,
         created_at=iso_utc(row.created_at),
     )
@@ -62,7 +73,11 @@ class OutputQueries:
             .offset((page - 1) * page_size)
             .limit(page_size)
         )
-        return VisualNodeOutputListOut(items=[output_out(row) for row in rows], total=total or 0)
+        rows = list(rows)
+        inputs = await hydrate_output_inputs(self.session, rows)
+        return VisualNodeOutputListOut(
+            items=[output_out(row, inputs[row.id]) for row in rows], total=total or 0
+        )
 
     async def get(self, project_id: str, node_id: str, output_id: str):
         await self.document(project_id, node_id)
@@ -75,4 +90,49 @@ class OutputQueries:
         )
         if not row:
             raise OutputError("输出版本不存在", code="not_found", status=404)
-        return output_out(row)
+        inputs = await hydrate_output_inputs(self.session, [row])
+        return output_out(row, inputs[row.id])
+
+    async def input_candidates(self, project_id, node_id, output_id):
+        canvas, node = await self.document(project_id, node_id)
+        output = await self.get(project_id, node_id, output_id)
+        tasks = await self.session.scalars(
+            self.input_tasks(project_id, node, output.asset_id)
+            .order_by(VisualGenerationTask.created_at.desc())
+            .limit(100)
+        )
+        nodes = {item["id"]: item for item in canvas.nodes}
+        items = []
+        for task in tasks:
+            revision = legacy_input(task, nodes.get(task.canvas_node_id))
+            if revision and revision["status"] in {"complete", "recovered"}:
+                items.append(
+                    VisualOutputInputCandidate(
+                        generation_task_id=task.id,
+                        created_at=iso_utc(task.created_at),
+                        input_revision=revision,
+                    )
+                )
+        return VisualOutputInputCandidatesOut(items=items)
+
+    def input_tasks(self, project_id, node, asset_id):
+        # Imported copies can recover the original task only when its generated
+        # output proves that the exact same asset was reused within this project.
+        copied_result = (
+            exists().where(
+                VisualNodeOutput.project_id == project_id,
+                VisualNodeOutput.node_id == VisualGenerationTask.canvas_node_id,
+                VisualNodeOutput.generation_task_id == VisualGenerationTask.id,
+                VisualNodeOutput.kind == node["kind"],
+                VisualNodeOutput.source == "generated",
+                VisualNodeOutput.asset_id == asset_id,
+            )
+            if asset_id
+            else literal(False)
+        )
+        return select(VisualGenerationTask).where(
+            VisualGenerationTask.project_id == project_id,
+            VisualGenerationTask.owner_user_id == self.owner_user_id,
+            or_(VisualGenerationTask.canvas_node_id == node["id"], copied_result),
+            VisualGenerationTask.generation_kind == node["kind"],
+        )

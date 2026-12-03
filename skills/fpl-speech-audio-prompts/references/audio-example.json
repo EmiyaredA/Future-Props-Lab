@@ -1,0 +1,34 @@
+{
+  "example_only": true,
+  "record_type": "audio-script",
+  "model_route": null,
+  "speakers": [
+    {
+      "speaker_id": "A",
+      "voice_id": null,
+      "reference_asset": null,
+      "language": "Chinese"
+    }
+  ],
+  "segments": [
+    {
+      "id": "line-01",
+      "speaker_id": "A",
+      "spoken_text": "茶泡好了。先休息一会儿吧。",
+      "performance": "语气温和，第一句后短暂停顿，重音在休息。",
+      "pronunciation_notes": [],
+      "source_text_range": [
+        0,
+        13
+      ],
+      "measured_duration_seconds": null,
+      "output_asset": null
+    }
+  ],
+  "mapping": {
+    "spoken_text": "查当前 schema 的 text/input",
+    "performance": "只放入受支持的 instruct/instructions 或情绪字段"
+  },
+  "music_requested": false,
+  "status": "draft"
+}

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { vi } from "vitest";
+import { beforeEach, vi } from "vitest";
 import { AudioAnnotationProjectsPage } from "@features/audio-annotation/AudioAnnotationProjectsPage";
 import {
   importAudioAnnotationTranscriptionJson,
@@ -138,4 +138,8 @@ test("annotation editor page owns viewport height outside StudioShell", async ()
   expect(shell).toMatch(
     /\.studio-main:has\(\.annotation-editor-page\)\s*>\s*\.annotation-editor-page\s*\{[^}]*height:\s*100%/s,
   );
+});
+
+beforeEach(() => {
+  window.history.replaceState({}, "", "?view=library");
 });

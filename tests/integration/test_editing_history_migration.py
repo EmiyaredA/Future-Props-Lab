@@ -30,9 +30,12 @@ from scripts.website.migrate_editing_history import (
     verify_originals,
 )
 from scripts.website.migration_transfer import pages, transfer
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
 from studio.apps.asset_library.settings import StorageSettings
 from studio.apps.asset_library.storage.migrations.registry import MIGRATIONS as ASSET_MIGRATIONS
+from studio.apps.asset_library.storage.models import VisualAsset
 from studio.apps.identity.clients.authorization import LiveAuthorization
 from studio.apps.media_rendering.settings import RenderingSettings
 from studio.apps.media_rendering.storage.migrations.registry import (
@@ -41,13 +44,20 @@ from studio.apps.media_rendering.storage.migrations.registry import (
 from studio.apps.motion_compositor.storage.migrations.registry import (
     MIGRATIONS as MOTION_MIGRATIONS,
 )
+from studio.apps.motion_compositor.storage.models import (
+    MotionDocument,
+    MotionOperationBatch,
+    MotionProject,
+    MotionTask,
+)
 from studio.apps.video_editor.storage.migrations.registry import MIGRATIONS as VIDEO_MIGRATIONS
 from studio.assembly.independent.asset_library.application import create_app as create_assets
 from studio.assembly.independent.media_rendering.application import create_app as create_rendering
-from studio.assembly.independent.motion_compositor.application import create_app as create_motion
 from studio.assembly.independent.video_editor.application import create_app as create_video
 from studio.contracts.identity.claims import HEADER, Actor, issue_context, verify_context
 from studio.contracts.management.migration_batches import MigrationPlan
+from studio.contracts.media_rendering.output_formats import OUTPUT_NAMES
+from studio.contracts.motion_compositor.document import MotionComposition
 from studio.contracts.video_editor.video_segments import bundle_grant
 from studio.deployment.images import ENTRY_POINTS
 from studio.runtime.database.migrations import apply
@@ -136,7 +146,93 @@ def create_video_outputs(client, post, path, timeline):
     return timeline, groups, [f"/v1/files/{value}/download" for value in output_ids]
 
 
-def create_editor_history(client, origin, image):
+def seed_retired_motion(runtime, owner, project, asset, image):
+    """Construct sealed historical records only in this test's isolated database."""
+    engine = create_engine(f"sqlite:///{runtime / legacy_snapshot.DATABASE}")
+    document = MotionComposition().model_dump(mode="json", by_alias=True)
+    document["settings"]["durationFrames"] = 90
+    operations = [{"type": "updateSettings", "patch": {"durationFrames": 90}}]
+    task = str(uuid4())
+    request = {
+        "requestId": "retained-motion-output",
+        "expectedRevision": 1,
+        "formats": ["mp4", "png-sequence"],
+        "startFrame": 0,
+        "endFrame": 2,
+    }
+    try:
+        with Session(engine) as session:
+            session.add(MotionProject(id=project, owner_user_id=owner, title="Retained Motion"))
+            session.flush()
+            source = session.get(VisualAsset, asset)
+            original = str(uuid4())
+            values = {
+                column.name: getattr(source, column.name)
+                for column in VisualAsset.__table__.columns
+            }
+            values.update(
+                storage_key=uuid4().hex,
+                id=original,
+                video_editor_project_id=None,
+                motion_compositor_project_id=project,
+            )
+            original_file = (
+                runtime
+                / "accounts"
+                / owner
+                / "applications/motion-compositor/projects"
+                / project
+                / "assets"
+                / values["storage_key"]
+            )
+            original_file.parent.mkdir(parents=True, exist_ok=True)
+            original_file.write_bytes(image)
+            session.add(VisualAsset(**values))
+            session.add(MotionDocument(project_id=project, document=document, revision=1))
+            session.add(
+                MotionOperationBatch(
+                    owner_user_id=owner,
+                    project_id=project,
+                    request_id="retained-motion-edit",
+                    base_revision=0,
+                    result_revision=1,
+                    operations=operations,
+                    result_document=document,
+                )
+            )
+            session.add(
+                MotionTask(
+                    id=task,
+                    owner_user_id=owner,
+                    project_id=project,
+                    request_id=request["requestId"],
+                    status="completed",
+                    progress=100,
+                    request_payload=request,
+                    snapshot_document=document,
+                    outputs={kind: OUTPUT_NAMES[kind] for kind in request["formats"]},
+                )
+            )
+            session.commit()
+        output = (
+            runtime
+            / "accounts"
+            / owner
+            / "applications/motion-compositor/projects"
+            / project
+            / "exports"
+            / task
+        )
+        output.mkdir(parents=True)
+        (output / OUTPUT_NAMES["mp4"]).write_bytes(b"sealed-history-mp4")
+        with ZipFile(output / OUTPUT_NAMES["png-sequence"], "w") as archive:
+            archive.writestr("frame.png", image)
+        return {"id": original}, {"revision": 1, "document": document}
+    finally:
+        engine.dispose()
+
+
+def create_editor_history(client, origin, image, runtime):
     login = client.post("/v1/auth/login", json={"username": "e2e-admin", "password": PASSWORD})
     assert login.status_code == 200, login.text
     owner = UUID(login.json()["user"]["id"])
@@ -147,22 +243,17 @@ def create_editor_history(client, origin, image):
         assert result.status_code == 200, result.text
         return result.json()
 
-    motion = post(MOTION_PROJECTS, json={"title": "Retained Motion"})
+    motion = {"id": str(uuid4())}
     video = post(VIDEO_PROJECTS, json={"title": "Retained Video"})
     motion_path = f"{MOTION_PROJECTS}/{motion['id']}"
     video_path = f"{VIDEO_PROJECTS}/{video['id']}"
-    originals = [
-        post(path + "/assets", files={field: ("original.png", image, "image/png")})
-        for path, field in ((motion_path, "file"), (video_path, "upload"))
-    ]
-    motion_doc = post(
-        motion_path + "/document/operations",
-        json={
-            "requestId": "retained-motion-edit",
-            "expectedRevision": 0,
-            "operations": [{"type": "updateSettings", "patch": {"durationFrames": 90}}],
-        },
+    video_original = post(
+        video_path + "/assets", files={"upload": ("original.png", image, "image/png")}
     )
+    original, motion_doc = seed_retired_motion(
+        runtime, str(owner), motion["id"], video_original["id"], image
+    )
+    originals = [original, video_original]
     video_doc = post(
         video_path + "/timeline/operations",
         json={
@@ -184,17 +275,6 @@ def create_editor_history(client, origin, image):
             ],
         },
     )
-    export = post(
-        motion_path + "/exports",
-        json={
-            "requestId": "retained-motion-output",
-            "expectedRevision": motion_doc["revision"],
-            "formats": ["mp4", "png-sequence"],
-            "startFrame": 0,
-            "endFrame": 2,
-        },
-    )
-    outcome = wait_terminal(client, motion_path + "/exports/" + export["id"])
     video_assets = client.get(video_path + "/assets").json()["items"]
     for _ in range(100):
         if video_assets[0]["processingStatus"] in ("ready", "failed"):
@@ -204,7 +284,7 @@ def create_editor_history(client, origin, image):
     assert video_assets[0]["processingStatus"] == "ready", video_assets
     video_doc, zip_paths, raw_outputs = create_video_outputs(client, post, video_path, video_doc)
     routes = {
-        "motion": tuple(outcome["outputs"].values()),
+        "motion": (),
         "video": (video_assets[0]["thumbnailUrl"], *zip_paths),
         "assets": tuple(raw_outputs),
     }
@@ -246,7 +326,9 @@ def test_editing_history_scopes_and_sealed_rollback(tmp_path):
     Image.new("RGB", (4, 5), "#aabbcc").save(source, format="PNG")
     image = source.getvalue()
     with website(config, original_port) as (client, origin):
-        owner, paths, documents, originals, outputs = create_editor_history(client, origin, image)
+        owner, paths, documents, originals, outputs = create_editor_history(
+            client, origin, image, runtime
+        )
         cookies = dict(client.cookies)
     with closing(sqlite3.connect(runtime / legacy_snapshot.DATABASE)) as db, db:
         db.execute(
@@ -329,7 +411,9 @@ def test_editing_history_scopes_and_sealed_rollback(tmp_path):
                         plan_path,
                         "--legacy-db",
                         legacy_db,
-                        module=ENTRY_POINTS[service],
+                        module=ENTRY_POINTS.get(
+                            service, "studio.assembly.independent.motion_compositor.cli"
+                        ),
                         prefix=prefix,
                     )
                 ),
@@ -341,7 +425,9 @@ def test_editing_history_scopes_and_sealed_rollback(tmp_path):
                         plan_path,
                         "--state-root",
                         target,
-                        module=ENTRY_POINTS[service],
+                        module=ENTRY_POINTS.get(
+                            service, "studio.assembly.independent.motion_compositor.cli"
+                        ),
                         prefix=prefix,
                     )
                 ),
@@ -435,7 +521,16 @@ def test_editing_history_scopes_and_sealed_rollback(tmp_path):
     with website(launch, rollback_port) as (client, _origin):
         client.cookies.update(cookies)
         assert client.get("/v1/auth/me").json()["user"]["id"] == str(owner)
-        assert client.get(paths[0] + "/document").json() == documents[0]
+        assert client.get(paths[0] + "/document").status_code == 404
+        with closing(sqlite3.connect(target / ".runtime" / legacy_snapshot.DATABASE)) as recovered:
+            document = recovered.execute(
+                "SELECT document, revision FROM motion_compositor_documents WHERE project_id=?",
+                (paths[0].rsplit("/", 1)[-1],),
+            ).fetchone()
+            assert (
+                json.loads(document[0]) == documents[0]["document"]
+                and document[1] == documents[0]["revision"]
+            )
         assert client.get(paths[1] + "/timeline").json() == documents[1]
         for asset in originals:
             assert client.get("/v1/files/" + asset["id"] + "/download").content == image
@@ -455,7 +550,6 @@ async def check_independent_outputs(root, owner, outputs):
             service="rendering", credential=peer, catalog=CATALOG, transport=mesh
         ),
         run_worker=False,
-        export_key=peer,
         video_media_key=media,
         video_originals_key="isolated-originals-runtime-" * 2,
     )
@@ -498,15 +592,6 @@ async def check_independent_outputs(root, owner, outputs):
 
     apps = {
         "assets": assets,
-        "motion": create_motion(
-            state_root=root / "motion",
-            catalog=CATALOG,
-            public_key=key.public_key(),
-            credential="isolated-motion-runtime-" * 2,
-            export_key=peer,
-            transport=mesh,
-            run_worker=False,
-        ),
         "video": create_video(
             state_root=root / "video",
             catalog=CATALOG,

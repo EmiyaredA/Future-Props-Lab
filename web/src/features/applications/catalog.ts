@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { components } from "@generated/api";
 
-export type ApplicationCategory = "visual" | "productivity" | "development";
+export type ApplicationCategory = "visual" | "productivity";
 export type ApplicationDefinition = {
   id: string;
   serviceId: components["schemas"]["ServiceId"];
@@ -21,7 +21,6 @@ export const APPLICATION_CATEGORIES: Array<{
   { value: "all", label: "全部应用" },
   { value: "visual", label: "视觉创作" },
   { value: "productivity", label: "效率协作" },
-  { value: "development", label: "开发辅助" },
 ];
 
 export const APPLICATION_TAGS = [
@@ -40,9 +39,6 @@ export const APPLICATION_TAGS = [
   "音频",
   "标注",
   "语音识别",
-  "面试",
-  "简历",
-  "复盘",
 ];
 
 export function categoryLabel(category: ApplicationCategory): string {

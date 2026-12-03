@@ -105,6 +105,22 @@ async def complete_login(
         return None
     if upgraded:
         user.password_hash = upgraded
+    return await create_login_session(
+        session, user, client_ip=client_ip, user_agent=user_agent, purpose=purpose
+    )
+
+
+async def create_login_session(
+    session: AsyncSession,
+    user: User,
+    *,
+    client_ip: str,
+    user_agent: str,
+    purpose: str = "studio",
+    password_verified: bool = True,
+) -> tuple[User, AuthSession, str, str]:
+    if purpose not in {"studio", "management"}:
+        raise ValueError("invalid session purpose")
     now = utc_now()
     raw_token, raw_csrf = new_session_secrets()
     auth_session = AuthSession(
@@ -115,7 +131,7 @@ async def complete_login(
         last_seen_at=now,
         idle_expires_at=now + timedelta(hours=SESSION_IDLE_HOURS),
         absolute_expires_at=now + timedelta(days=SESSION_ABSOLUTE_DAYS),
-        reauthenticated_at=now,
+        reauthenticated_at=now if password_verified else datetime(1970, 1, 1),
         client_ip=client_ip,
         user_agent=user_agent[:500],
     )
@@ -130,6 +146,7 @@ async def complete_login(
         owner_user_id=user.id,
         client_ip=client_ip,
         user_agent=user_agent,
+        metadata={"method": "local"} if not password_verified else None,
     )
     await session.commit()
     return user, auth_session, raw_token, raw_csrf

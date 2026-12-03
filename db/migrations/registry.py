@@ -141,6 +141,7 @@ from db.migrations.versions import (
     r0137_visual_creation_links,
     r0138_visual_card_voice,
     r0139_asset_content_identity,
+    r0140_visual_return_storage,
 )
 
 
@@ -657,6 +658,11 @@ MIGRATIONS += (Migration(r0138_visual_card_voice.MIGRATION_ID, r0138_visual_card
 
 MIGRATIONS += (
     Migration(r0139_asset_content_identity.MIGRATION_ID, r0139_asset_content_identity.SQL),
+)
+
+
+MIGRATIONS += (
+    Migration(r0140_visual_return_storage.MIGRATION_ID, r0140_visual_return_storage.SQL),
 )
 
 LATEST_MIGRATION_ID = MIGRATIONS[-1].migration_id

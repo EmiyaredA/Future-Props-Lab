@@ -1,48 +1,55 @@
-import type { StoryboardWorkbench } from "./workbench";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { apiErrorMessage } from "@platform/api/errors";
+import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { CustomSelect } from "@shared/ui/CustomSelect";
+import { LoadingState } from "@shared/ui/LoadingState";
+import { SearchablePickerDialog } from "@shared/ui/SearchablePickerDialog";
+import { useNavigationGuard } from "@shared/ui/navigationGuards";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
   ArrowUp,
   Clapperboard,
   GripVertical,
-  Video,
   Link2,
   LocateFixed,
   Plus,
   Save,
   Trash2,
+  Video,
 } from "lucide-react";
-import { apiErrorMessage } from "@platform/api/errors";
-import { CustomSelect } from "@shared/ui/CustomSelect";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
-import { SearchablePickerDialog } from "@shared/ui/SearchablePickerDialog";
-import { useNavigationGuard } from "@shared/ui/navigationGuards";
-import { LoadingState } from "@shared/ui/LoadingState";
-import { OutputPreview } from "../board/OutputPreview";
-import { setCanvasAssetDragData } from "../canvas/canvasAssetDrag";
-import { cardsKey, listCards, getScript, scriptKey } from "../creative/api";
-import { visualWorkshopQueryKeys as keys } from "../queryKeys";
-import { MaterialViews, type MaterialView } from "../board/MaterialViews";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type {
+  VisualCanvasGenerationDraft,
+  VisualCanvasNode,
+  VisualNodeOutput,
+} from "../api";
 import { BoardNodeEditor } from "../board/BoardNodeEditor";
+import { MaterialViews, type MaterialView } from "../board/MaterialViews";
 import { OutputHistory } from "../board/OutputHistory";
+import { OutputPreview } from "../board/OutputPreview";
 import type { BoardController } from "../board/boardTypes";
-import { useBoardGenerationTasks } from "../board/useBoardGenerationTasks";
-import type { VisualNodeOutput } from "../api";
 import "../board/project-board.css";
+import { useBoardGenerationTasks } from "../board/useBoardGenerationTasks";
 import "../board/workbench.css";
-import { locateExcerpt } from "./scriptSource";
-import { productionDraft } from "./productionDraft";
+import { setCanvasAssetDragData } from "../canvas/canvasAssetDrag";
+import { SettingSummary } from "../creative/SettingSummary";
+import { shotSettingIds } from "../creative/settingReferences";
+import { cardsKey, getScript, listCards, scriptKey } from "../creative/api";
+import { listSettings, settingsKey } from "../creative/projectSettingsApi";
+import { visualWorkshopQueryKeys as keys } from "../queryKeys";
 import { ShotPrevisAssociation } from "./ShotPrevisAssociation";
-import type { VisualCanvasNode, VisualCanvasGenerationDraft } from "../api";
 import {
   getStoryboard,
   saveStoryboard,
   type Shot,
   type Storyboard,
 } from "./api";
+import { configuredDurationLabel, nodeParameters } from "./nodeParameters";
+import { productionDraft } from "./productionDraft";
+import { locateExcerpt } from "./scriptSource";
 import { emptyShot, importShots, reorderShots } from "./shotPlans";
 import "./storyboard.css";
+import type { StoryboardWorkbench } from "./workbench";
 
 type Navigate = (action: () => void | Promise<void>) => void;
 export default function StoryboardWorkspace({
@@ -87,6 +94,10 @@ export default function StoryboardWorkspace({
   readOnly?: boolean;
 }) {
   const client = useQueryClient();
+  const projectSettings = useQuery({
+    queryKey: settingsKey(project),
+    queryFn: ({ signal }) => listSettings(project, signal),
+  });
   const key = keys.storyboard(project);
   const query = useQuery({
     queryKey: key,
@@ -122,10 +133,12 @@ export default function StoryboardWorkspace({
   const shots = current?.shots ?? [];
   const scenes =
     script.data?.episodes.flatMap((episode) =>
-      episode.scenes.map((scene) => ({
-        id: scene.id,
-        label: `${episode.title} / ${scene.title}`,
-      })),
+      episode.scenes
+        .flatMap((group) => group.shots)
+        .map((scene) => ({
+          id: scene.id,
+          label: `${episode.title} / ${scene.title}`,
+        })),
     ) ?? [];
   const shown = shots.filter(
     (shot) =>
@@ -251,7 +264,7 @@ export default function StoryboardWorkspace({
   const linkedNode = nodeById.get(selected?.video_node_id ?? "");
   const previewNode = linkedNode?.kind === "video" ? linkedNode : undefined;
   const sourceScene = script.data?.episodes
-    .flatMap((episode) => episode.scenes)
+    .flatMap((episode) => episode.scenes.flatMap((scene) => scene.shots))
     .find((scene) => scene.id === selected?.source?.scene_id);
   const sourceLocated =
     selected?.source && sourceScene
@@ -350,6 +363,13 @@ export default function StoryboardWorkspace({
           />
         </label>
       </fieldset>
+      <SettingSummary
+        items={(projectSettings.data ?? []).filter((item) =>
+          shotSettingIds(sourceScene, selected.source ?? undefined).includes(
+            item.id,
+          ),
+        )}
+      />
       {selected.source && (
         <>
           <small>
@@ -436,11 +456,7 @@ export default function StoryboardWorkspace({
             ]}
           />
           <small>
-            {shots.length} 镜 · 规划{" "}
-            {shots
-              .reduce((sum, shot) => sum + (shot.duration ?? 0), 0)
-              .toFixed(1)}{" "}
-            秒
+            {shots.length} 镜 · {configuredDurationLabel(shots, nodes)}
           </small>
           {!readOnly && (
             <>
@@ -533,9 +549,7 @@ export default function StoryboardWorkspace({
                   <span className="storyboard-shot-number">
                     <GripVertical size={14} />
                     镜头 {String(shots.indexOf(shot) + 1).padStart(3, "0")}
-                    <small>
-                      {shot.duration ? `${shot.duration}s` : "未定时长"}
-                    </small>
+                    <small>{nodeParameters(shot, nodes).label}</small>
                   </span>
                   <span className="storyboard-shot-image">
                     {node ? (
@@ -602,6 +616,10 @@ export default function StoryboardWorkspace({
         {controller && previewNode && !readOnly ? (
           <BoardNodeEditor
             key={previewNode.id}
+            preview={previews[previewNode.id]}
+            onReturnToDraft={() =>
+              setPreviews((old) => ({ ...old, [previewNode.id]: undefined }))
+            }
             controller={controller}
             node={previewNode}
             pending={busy}
@@ -717,8 +735,7 @@ export default function StoryboardWorkspace({
                 onSearch={setSearch}
                 footer={
                   <small>
-                    {shots.length} 镜 ·{" "}
-                    {shots.reduce((n, shot) => n + (shot.duration ?? 0), 0)} 秒
+                    {shots.length} 镜 · {configuredDurationLabel(shots, nodes)}
                   </small>
                 }
               >

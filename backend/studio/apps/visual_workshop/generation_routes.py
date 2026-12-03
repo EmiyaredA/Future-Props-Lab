@@ -10,7 +10,7 @@ from studio.apps.visual_workshop.schemas.generation import (
     GenerationCancelIn,
 )
 from studio.apps.visual_workshop.schemas.workshop import GenerationTaskListOut, GenerationTaskOut
-from studio.assembly.http_dependencies import SessionDep
+from studio.runtime.http.dependencies import SessionDep
 
 reads = APIRouter(prefix="/visual-workshop", tags=["visual-generation"])
 writes = APIRouter(prefix="/visual-workshop", tags=["visual-generation"])

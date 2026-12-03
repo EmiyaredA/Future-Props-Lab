@@ -5,6 +5,7 @@ from uuid import uuid5
 from sqlalchemy import select
 
 from studio.apps.visual_workshop.canvas_asset_values import existing_assets
+from studio.apps.visual_workshop.outputs.input_revision import input_asset_ids
 from studio.apps.visual_workshop.outputs.models import VisualNodeOutput
 from studio.apps.visual_workshop.storage.migration_records import DATASETS
 from studio.apps.visual_workshop.storage.models import (
@@ -73,6 +74,7 @@ async def canvas_pins(session, row):
                 output.asset_id,
                 output.inspection_asset_id,
                 *(item.get("asset_id") for item in output.input_snapshot or ()),
+                *input_asset_ids(output.input_revision),
             )
             if asset_id
         }

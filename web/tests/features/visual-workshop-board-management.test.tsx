@@ -61,6 +61,7 @@ function renderBoard() {
     ]);
     const controller = {
       projectId: "project",
+      registerNodeInputPreparation: () => () => {},
       projectQuery: { data: { title: "节点管理" } },
       canvasQuery: {
         data: { categories: [{ id: "cat", name: "镜头", groups: ["主角"] }] },
@@ -76,7 +77,7 @@ function renderBoard() {
       selectedId,
       setSelectedId,
       setSelectedNodeIds: vi.fn(),
-      upload: { isPending: false, mutate: upload },
+      upload: { isPending: false, mutate: upload, mutateAsync: upload },
       uploadPosition: { current: undefined },
       patchNode: (
         id: string,
@@ -225,11 +226,14 @@ test("upload allows an explicit destination and clears the group when the catego
   expect(upload).not.toHaveBeenCalled();
   const file = new File(["png"], "image.png", { type: "image/png" });
   await user.upload(screen.getByLabelText("上传项目素材文件"), file);
+  await user.click(screen.getByRole("button", { name: "上传到项目" }));
   expect(upload).toHaveBeenCalledWith({
     files: [file],
     destination: { category_id: null, group: null },
   });
   await user.click(trigger);
+  expect(screen.getByRole("combobox", { name: "上传分类" })).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "取消" }));
   expect(
     screen.queryByRole("combobox", { name: "上传分类" }),
   ).not.toBeInTheDocument();

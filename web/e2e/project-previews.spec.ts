@@ -28,7 +28,7 @@ const imagePreview = {
 for (const app of [
   "visual-workshop",
   "video-editor",
-  "motion-compositor",
+
   "galgame-workshop",
   "audio-annotation",
   "spreadsheet-workshop",

@@ -8,6 +8,7 @@ from studio.apps.visual_workshop.canvas_values import canvas_out
 from studio.apps.visual_workshop.canvas_writes import conflict
 from studio.apps.visual_workshop.composition.composition_peer import GridPeer
 from studio.apps.visual_workshop.generation_errors import GenerationError
+from studio.apps.visual_workshop.outputs.input_revision import input_asset_ids
 from studio.apps.visual_workshop.outputs.recording import register_output
 from studio.apps.visual_workshop.projects import Projects
 from studio.apps.visual_workshop.storage.models import VisualGenerationBatch, VisualGenerationTask
@@ -98,9 +99,11 @@ class CompositionRunner(PollingTaskRunner):
     async def publish(self, db, owner, batch, dispatch, image):
         project, node_id, identity = batch.project_id, batch.generation_node_id, batch.id
         source_items = batch.source_items
+        input_revision = None
         if batch.batch_kind == "generation":
             first = await db.get(VisualGenerationTask, batch.child_task_ids[0])
             source_items = first.request_payload.get("input_snapshot", [])
+            input_revision = deepcopy(first.input_revision)
         projects = Projects(db, owner)
         current = canvas_out(await projects.canvas_row(project))
         self.require_node(
@@ -129,6 +132,7 @@ class CompositionRunner(PollingTaskRunner):
                 source_key=f"batch:{identity}",
                 asset_id=assets[0].id,
                 input_snapshot=source_items,
+                input_revision=input_revision,
             )
             canvas.nodes = rows
             canvas.revision += 1
@@ -145,6 +149,7 @@ class CompositionRunner(PollingTaskRunner):
             "image",
             apply,
             composition_batch_id=identity,
+            required_asset_ids=input_asset_ids(input_revision),
         )
         return receipt
 

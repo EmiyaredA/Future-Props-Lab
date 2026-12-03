@@ -1,0 +1,36 @@
+{
+  "id": "fpl-long-video-production",
+  "name": "长视频分段生成与重组",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "为超过单次模型时长的源视频制定切镜与分段生成计划，通过视频剪辑工坊导出区间、视觉工坊逐段制作，再按源时间重组；保留动作衔接、角色映射、音轨及任务恢复记录。",
+  "license": "MIT",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "LICENSE",
+    "SKILL.md",
+    "references/long-video.md",
+    "references/segment-example.json",
+    "references/workshop-access.md"
+  ],
+  "tags": [
+    "官方基础",
+    "视觉创作",
+    "长视频",
+    "分段生成",
+    "剪辑交接"
+  ],
+  "targets": [
+    "视觉创作工坊",
+    "视频剪辑工坊"
+  ],
+  "origin": "Future Props Lab 原创官方基础 Skill",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [
+    "LICENSE"
+  ],
+  "license_notes": "本目录为原创指导与合成示例，按仓库 MIT 许可；外部文档仅链接引用，不随包复制。"
+}

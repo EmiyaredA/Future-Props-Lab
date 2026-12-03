@@ -30,8 +30,6 @@ def connection(settings, agent_id):
     enabled = getattr(settings, f"fpl_code_agents_{prefix}_enabled", None)
     configured = getattr(settings, f"fpl_code_agents_{prefix}_executable", "")
     legacy = [getattr(settings, f"fpl_acceptance_{prefix}_executable", "")]
-    if agent_id == "codex":
-        legacy.append(settings.fpl_interview_codex_executable)
     if enabled is False:
         return False, "", "部署尚未启用此 Agent"
     paths = set(filter(None, legacy))
@@ -39,11 +37,7 @@ def connection(settings, agent_id):
         return False, "", "旧连接路径冲突，请在 code_agents 分组指定统一路径"
     configured = configured or next(iter(paths), "")
     # A legacy deployment remains usable for its original purposes only.
-    enabled = (
-        (bool(paths) or (agent_id == "codex" and settings.fpl_interview_codex_enabled))
-        if enabled is None
-        else enabled
-    )
+    enabled = bool(paths) if enabled is None else enabled
     if not enabled:
         return False, "", "部署尚未启用此 Agent"
     found = configured or shutil.which(definition.binary)

@@ -8,7 +8,7 @@ from studio.apps.video_editor.errors import (
     VideoEditorValidationError,
 )
 from studio.apps.video_editor.schemas import VideoEditorTimelineOut
-from studio.contracts.motion_compositor.motion_preview import FrameFile, FrameScope
+from studio.contracts.media_rendering.frame_sources import FrameFile, FrameScope
 from studio.contracts.video_editor.video_assets import VideoAsset
 from studio.contracts.video_editor.video_frames import (
     TextLayerRequest,

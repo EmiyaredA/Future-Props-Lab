@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from functools import partial
 
 from fastapi import FastAPI
 
@@ -15,10 +14,7 @@ from studio.apps.asset_library.storage.layout.account_upgrade import upgrade_pen
 from studio.apps.identity.profile import reconcile_profile_avatars
 from studio.apps.identity.storage.models.accounts import User
 from studio.apps.identity.website_access.external_sync import external_sync_actor_allowed
-from studio.apps.identity.website_access.interview import interview_actor_allowed
 from studio.apps.identity.website_access.video_preview import preview_actor_allowed
-from studio.apps.interview_assistant.codex import CodexExecutor, executable
-from studio.apps.interview_assistant.runner import InterviewPreparationRunner
 from studio.apps.model_service.inference.runner import InferenceRunner
 from studio.apps.model_service.local_models.catalog import local_root
 from studio.apps.model_service.local_models.management import LocalModels
@@ -48,7 +44,6 @@ from studio.assembly.website.model_service.admission.website_queue import (
 )
 from studio.assembly.website.model_service.admission.website_quotas import recover_admissions
 from studio.assembly.website.model_service.templates.website_sync import ModelTemplateSyncRunner
-from studio.assembly.website.motion_compositor.runner import MotionExportRunner
 from studio.assembly.website.video_editor.runner import VideoEditorRunner
 from studio.assembly.website.visual_workshop.website.generation_runner import VisualGenerationRunner
 from studio.config.local_models import FFMPEG_MODEL_ID, RELAY_MODEL_ID, compatible, definition
@@ -137,13 +132,6 @@ async def lifespan(lifespan_app: FastAPI) -> AsyncIterator[None]:
     await retire_pending_reviews(sessions)
     supervisor = RunnerSupervisor(
         (
-            InterviewPreparationRunner(
-                interview_actor_allowed,
-                CodexExecutor(lambda: executable(lifespan_app.state.read_cloud_settings())),
-                state_root=settings.runtime_path,
-                sessions=sessions,
-                executor_status=lifespan_app.state.interview_executor_status,
-            ),
             ArticleSyncRunner(
                 external_sync_actor_allowed,
                 sessions=sessions,
@@ -185,11 +173,6 @@ async def lifespan(lifespan_app: FastAPI) -> AsyncIterator[None]:
                 session_factory=sessions, settings=settings, preview_allowed=preview_actor_allowed
             ),
             VideoEditorRunner(lane="media", session_factory=sessions, settings=settings),
-            MotionExportRunner(
-                session_factory=sessions,
-                settings=settings,
-                projects=partial(lifespan_app.state.motion_projects, None),
-            ),
         )
     )
     lifespan_app.state.runner_supervisor = supervisor

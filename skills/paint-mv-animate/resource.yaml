@@ -1,0 +1,29 @@
+{
+  "id": "paint-mv-animate",
+  "name": "水彩 MV 动画",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "Paints one chapter (src/ch/cNN_name.js) of a paint-mv music video in the PDoomVideo style: watercolour-and-ink frames drawn with p5.brush, the song's own characters (designed from its lyrics) acting on the beat, camera moves and motivated transitions, each frame a pure function of song time. The PDoomVideo ANIMATION_GUIDE as a skill, with the engine API reference, a guide to designing characters in the house style, a techniques catalogue and the nine original chapters as examples. Use when painting, fixing or polishing an MV chapter, shot or character, when briefed as a chapter subagent by paint-mv, or when editing src/ch/*.js or src/characters.js in a project made with paint-mv.",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "api.md",
+    "characters.md",
+    "examples/README.md",
+    "SKILL.md",
+    "techniques.md"
+  ],
+  "tags": [
+    "Skill"
+  ],
+  "targets": [
+    "通用 Agent"
+  ],
+  "origin": "codex/paint-mv-animate",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

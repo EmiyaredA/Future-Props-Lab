@@ -1,0 +1,91 @@
+{
+  "example_only": true,
+  "record_type": "segment-plan",
+  "source": {
+    "asset_id": "demo-source-24s",
+    "revision": 1,
+    "duration_seconds": 24,
+    "timing": "CFR",
+    "fps": "25/1"
+  },
+  "constraint_fixture": {
+    "min_input_seconds": 2,
+    "max_input_seconds": 10,
+    "note": "合成测试约束，不代表任何真实模型"
+  },
+  "target_range_seconds": [
+    0,
+    24
+  ],
+  "segments": [
+    {
+      "segment_id": "seg-01",
+      "shot_id": "long-shot-01",
+      "use_range": [
+        0,
+        8
+      ],
+      "input_range": [
+        0,
+        9
+      ],
+      "planned_trim": [
+        0,
+        8
+      ],
+      "trim_assumption": "仅输出与输入等时等速时成立",
+      "actual_output_duration": null,
+      "actual_mapping": null,
+      "selected_output": null,
+      "task_id": null,
+      "depends_on": [],
+      "state": "planned"
+    },
+    {
+      "segment_id": "seg-02",
+      "shot_id": "long-shot-01",
+      "use_range": [
+        8,
+        16
+      ],
+      "input_range": [
+        7,
+        17
+      ],
+      "planned_trim": [
+        1,
+        9
+      ],
+      "trim_assumption": "仅输出与输入等时等速时成立",
+      "actual_output_duration": null,
+      "actual_mapping": null,
+      "selected_output": null,
+      "task_id": null,
+      "depends_on": [],
+      "state": "planned"
+    },
+    {
+      "segment_id": "seg-03",
+      "shot_id": "long-shot-01",
+      "use_range": [
+        16,
+        24
+      ],
+      "input_range": [
+        15,
+        24
+      ],
+      "planned_trim": [
+        1,
+        9
+      ],
+      "trim_assumption": "仅输出与输入等时等速时成立",
+      "actual_output_duration": null,
+      "actual_mapping": null,
+      "selected_output": null,
+      "task_id": null,
+      "depends_on": [],
+      "state": "planned"
+    }
+  ]
+}

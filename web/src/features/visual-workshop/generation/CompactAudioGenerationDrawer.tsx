@@ -1,18 +1,3 @@
-import { LoadingState } from "@shared/ui/LoadingState";
-import { type FormEvent, useEffect, useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ChevronDown,
-  Music,
-  Maximize2,
-  Minimize2,
-  Sparkles,
-  Waves,
-  X,
-} from "lucide-react";
-import { ProjectMediaPicker } from "./ProjectMediaPicker";
-import { ReferenceDropNotice } from "./ReferenceDropNotice";
-import type { ReferenceDropNotice as ReferenceDropNoticeState } from "./useProjectReferenceDrop";
 import {
   createGenerationTask,
   getGenerationOptions,
@@ -21,16 +6,38 @@ import {
 } from "@features/visual-workshop/api";
 import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
 import { apiErrorMessage } from "@platform/api/errors";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  ChevronDown,
+  Maximize2,
+  Minimize2,
+  Music,
+  Sparkles,
+  Waves,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { GenerationSpinner } from "./GenerationActivity";
 import type { GenerationDrawerProps } from "./generationDrawerTypes";
+import { InputPromptDiff, InputReferenceDiff } from "./InputDiff";
+import {
+  attachActiveReferences,
+  captureReferences,
+  referenceDraftPatch,
+  type InputReferences,
+} from "./inputVersions";
+import { ProjectMediaPicker } from "./ProjectMediaPicker";
+import { PromptVersionControls } from "./PromptVersionControls";
+import { ReferenceDropNotice } from "./ReferenceDropNotice";
+import type { ReferenceDropNotice as ReferenceDropNoticeState } from "./useProjectReferenceDrop";
 import {
   usePromptVersions,
   type PromptVersionState,
 } from "./usePromptVersions";
-import { PromptVersionControls } from "./PromptVersionControls";
-import { GenerationSpinner } from "./GenerationActivity";
 
 export function CompactAudioGenerationDrawer({
   projectId,
+  referenceContext,
   canvasNodeId,
   draft,
   onDraftChange,
@@ -52,8 +59,27 @@ export function CompactAudioGenerationDrawer({
   const savePrompt = useRef<
     (next: PromptVersionState, immediate: boolean) => void
   >(() => {});
-  const promptVersions = usePromptVersions(audioDraft, (next, immediate) =>
-    savePrompt.current(next, immediate),
+  const restoring = useRef(false);
+  const lastDraft = useRef(audioDraft);
+  lastDraft.current = audioDraft;
+  const refs = useRef<InputReferences>(captureReferences(audioDraft));
+  if (!restoring.current)
+    refs.current = captureReferences(
+      audioDraft,
+      referenceContext?.edges.filter(
+        (edge) => edge.target_node_id === canvasNodeId,
+      ) ?? [],
+    );
+  const restore = useRef<
+    (next: PromptVersionState, value: InputReferences) => Promise<void>
+  >(async () => {});
+  const promptVersions = usePromptVersions(
+    audioDraft,
+    (next, immediate) => savePrompt.current(next, immediate),
+    {
+      references: () => refs.current,
+      restore: (next, value) => restore.current(next, value),
+    },
   );
   const { prompt, edit: setPrompt } = promptVersions;
   const [theme, setTheme] = useState(audioDraft?.theme ?? "");
@@ -105,24 +131,74 @@ export function CompactAudioGenerationDrawer({
     nextMode = mode,
     changes: Partial<VisualCanvasAudioGenerationDraft> = {},
   ) => {
-    onDraftChange?.(
-      {
-        model_id: modelId || null,
-        mode: nextMode,
-        ...promptVersions.read(),
-        theme,
-        style,
-        duration,
-        smart_duration: smartDuration,
-        prompt_influence: influence,
-        output_format: format,
-        reference_asset_ids: references,
-        ...changes,
-      },
-      immediate,
+    if (restoring.current) return;
+    const value = {
+      model_id: modelId || null,
+      mode: nextMode,
+      ...promptVersions.read(),
+      theme,
+      style,
+      duration,
+      smart_duration: smartDuration,
+      prompt_influence: influence,
+      output_format: format,
+      reference_asset_ids: references,
+      ...changes,
+    };
+    const captured = captureReferences(
+      value,
+      referenceContext?.edges.filter(
+        (edge) => edge.target_node_id === canvasNodeId,
+      ) ?? [],
     );
+    const next = attachActiveReferences(value, captured);
+    refs.current = captured;
+    lastDraft.current = next;
+    promptVersions.update(
+      () => ({
+        prompt: next.prompt,
+        prompt_versions: next.prompt_versions,
+        active_prompt_version_id: next.active_prompt_version_id!,
+      }),
+      false,
+      false,
+    );
+    onDraftChange?.(next, immediate);
   };
   savePrompt.current = (next, immediate) => saveDraft(immediate, mode, next);
+  restore.current = async (next, value) => {
+    if (
+      referenceContext &&
+      value.incoming_edges?.some(
+        (edge) =>
+          !referenceContext.nodes.some(
+            (node) => node.id === edge.source_node_id,
+          ),
+      )
+    )
+      throw new Error("输入版本引用的上游节点已不存在，请先修复引用。");
+    restoring.current = true;
+    const restored = {
+      ...(lastDraft.current ?? audioDraft),
+      ...referenceDraftPatch(value, "audio"),
+      ...next,
+    } as VisualCanvasAudioGenerationDraft;
+    setReferences(value.reference_asset_ids ?? []);
+    if (value.mode === "music" || value.mode === "sfx") setMode(value.mode);
+    refs.current = value;
+    lastDraft.current = restored;
+    try {
+      if (canvasNodeId && referenceContext)
+        await referenceContext.replaceNodeInput(
+          canvasNodeId,
+          restored,
+          value.incoming_edges ?? [],
+        );
+      else onDraftChange?.(restored, true);
+    } finally {
+      restoring.current = false;
+    }
+  };
   const create = useMutation({
     mutationFn: async (body: GenerationTaskInput) =>
       createGenerationTask(projectId, body),
@@ -140,6 +216,10 @@ export function CompactAudioGenerationDrawer({
   });
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (promptVersions.comparing) {
+      setNotice("请退出只读对比后再生成。");
+      return;
+    }
     if (generating || create.isPending) return;
     const prompt = promptVersions.read().prompt;
     if (!modelId) {
@@ -181,6 +261,7 @@ export function CompactAudioGenerationDrawer({
     <form
       className={`audio-generation-composer${expanded ? " is-expanded" : ""}`}
       onSubmit={submit}
+      inert={promptVersions.busy || undefined}
     >
       <header>
         <nav role="tablist">
@@ -221,45 +302,67 @@ export function CompactAudioGenerationDrawer({
         )}
       </header>
       <div className="audio-generation-reference-stack">
-        {mode === "music" ||
-        references.length ||
-        linkedAssetIds.audio.length ? (
-          <div className="audio-generation-references">
-            <strong>参考音频</strong>
-            <ProjectMediaPicker
-              dropTargetKey={canvasNodeId}
-              excludedAssetIds={excludedAssetIds}
-              onDropResult={setDropNotice}
-              projectId={projectId}
-              label="参考音频"
-              kind="audio"
-              value={references}
-              multiple
-              max={3}
-              minimal
-              uploadLast
-              disabled={mode !== "music"}
-              linkedValue={linkedAssetIds.audio}
-              onChange={setReferences}
-            />
-          </div>
-        ) : null}
+        {promptVersions.comparing ? (
+          <InputReferenceDiff
+            versions={promptVersions}
+            current={refs.current}
+            context={referenceContext}
+            projectId={projectId}
+          />
+        ) : (
+          <>
+            {mode === "music" ||
+            references.length ||
+            linkedAssetIds.audio.length ? (
+              <div className="audio-generation-references">
+                <strong>参考音频</strong>
+                <ProjectMediaPicker
+                  dropTargetKey={canvasNodeId}
+                  excludedAssetIds={excludedAssetIds}
+                  onDropResult={setDropNotice}
+                  projectId={projectId}
+                  label="参考音频"
+                  kind="audio"
+                  value={references}
+                  multiple
+                  max={3}
+                  minimal
+                  uploadLast
+                  disabled={mode !== "music"}
+                  linkedValue={linkedAssetIds.audio}
+                  onChange={(value) => {
+                    setReferences(value);
+                    saveDraft(true, mode, { reference_asset_ids: value });
+                  }}
+                />
+              </div>
+            ) : null}
+          </>
+        )}
         <ReferenceDropNotice notice={dropNotice} />
       </div>
       <div className="audio-generation-editor">
-        {onDraftChange && <PromptVersionControls versions={promptVersions} />}
-        <textarea
-          aria-label="音频提示词"
-          maxLength={6000}
-          value={prompt}
-          placeholder={
-            mode === "music"
-              ? "描述 BGM 的情绪、节奏、乐器与使用场景…"
-              : "描述需要的音效，例如：雨夜中远处驶过的列车…"
-          }
-          onChange={(event) => setPrompt(event.target.value)}
-          onBlur={() => saveDraft(true)}
-        />
+        {onDraftChange && !promptVersions.comparing && (
+          <PromptVersionControls versions={promptVersions} />
+        )}
+        {promptVersions.comparing ? (
+          <InputPromptDiff versions={promptVersions} />
+        ) : (
+          <>
+            <textarea
+              aria-label="音频提示词"
+              maxLength={6000}
+              value={prompt}
+              placeholder={
+                mode === "music"
+                  ? "描述 BGM 的情绪、节奏、乐器与使用场景…"
+                  : "描述需要的音效，例如：雨夜中远处驶过的列车…"
+              }
+              onChange={(event) => setPrompt(event.target.value)}
+              onBlur={() => saveDraft(true)}
+            />
+          </>
+        )}
         {mode === "music" ? (
           <div className="audio-generation-meta">
             <input
@@ -346,7 +449,7 @@ export function CompactAudioGenerationDrawer({
         {notice ? <span role="status">{notice}</span> : null}
         <button
           className="audio-generate-submit"
-          disabled={generating || create.isPending}
+          disabled={promptVersions.comparing || generating || create.isPending}
           aria-busy={generating || create.isPending}
         >
           {create.isPending || generating ? (
@@ -354,11 +457,7 @@ export function CompactAudioGenerationDrawer({
           ) : (
             <Sparkles aria-hidden />
           )}
-          {generating ? (
-            <LoadingState variant="inline" label="生成中" />
-          ) : (
-            "生成"
-          )}
+          {generating ? "生成中" : create.isPending ? "提交中" : "生成"}
         </button>
       </footer>
     </form>

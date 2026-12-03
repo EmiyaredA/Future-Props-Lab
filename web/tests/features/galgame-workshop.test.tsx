@@ -51,6 +51,7 @@ function renderPage(options?: { onOpenProject?: (projectId: string) => void }) {
 }
 
 beforeEach(() => {
+  window.history.replaceState({}, "", "?view=library");
   vi.mocked(getGalgameWorkshopProjects).mockResolvedValue({ items: [] });
   vi.mocked(createGalgameWorkshopProject).mockResolvedValue(project);
   vi.mocked(patchGalgameWorkshopProject).mockImplementation(

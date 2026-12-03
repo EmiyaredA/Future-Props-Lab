@@ -1,51 +1,52 @@
-import { useReferenceImageOrder } from "./useReferenceImageOrder";
-import { useProjectReferenceIssues } from "./useProjectReferenceIssues";
-import { useReferenceSubjectBindings } from "./useReferenceSubjectBindings";
-import { type ReferenceSubjects } from "./referenceSubjects";
-import { useGenerationSubmission } from "./useGenerationSubmission";
-import { useVideoDefaults } from "./useVideoDefaults";
 import {
-  videoRequestParameters,
   numericWorkflowParameters,
-  workflowSelectionError,
+  videoRequestParameters,
   videoSelectionError,
-  videoChoices,
+  workflowSelectionError,
 } from "@features/models";
 import {
-  type FormEvent,
+  type GenerationTaskInput,
+  type VisualCanvasImageGenerationDraft,
+  type VisualCanvasVideoGenerationDraft,
+} from "@features/visual-workshop/api";
+import type { GenerationDrawerProps } from "@features/visual-workshop/generation/generationDrawerTypes";
+import {
+  imageInputError,
+  type GenerationKind,
+  type VideoMode,
+} from "@features/visual-workshop/generation/options";
+import {
+  orderedReferenceIds,
+  reorderPictureReferences,
+  uniqueAssetIds,
+} from "@features/visual-workshop/generation/referenceOrder";
+import { apiErrorMessage } from "@platform/api/errors";
+import {
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
+  type FormEvent,
 } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { usePromptReferenceFiles } from "./usePromptReferenceFiles";
 import {
-  getGenerationOptions,
-  type GenerationTaskInput,
-  type VisualCanvasImageGenerationDraft,
-  type VisualCanvasVideoGenerationDraft,
-} from "@features/visual-workshop/api";
-import { apiErrorMessage } from "@platform/api/errors";
+  attachActiveReferences,
+  captureReferences,
+  referenceDraftPatch,
+  type InputReferences,
+} from "./inputVersions";
+import { type ReferenceSubjects } from "./referenceSubjects";
+import { useGenerationModelChoices } from "./useGenerationModelChoices";
+import { useGenerationReferenceSync } from "./useGenerationReferenceSync";
+import { useGenerationSubmission } from "./useGenerationSubmission";
+import { useProjectReferenceIssues } from "./useProjectReferenceIssues";
+import { usePromptReferenceFiles } from "./usePromptReferenceFiles";
 import {
   usePromptVersions,
   type PromptVersionState,
 } from "./usePromptVersions";
-import {
-  imageSizeChoices,
-  imageInputError,
-  type GenerationKind,
-  type VideoMode,
-} from "@features/visual-workshop/generation/options";
-import { visualWorkshopQueryKeys as visualKeys } from "@features/visual-workshop/queryKeys";
-import type { GenerationDrawerProps } from "@features/visual-workshop/generation/generationDrawerTypes";
-import {
-  sameAssetIds,
-  uniqueAssetIds,
-  orderedReferenceIds,
-  reorderPictureReferences,
-} from "@features/visual-workshop/generation/referenceOrder";
+import { useReferenceImageOrder } from "./useReferenceImageOrder";
+import { useReferenceSubjectBindings } from "./useReferenceSubjectBindings";
 
 export function useGenerationDrawerController({
   projectId,
@@ -89,9 +90,27 @@ export function useGenerationDrawerController({
   const savePrompt = useRef<
     (next: PromptVersionState, immediate: boolean) => void
   >(() => {});
+  const restoringInput = useRef(false);
+  const inputReferences = useRef<InputReferences>(captureReferences(draft));
+  const lastDraft = useRef(draft);
+  lastDraft.current = draft;
+  if (!restoringInput.current)
+    inputReferences.current = captureReferences(
+      draft,
+      referenceContext?.edges.filter(
+        (edge) => edge.target_node_id === canvasNodeId,
+      ) ?? [],
+    );
+  const restoreInput = useRef<
+    (next: PromptVersionState, refs: InputReferences) => Promise<void>
+  >(async () => {});
   const promptVersions = usePromptVersions(
     imageDraft ?? videoDraft,
     (next, immediate) => savePrompt.current(next, immediate),
+    {
+      references: () => inputReferences.current,
+      restore: (next, refs) => restoreInput.current(next, refs),
+    },
   );
   const { prompt, edit: setPrompt, read: readPrompt } = promptVersions;
   const [size, setSize] = useState(imageDraft?.size ?? "1024x1024");
@@ -222,75 +241,81 @@ export function useGenerationDrawerController({
     linkedReferenceNames,
     promptReferenceNames,
   );
-  const options = useQuery({
-    queryKey: visualKeys.generationOptions,
-    queryFn: getGenerationOptions,
-  });
-  const models = (options.data?.models ?? []).filter(
-    (model) => model.kind === kind,
-  );
-  const selectedModel = models.find((model) => model.id === modelId);
-  const videoCapabilities = selectedModel?.video_capabilities;
-  const framesOnly =
-    videoCapabilities?.supported_modes?.length === 1 &&
-    videoCapabilities.supported_modes[0] === "frames";
-  const linkedFrames = framesOnly
-    ? uniqueAssetIds(firstFrame, lastFrame, linkedAssetIds.image)
-    : [];
-  const effectiveFirstFrame =
-    firstFrame[0] ?? linkedFrames.find((id) => id !== lastFrame[0]);
-  const effectiveLastFrame =
-    lastFrame[0] ?? linkedFrames.find((id) => id !== effectiveFirstFrame);
-  const videoFrames = videoMode === "frames" || videoMode === "image";
-  const effectiveRatio =
-    videoCapabilities?.frames_require_adaptive_ratio && videoFrames
-      ? "adaptive"
-      : ratio;
-  const videoOptions = videoChoices(videoCapabilities, videoFrames, resolution);
-  const workflowCapabilities = selectedModel?.workflow_capabilities;
-  useVideoDefaults(
+  const {
+    options,
+    models,
+    selectedModel,
     videoCapabilities,
+    framesOnly,
+    linkedFrames,
+    effectiveFirstFrame,
+    effectiveLastFrame,
+    videoFrames,
+    effectiveRatio,
+    videoOptions,
+    workflowCapabilities,
+    workflowParameters,
+    referenceLimits,
+    availableImageSizes,
+    selectedImageSize,
+  } = useGenerationModelChoices({
+    kind,
+    modelId,
+    size,
+    firstFrame,
+    lastFrame,
+    linkedAssetIds,
+    videoMode,
+    ratio,
+    resolution,
+    workflowValues,
+    effectiveSubject,
     videoDraft,
     setResolution,
     setRatio,
     setVideoMode,
     setGenerateAudio,
+  });
+  const updatePromptVersions = promptVersions.update;
+  const publishDraft = useCallback(
+    (
+      value:
+        VisualCanvasImageGenerationDraft | VisualCanvasVideoGenerationDraft,
+      immediate: boolean,
+    ) => {
+      const refs = captureReferences(
+        value,
+        referenceContext?.edges.filter(
+          (edge) => edge.target_node_id === canvasNodeId,
+        ) ?? [],
+      );
+      const next = attachActiveReferences(value, refs);
+      inputReferences.current = refs;
+      lastDraft.current = next;
+      updatePromptVersions(
+        () => ({
+          prompt: next.prompt ?? "",
+          prompt_versions: next.prompt_versions!,
+          active_prompt_version_id: next.active_prompt_version_id!,
+        }),
+        false,
+        false,
+      );
+      onDraftChange?.(next, immediate);
+    },
+    [
+      canvasNodeId,
+      onDraftChange,
+      referenceContext?.edges,
+      updatePromptVersions,
+    ],
   );
-  const workflowParameters = useMemo(
-    () =>
-      Object.fromEntries(
-        Object.entries({
-          ...workflowValues,
-          video_subject_to_replace: effectiveSubject,
-        })
-          .filter(([, value]) => value !== "")
-          .map(([key, value]) => [
-            key,
-            key === "video_subject_to_replace" ? value : Number(value),
-          ]),
-      ),
-    [workflowValues, effectiveSubject],
-  );
-  const referenceLimits = workflowCapabilities?.reference_limits ??
-    videoCapabilities?.reference_limits ?? {
-      image: 9,
-      video: 3,
-      audio: 3,
-    };
-
-  const availableImageSizes = useMemo(
-    () => imageSizeChoices(selectedModel?.sizes ?? []),
-    [selectedModel?.sizes],
-  );
-  const selectedImageSize =
-    availableImageSizes.find((option) => option.value === size) ??
-    availableImageSizes[0];
   const persistDraft = useCallback(
     (changes: Record<string, unknown> = {}, immediate = false) => {
-      if (!lockedKind || !onDraftChange) return;
+      if (!lockedKind || !onDraftChange || restoringInput.current) return;
       const parsedSeed = Number(seed);
       if (lockedKind === "image") {
-        onDraftChange(
+        publishDraft(
           {
             model_id: modelId || null,
             ...readPrompt(),
@@ -317,7 +342,7 @@ export function useGenerationDrawerController({
         VisualCanvasVideoGenerationDraft["design_references"]
       >;
       const imageIds = (changes.reference_asset_ids ?? references) as string[];
-      onDraftChange(
+      publishDraft(
         {
           model_id: modelId || null,
           ...readPrompt(),
@@ -386,6 +411,7 @@ export function useGenerationDrawerController({
       canvasNodeId,
       modelId,
       onDraftChange,
+      publishDraft,
       readPrompt,
       promptReferenceNames,
       ratio,
@@ -402,6 +428,61 @@ export function useGenerationDrawerController({
     ],
   );
   savePrompt.current = (next, immediate) => persistDraft(next, immediate);
+  restoreInput.current = async (next, refs) => {
+    if (!lockedKind || lockedKind === "audio") return;
+    const incoming = refs.incoming_edges ?? [];
+    if (
+      referenceContext &&
+      incoming.some(
+        (edge) =>
+          !referenceContext.nodes.some(
+            (node) => node.id === edge.source_node_id,
+          ),
+      )
+    )
+      throw new Error("输入版本引用的上游节点已不存在，请先修复引用。");
+    restoringInput.current = true;
+    const value = {
+      ...(lastDraft.current ?? draft),
+      ...referenceDraftPatch(refs, lockedKind),
+      ...next,
+    } as VisualCanvasImageGenerationDraft | VisualCanvasVideoGenerationDraft;
+    if (lockedKind === "video") {
+      const video = value as VisualCanvasVideoGenerationDraft;
+      video.workflow_parameters = {
+        ...(video.workflow_parameters ?? {}),
+        video_subject_to_replace: refs.legacy_subject ?? "",
+      };
+      setVideoMode((refs.mode ?? "text") as VideoMode);
+      setFirstFrame(
+        refs.first_frame_asset_id ? [refs.first_frame_asset_id] : [],
+      );
+      setLastFrame(refs.last_frame_asset_id ? [refs.last_frame_asset_id] : []);
+      setReferences(refs.reference_asset_ids ?? []);
+      setAudioReferences(refs.audio_asset_ids ?? []);
+      setVideoReferences(refs.video_asset_ids ?? []);
+      imageOrder.setOrder(refs.reference_order ?? null);
+      replaceReferenceSubjects(refs.reference_subjects ?? {});
+      setWorkflowValues((current) => ({
+        ...current,
+        video_subject_to_replace: refs.legacy_subject ?? "",
+      }));
+    } else
+      setImageReference(
+        refs.reference_asset_ids ??
+          (refs.reference_asset_id ? [refs.reference_asset_id] : []),
+      );
+    setPromptReferenceNames(refs.prompt_reference_names ?? {});
+    inputReferences.current = refs;
+    lastDraft.current = value;
+    try {
+      if (canvasNodeId && referenceContext)
+        await referenceContext.replaceNodeInput(canvasNodeId, value, incoming);
+      else onDraftChange?.(value, true);
+    } finally {
+      restoringInput.current = false;
+    }
+  };
   const selectModel = (id: string) => {
     const model = models.find((item) => item.id === id);
     setModelId(id);
@@ -515,14 +596,18 @@ export function useGenerationDrawerController({
       (current) => ({
         ...current,
         prompt: reorderPictureReferences(current.prompt, previous, next),
-        prompt_versions: current.prompt_versions.map((version) => ({
-          ...version,
-          prompt: reorderPictureReferences(
-            version.prompt ?? "",
-            previous,
-            next,
-          ),
-        })),
+        prompt_versions: current.prompt_versions.map((version) =>
+          version.id === current.active_prompt_version_id
+            ? {
+                ...version,
+                prompt: reorderPictureReferences(
+                  version.prompt ?? "",
+                  previous,
+                  next,
+                ),
+              }
+            : version,
+        ),
       }),
       true,
       false,
@@ -537,123 +622,41 @@ export function useGenerationDrawerController({
       true,
     );
   };
-  useEffect(() => {
-    if (lockedKind === "image") {
-      const next = imageDraft?.reference_asset_ids?.length
-        ? imageDraft.reference_asset_ids
-        : imageDraft?.reference_asset_id
-          ? [imageDraft.reference_asset_id]
-          : [];
-      setImageReference((current) =>
-        sameAssetIds(current, next) ? current : next,
-      );
-      return;
-    }
-    if (lockedKind !== "video") return;
-    const nextFirstFrame = videoDraft?.first_frame_asset_id
-      ? [videoDraft.first_frame_asset_id]
-      : [];
-    const nextLastFrame = videoDraft?.last_frame_asset_id
-      ? [videoDraft.last_frame_asset_id]
-      : [];
-    const nextReferences = videoDraft?.reference_asset_ids ?? [];
-    const nextAudioReferences = videoDraft?.audio_asset_ids ?? [];
-    const nextVideoReferences = videoDraft?.video_asset_ids ?? [];
-    setFirstFrame((current) =>
-      sameAssetIds(current, nextFirstFrame) ? current : nextFirstFrame,
-    );
-    setLastFrame((current) =>
-      sameAssetIds(current, nextLastFrame) ? current : nextLastFrame,
-    );
-    setReferences((current) =>
-      sameAssetIds(current, nextReferences) ? current : nextReferences,
-    );
-    setAudioReferences((current) =>
-      sameAssetIds(current, nextAudioReferences)
-        ? current
-        : nextAudioReferences,
-    );
-    setVideoReferences((current) =>
-      sameAssetIds(current, nextVideoReferences)
-        ? current
-        : nextVideoReferences,
-    );
-  }, [
-    imageDraft?.reference_asset_id,
-    imageDraft?.reference_asset_ids,
+  const hasLinkedVideoReferences = useGenerationReferenceSync({
     lockedKind,
-    videoDraft?.audio_asset_ids,
-    videoDraft?.first_frame_asset_id,
-    videoDraft?.last_frame_asset_id,
-    videoDraft?.reference_asset_ids,
-    videoDraft?.video_asset_ids,
-  ]);
-  const linkedNamesReady = Object.keys(linkedReferenceNames).every((assetId) =>
-    Boolean(promptFiles[assetId]),
-  );
-  useEffect(() => {
-    if (
-      !lockedKind ||
-      lockedKind === "audio" ||
-      !linkedNamesReady ||
-      !referencesReady
-    )
-      return;
-    const current = JSON.stringify(promptReferenceNames);
-    const next = JSON.stringify(resolvedLinkedReferenceNames);
-    if (current === next) return;
-    setPromptReferenceNames(resolvedLinkedReferenceNames);
-    persistDraft(
-      { prompt_reference_names: resolvedLinkedReferenceNames },
-      true,
-    );
-  }, [
-    linkedNamesReady,
+    imageDraft,
+    videoDraft,
+    setImageReference,
+    setFirstFrame,
+    setLastFrame,
+    setReferences,
+    setAudioReferences,
+    setVideoReferences,
+    linkedReferenceNames,
+    promptFiles,
     referencesReady,
-    lockedKind,
-    persistDraft,
     promptReferenceNames,
     resolvedLinkedReferenceNames,
-  ]);
-  const hasLinkedVideoReferences = Object.values(linkedAssetIds).some(
-    (ids) => ids.length > 0,
-  );
-  useEffect(() => {
-    if (
-      lockedKind !== "video" ||
-      options.isLoading ||
-      !selectedModel ||
-      !hasLinkedVideoReferences ||
-      framesOnly ||
-      videoMode === "reference"
-    )
-      return;
-    setVideoMode("reference");
-    persistDraft(
-      {
-        mode: "reference",
-        first_frame_asset_id: null,
-        last_frame_asset_id: null,
-      },
-      true,
-    );
-  }, [
-    hasLinkedVideoReferences,
-    options.isLoading,
-    selectedModel,
-    framesOnly,
-    lockedKind,
+    setPromptReferenceNames,
     persistDraft,
+    linkedAssetIds,
+    optionsLoading: options.isLoading,
+    hasModel: Boolean(selectedModel),
+    framesOnly,
     videoMode,
-  ]);
+    setVideoMode,
+  });
   const invalidSelection = useCallback(() => {
     setNotice("部分已选择素材已失效，已从当前草稿移除。");
   }, []);
 
   useEffect(() => {
+    // An unloaded catalog cannot establish that a saved model is unavailable.
+    // Keep it until choices arrive, rather than saving an empty/first model.
+    if (!options.isSuccess || !models.length) return;
     const preferred = models.find((model) =>
       kind === "image"
-        ? model.slug === "senseaudio-image-2.0-260319"
+        ? model.slug === "doubao-seedream-4-5-251128"
         : model.slug === "doubao-seedance-2-0-260128",
     );
     if (!models.some((model) => model.id === modelId)) {
@@ -671,7 +674,7 @@ export function useGenerationDrawerController({
         true,
       );
     }
-  }, [kind, modelId, models, persistDraft]);
+  }, [kind, modelId, models, options.isSuccess, persistDraft]);
   useEffect(() => {
     if (
       kind === "image" &&
@@ -697,6 +700,10 @@ export function useGenerationDrawerController({
   });
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (promptVersions.comparing) {
+      setNotice("请退出只读对比后再生成。");
+      return;
+    }
     if (referenceIssues.blocking) {
       setNotice("请先修复未收录到当前项目或不可用的参考设定。");
       return;
@@ -894,6 +901,7 @@ export function useGenerationDrawerController({
   };
 
   return {
+    inputReferences: inputReferences.current,
     imageReferences,
     referenceOrder: imageOrder.order,
     canvasNodeId,

@@ -1,0 +1,25 @@
+{
+  "id": "galgame-project-assets",
+  "name": "galgame-project-assets",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "Manages Galgame project assets—upload, batch upload, overview/manifest, repair missing refs, and voice-to-dialogue matching. Use when importing or fixing media/voice assets in a Galgame project.",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md"
+  ],
+  "tags": [
+    "FPL 自动化"
+  ],
+  "targets": [
+    "FPL 工坊"
+  ],
+  "origin": "fpl-automation/skills/galgame-workshop/galgame-project-assets",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

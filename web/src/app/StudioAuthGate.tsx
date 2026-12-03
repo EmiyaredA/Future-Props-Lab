@@ -24,6 +24,7 @@ import {
 import {
   changePassword,
   login as loginAccount,
+  loginLocally,
   logout as logoutAccount,
   requestCurrentSession,
 } from "@features/accounts/api";
@@ -42,6 +43,7 @@ export function StudioAuthGate({
   const queryClient = useQueryClient();
   const identityRef = useRef<AuthMe | null>(null);
   const identityRequest = useRef(0);
+  const initialSessionChecked = useRef(false);
   const [status, setStatus] = useState<Status>("checking");
   const [me, setMe] = useState<AuthMe | null>(null);
   useResourceBroadcastSync(queryClient, status === "signed-in");
@@ -53,6 +55,7 @@ export function StudioAuthGate({
   identityRef.current = me;
   const [registration, setRegistration] = useState(false);
   const [registrationAllowed, setRegistrationAllowed] = useState(false);
+  const [localLoginAllowed, setLocalLoginAllowed] = useState(false);
   const [inviteCode, setInviteCode] = useState("");
   const [registrationEmail, setRegistrationEmail] = useState("");
   const [username, setUsername] = useState("");
@@ -64,14 +67,25 @@ export function StudioAuthGate({
 
   const refresh = useCallback(async () => {
     const request = ++identityRequest.current;
+    let enteringLocally = false;
     try {
       const result = await requestCurrentSession();
+      if (request !== identityRequest.current) return;
+      const allowLocalLogin =
+        result.response.headers.get("X-Fpl-Local-Login") === "allowed";
+      setLocalLoginAllowed(allowLocalLogin);
       const allowRegistration =
         result.response.headers.get("X-Fpl-Invite-Registration") === "allowed";
       setRegistrationAllowed(allowRegistration);
       if (!allowRegistration) setRegistration(false);
       if (request !== identityRequest.current) return;
-      const current = await unwrap(result);
+      const autoEnter = !initialSessionChecked.current;
+      initialSessionChecked.current = true;
+      enteringLocally =
+        autoEnter && allowLocalLogin && result.response.status === 401;
+      const current = enteringLocally
+        ? await loginLocally()
+        : await unwrap(result);
       const previous = identityRef.current;
       if (
         previous &&
@@ -90,7 +104,11 @@ export function StudioAuthGate({
     } catch (cause) {
       if (request !== identityRequest.current) return;
       if (!identityRef.current) {
-        if (cause instanceof ApiError && cause.status !== 401)
+        if (enteringLocally)
+          setError(
+            cause instanceof Error ? cause.message : "本地进入失败，请重试。",
+          );
+        else if (cause instanceof ApiError && cause.status !== 401)
           setError("网站服务暂时离线，请检查 Mac 网站服务状态后重试。");
         setMe(null);
         setStatus("signed-out");
@@ -101,6 +119,7 @@ export function StudioAuthGate({
   useEffect(() => {
     void refresh();
     const signedOut = () => {
+      if (!identityRef.current) return;
       identityRequest.current += 1;
       onIdentityReset();
       queryClient.clear();
@@ -179,6 +198,32 @@ export function StudioAuthGate({
     }
   };
 
+  const enterLocally = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    const request = ++identityRequest.current;
+    try {
+      const current = await loginLocally();
+      if (request !== identityRequest.current) return;
+      onIdentityReset();
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      identityRef.current = current;
+      setMe(current);
+      setStatus("signed-in");
+      setUsername("");
+      setPassword("");
+    } catch (reason) {
+      if (request === identityRequest.current)
+        setError(
+          reason instanceof Error ? reason.message : "本地进入失败，请重试。",
+        );
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const context = useMemo<SessionContextValue | null>(() => {
     if (!me) return null;
     return {
@@ -223,6 +268,19 @@ export function StudioAuthGate({
                   : "使用已有 Future Props Lab 账号登录。"}
             </p>
           </div>
+          {localLoginAllowed && !registration && (
+            <>
+              <button
+                type="button"
+                className="btn"
+                disabled={busy}
+                onClick={() => void enterLocally()}
+              >
+                {busy ? "正在处理…" : "本地进入"}
+              </button>
+              <small>使用本机所有者账号，无需输入密码。</small>
+            </>
+          )}
           <label>
             <span>用户名</span>
             <input
@@ -264,7 +322,11 @@ export function StudioAuthGate({
               <small>密码需为 10–128 位，避免使用常见密码。</small>
             </>
           )}
-          {error ? <div className="inline-alert danger">{error}</div> : null}
+          {error ? (
+            <div className="inline-alert danger" role="alert">
+              {error}
+            </div>
+          ) : null}
           <button
             className="btn primary"
             disabled={busy || !username || !password}

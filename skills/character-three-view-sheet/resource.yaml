@@ -1,0 +1,26 @@
+{
+  "id": "character-three-view-sheet",
+  "name": "角色三视图设定",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "保持角色多视角一致，制作正面、侧面、背面及细节设定板。",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md",
+    "assets/layout-template.png",
+    "assets/layout-template.svg"
+  ],
+  "tags": [
+    "角色设计",
+    "参考设定"
+  ],
+  "targets": [
+    "通用 Agent"
+  ],
+  "origin": "本机已有 Skill 副本；许可待核实",
+  "previews": [],
+  "dependencies": []
+}

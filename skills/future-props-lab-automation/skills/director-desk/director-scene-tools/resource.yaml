@@ -1,0 +1,25 @@
+{
+  "id": "director-scene-tools",
+  "name": "director-scene-tools",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "Runs Director Desk scene tools in the open WebGL editor via director.call_tool. Use when reading or editing a 导演台 scene, exporting, or checking geometry.",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md"
+  ],
+  "tags": [
+    "FPL 自动化"
+  ],
+  "targets": [
+    "FPL 工坊"
+  ],
+  "origin": "fpl-automation/skills/director-desk/director-scene-tools",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

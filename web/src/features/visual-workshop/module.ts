@@ -1,7 +1,9 @@
-import { visualWorkshopPath } from "./paths";
-import { VISUAL_WORKSHOP_DEFINITION } from "@features/applications";
+import {
+  defineApplicationModule,
+  VISUAL_WORKSHOP_DEFINITION,
+} from "@features/applications";
 import { Box, FolderOpen, Library, ListChecks } from "lucide-react";
-import { defineApplicationModule } from "@features/applications";
+import { visualWorkshopPath } from "./paths";
 
 const visualWorkshopModule = {
   definition: VISUAL_WORKSHOP_DEFINITION,

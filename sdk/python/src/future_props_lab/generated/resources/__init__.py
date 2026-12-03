@@ -16,10 +16,8 @@ from .generation import Generation, AsyncGeneration
 from .governance import Governance, AsyncGovernance
 from .inference import Inference, AsyncInference
 from .integrations import Integrations, AsyncIntegrations
-from .interview import Interview, AsyncInterview
 from .logs import Logs, AsyncLogs
 from .models import Models, AsyncModels
-from .motion_compositor import MotionCompositor, AsyncMotionCompositor
 from .presentation import Presentation, AsyncPresentation
 from .spreadsheet import Spreadsheet, AsyncSpreadsheet
 from .system import System, AsyncSystem
@@ -31,8 +29,8 @@ from .video import Video, AsyncVideo
 from .video_enhancement import VideoEnhancement, AsyncVideoEnhancement
 from .visual import Visual, AsyncVisual
 
-RESOURCES = {'accounts': Accounts, 'admin': Admin, 'amadeus': Amadeus, 'annotation': Annotation, 'automation': Automation, 'code_agents': CodeAgents, 'creative_workshop': CreativeWorkshop, 'demo': Demo, 'demo_calls': DemoCalls, 'director': Director, 'files': Files, 'galgame': Galgame, 'generation': Generation, 'governance': Governance, 'inference': Inference, 'integrations': Integrations, 'interview': Interview, 'logs': Logs, 'models': Models, 'motion_compositor': MotionCompositor, 'presentation': Presentation, 'spreadsheet': Spreadsheet, 'system': System, 'templates': Templates, 'testing': Testing, 'thought': Thought, 'tools': Tools, 'video': Video, 'video_enhancement': VideoEnhancement, 'visual': Visual}
-ASYNC_RESOURCES = {'accounts': AsyncAccounts, 'admin': AsyncAdmin, 'amadeus': AsyncAmadeus, 'annotation': AsyncAnnotation, 'automation': AsyncAutomation, 'code_agents': AsyncCodeAgents, 'creative_workshop': AsyncCreativeWorkshop, 'demo': AsyncDemo, 'demo_calls': AsyncDemoCalls, 'director': AsyncDirector, 'files': AsyncFiles, 'galgame': AsyncGalgame, 'generation': AsyncGeneration, 'governance': AsyncGovernance, 'inference': AsyncInference, 'integrations': AsyncIntegrations, 'interview': AsyncInterview, 'logs': AsyncLogs, 'models': AsyncModels, 'motion_compositor': AsyncMotionCompositor, 'presentation': AsyncPresentation, 'spreadsheet': AsyncSpreadsheet, 'system': AsyncSystem, 'templates': AsyncTemplates, 'testing': AsyncTesting, 'thought': AsyncThought, 'tools': AsyncTools, 'video': AsyncVideo, 'video_enhancement': AsyncVideoEnhancement, 'visual': AsyncVisual}
+RESOURCES = {'accounts': Accounts, 'admin': Admin, 'amadeus': Amadeus, 'annotation': Annotation, 'automation': Automation, 'code_agents': CodeAgents, 'creative_workshop': CreativeWorkshop, 'demo': Demo, 'demo_calls': DemoCalls, 'director': Director, 'files': Files, 'galgame': Galgame, 'generation': Generation, 'governance': Governance, 'inference': Inference, 'integrations': Integrations, 'logs': Logs, 'models': Models, 'presentation': Presentation, 'spreadsheet': Spreadsheet, 'system': System, 'templates': Templates, 'testing': Testing, 'thought': Thought, 'tools': Tools, 'video': Video, 'video_enhancement': VideoEnhancement, 'visual': Visual}
+ASYNC_RESOURCES = {'accounts': AsyncAccounts, 'admin': AsyncAdmin, 'amadeus': AsyncAmadeus, 'annotation': AsyncAnnotation, 'automation': AsyncAutomation, 'code_agents': AsyncCodeAgents, 'creative_workshop': AsyncCreativeWorkshop, 'demo': AsyncDemo, 'demo_calls': AsyncDemoCalls, 'director': AsyncDirector, 'files': AsyncFiles, 'galgame': AsyncGalgame, 'generation': AsyncGeneration, 'governance': AsyncGovernance, 'inference': AsyncInference, 'integrations': AsyncIntegrations, 'logs': AsyncLogs, 'models': AsyncModels, 'presentation': AsyncPresentation, 'spreadsheet': AsyncSpreadsheet, 'system': AsyncSystem, 'templates': AsyncTemplates, 'testing': AsyncTesting, 'thought': AsyncThought, 'tools': AsyncTools, 'video': AsyncVideo, 'video_enhancement': AsyncVideoEnhancement, 'visual': AsyncVisual}
 
 class SyncResources:
     accounts: Accounts
@@ -51,10 +49,8 @@ class SyncResources:
     governance: Governance
     inference: Inference
     integrations: Integrations
-    interview: Interview
     logs: Logs
     models: Models
-    motion_compositor: MotionCompositor
     presentation: Presentation
     spreadsheet: Spreadsheet
     system: System
@@ -83,10 +79,8 @@ class AsyncResources:
     governance: AsyncGovernance
     inference: AsyncInference
     integrations: AsyncIntegrations
-    interview: AsyncInterview
     logs: AsyncLogs
     models: AsyncModels
-    motion_compositor: AsyncMotionCompositor
     presentation: AsyncPresentation
     spreadsheet: AsyncSpreadsheet
     system: AsyncSystem

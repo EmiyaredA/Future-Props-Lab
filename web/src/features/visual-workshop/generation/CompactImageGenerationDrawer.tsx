@@ -1,6 +1,13 @@
-import { LoadingState } from "@shared/ui/LoadingState";
-import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
-import { useState } from "react";
+import { GenerationPromptEditor } from "@features/visual-workshop/generation/GenerationPromptEditor";
+import {
+  IMAGE_CLARITY_OPTIONS,
+  IMAGE_RATIO_OPTIONS,
+  imageRatioIconStyle,
+} from "@features/visual-workshop/generation/options";
+import { ProjectMediaPicker } from "@features/visual-workshop/generation/ProjectMediaPicker";
+import { ReferenceDropNotice } from "@features/visual-workshop/generation/ReferenceDropNotice";
+import { useGenerationDrawerController } from "@features/visual-workshop/generation/useGenerationDrawerController";
+import type { ReferenceDropNotice as ReferenceDropNoticeState } from "@features/visual-workshop/generation/useProjectReferenceDrop";
 import { CustomSelect } from "@shared/ui/CustomSelect";
 import {
   ArrowUp,
@@ -10,19 +17,12 @@ import {
   Maximize2,
   Minimize2,
 } from "lucide-react";
-import {
-  IMAGE_CLARITY_OPTIONS,
-  IMAGE_RATIO_OPTIONS,
-  imageRatioIconStyle,
-} from "@features/visual-workshop/generation/options";
-import { GenerationPromptEditor } from "@features/visual-workshop/generation/GenerationPromptEditor";
-import { PromptVersionControls } from "./PromptVersionControls";
+import { useState } from "react";
 import { GenerationSpinner } from "./GenerationActivity";
-import { ProjectMediaPicker } from "@features/visual-workshop/generation/ProjectMediaPicker";
-import { ReferenceDropNotice } from "@features/visual-workshop/generation/ReferenceDropNotice";
-import { useGenerationDrawerController } from "@features/visual-workshop/generation/useGenerationDrawerController";
-import type { ReferenceDropNotice as ReferenceDropNoticeState } from "@features/visual-workshop/generation/useProjectReferenceDrop";
 import "./image-workbench.css";
+import { InputPromptDiff, InputReferenceDiff } from "./InputDiff";
+import { ProjectReferenceIssues } from "./ProjectReferenceIssues";
+import { PromptVersionControls } from "./PromptVersionControls";
 import { referenceCardIdsForInputs } from "./referenceCardLinks";
 
 export function CompactImageGenerationDrawer({
@@ -82,65 +82,85 @@ export function CompactImageGenerationDrawer({
       className={`canvas-generation-drawer is-compact image-node-composer${composerExpanded ? " is-expanded" : ""}`}
       aria-label="节点 AI 生成"
     >
-      <form className="video-node-composer-form" onSubmit={submit}>
+      <form
+        className="video-node-composer-form"
+        onSubmit={submit}
+        inert={controller.promptVersions?.busy || undefined}
+      >
         <div className="image-composer-body">
           <ProjectReferenceIssues issues={controller.referenceIssues} />
-          {controller.layout === "workbench" && (
-            <div className="image-workbench-heading">
-              <span>
-                参考图片 <small>可选</small>
-              </span>
-              {expandControl}
-            </div>
-          )}
-          <div className="image-composer-tools">
-            <ProjectMediaPicker
-              registerImage={
-                controller.referenceContext?.registerReferenceImage
-              }
-              referenceCardIds={referenceCardIdsForInputs(controller)}
-              excludedAssetIds={controller.excludedAssetIds}
-              onDropResult={setDropNotice}
+          {controller.promptVersions?.comparing ? (
+            <InputReferenceDiff
+              versions={controller.promptVersions}
+              current={controller.inputReferences}
               projectId={projectId}
-              dropTargetKey={controller.canvasNodeId}
-              multiple={(selectedModel?.max_reference_images ?? 1) > 1}
-              max={selectedModel?.max_reference_images ?? 1}
-              label="参考图片（可选）"
-              minimal={!composerExpanded}
-              uploadLast
-              value={imageReference}
-              linkedValue={linkedAssetIds.image}
-              onReorder={
-                linkedAssetIds.image.length
-                  ? undefined
-                  : controller.reorderImages
-              }
-              onChange={(value) => {
-                setImageReference(value);
-                persistDraft(
-                  { reference_asset_id: null, reference_asset_ids: value },
-                  true,
-                );
-              }}
-              onFilesLoaded={rememberPromptFiles}
-              onInvalidSelection={invalidSelection}
+              context={controller.referenceContext}
             />
-            {controller.layout !== "workbench" && expandControl}
-          </div>
+          ) : (
+            <>
+              {controller.layout === "workbench" && (
+                <div className="image-workbench-heading">
+                  <span>
+                    参考图片 <small>可选</small>
+                  </span>
+                  {expandControl}
+                </div>
+              )}
+              <div className="image-composer-tools">
+                <ProjectMediaPicker
+                  registerImage={
+                    controller.referenceContext?.registerReferenceImage
+                  }
+                  referenceCardIds={referenceCardIdsForInputs(controller)}
+                  excludedAssetIds={controller.excludedAssetIds}
+                  onDropResult={setDropNotice}
+                  projectId={projectId}
+                  dropTargetKey={controller.canvasNodeId}
+                  multiple={(selectedModel?.max_reference_images ?? 1) > 1}
+                  max={selectedModel?.max_reference_images ?? 1}
+                  label="参考图片（可选）"
+                  minimal={!composerExpanded}
+                  uploadLast
+                  value={imageReference}
+                  linkedValue={linkedAssetIds.image}
+                  onReorder={
+                    linkedAssetIds.image.length
+                      ? undefined
+                      : controller.reorderImages
+                  }
+                  onChange={(value) => {
+                    setImageReference(value);
+                    persistDraft(
+                      { reference_asset_id: null, reference_asset_ids: value },
+                      true,
+                    );
+                  }}
+                  onFilesLoaded={rememberPromptFiles}
+                  onInvalidSelection={invalidSelection}
+                />
+                {controller.layout !== "workbench" && expandControl}
+              </div>
+            </>
+          )}
           <ReferenceDropNotice notice={dropNotice} />
           <div className="video-composer-prompt image-composer-prompt">
-            {controller.promptVersions && (
-              <PromptVersionControls versions={controller.promptVersions} />
+            {controller.promptVersions &&
+              !controller.promptVersions.comparing && (
+                <PromptVersionControls versions={controller.promptVersions} />
+              )}
+            {controller.promptVersions?.comparing ? (
+              <InputPromptDiff versions={controller.promptVersions} />
+            ) : (
+              <GenerationPromptEditor
+                value={prompt}
+                assets={promptAssets}
+                label="图片提示词"
+                placeholder="描述你想生成的画面…"
+                canvasHistoryShortcuts
+                onChange={setPrompt}
+                onBlur={() => persistDraft({}, true)}
+              />
             )}
-            <GenerationPromptEditor
-              value={prompt}
-              assets={promptAssets}
-              label="图片提示词"
-              placeholder="描述你想生成的画面…"
-              canvasHistoryShortcuts
-              onChange={setPrompt}
-              onBlur={() => persistDraft({}, true)}
-            />
           </div>
         </div>
 
@@ -361,7 +381,13 @@ export function CompactImageGenerationDrawer({
           ) : null}
           <button
             className="video-composer-submit"
-            disabled={isSubmitting || generating || !modelId || !prompt.trim()}
+            disabled={
+              controller.promptVersions?.comparing ||
+              isSubmitting ||
+              generating ||
+              !modelId ||
+              !prompt.trim()
+            }
             type="submit"
             aria-label={
               generating ? "图片生成中" : isSubmitting ? "正在提交" : "生成图片"
@@ -375,13 +401,7 @@ export function CompactImageGenerationDrawer({
             )}
             {controller.layout === "workbench" && (
               <span>
-                {generating ? (
-                  <LoadingState variant="inline" label="生成中" />
-                ) : isSubmitting ? (
-                  "提交中"
-                ) : (
-                  "生成"
-                )}
+                {generating ? "生成中" : isSubmitting ? "提交中" : "生成"}
               </span>
             )}
           </button>

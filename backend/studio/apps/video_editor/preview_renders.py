@@ -12,7 +12,7 @@ from studio.apps.video_editor.schemas.preview_render import (
 from studio.apps.video_editor.storage.models import VideoEditorAssetMetadata, VideoEditorTask
 from studio.apps.video_editor.storage.service_models import VideoRenderDispatch
 from studio.apps.video_editor.task_reads import task_out
-from studio.contracts.motion_compositor.motion_preview import sha256
+from studio.contracts.media_rendering.frame_sources import sha256
 from studio.contracts.video_editor.video_exports import (
     MAX_EXPORT_REQUEST_BYTES,
     ExportInput,

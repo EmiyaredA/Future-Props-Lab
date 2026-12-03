@@ -6,8 +6,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from studio.contracts.asset_library.descriptions import ID
+from studio.contracts.media_rendering.frame_sources import DIGEST
 from studio.contracts.motion_compositor.motion_assets import SOURCE as MOTION_SOURCE
-from studio.contracts.motion_compositor.motion_preview import DIGEST
 
 HANDOFFS = "/_internal/v1/video-motion-handoffs"
 TRANSFERS = "/_internal/v1/video-motion-transfers"

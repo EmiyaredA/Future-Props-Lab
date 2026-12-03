@@ -13,7 +13,9 @@ from studio.apps.visual_workshop.canvas_documents import CanvasDocuments
 from studio.apps.visual_workshop.canvas_values import canvas_out
 from studio.apps.visual_workshop.generation_records import ACTIVE_TASK_STATUSES
 from studio.apps.visual_workshop.handoffs.segment_handoffs import require_canvas_unreserved
+from studio.apps.visual_workshop.input_versions import normalize_input_versions
 from studio.apps.visual_workshop.operation_values import transform
+from studio.apps.visual_workshop.outputs.input_revision import input_asset_ids
 from studio.apps.visual_workshop.outputs.models import VisualNodeOutput
 from studio.apps.visual_workshop.outputs.mutations import OutputMutations
 from studio.apps.visual_workshop.outputs.queries import OutputError
@@ -103,6 +105,7 @@ class CanvasWrites:
                 row.asset_id,
                 row.inspection_asset_id,
                 *(item.get("asset_id") for item in row.input_snapshot or ()),
+                *input_asset_ids(row.input_revision),
             )
             if value
         }
@@ -118,13 +121,15 @@ class CanvasWrites:
             item["asset_id"] for items in active for item in (items or ()) if item.get("asset_id")
         )
         requests = await self.session.scalars(
-            select(VisualGenerationTask.request_payload).where(
+            select(VisualGenerationTask).where(
                 VisualGenerationTask.project_id == project_id,
                 VisualGenerationTask.owner_user_id == self.owner,
                 VisualGenerationTask.status.in_(ACTIVE_TASK_STATUSES),
             )
         )
-        for payload in requests:
+        for task in requests:
+            payload = task.request_payload
+            identities.update(input_asset_ids(task.input_revision))
             identities.update(
                 asset_id
                 for field in ("reference_asset_ids", "audio_asset_ids", "video_asset_ids")
@@ -226,6 +231,35 @@ class CanvasWrites:
         await self.session.commit()
         return result
 
+    async def bind_output_input(self, project_id, node_id, output_id, body):
+        outputs = OutputMutations(self.session, self.owner)
+        canvas, _, revision = await outputs.binding_source(
+            project_id, node_id, output_id, body.generation_task_id
+        )
+        current = canvas_out(canvas)
+        if current.revision != body.expected_revision:
+            raise conflict(body.expected_revision, current)
+        history = await self.history_assets(project_id, {node.id for node in current.nodes})
+        carried = history | {asset for asset, _ in expected_assets(current.nodes)}
+        restored = input_asset_ids(revision)
+        await self.session.rollback()
+        prepared = await self._prepare(
+            project_id,
+            expected=body.expected_revision,
+            method="PUT",
+            path=f"{PREFIX}/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding",
+            files=carried | restored,
+            used=sorted(restored),
+            carried=sorted(carried),
+        )
+
+        async def apply():
+            await self.session.execute(text("BEGIN IMMEDIATE"))
+            await require_canvas_unreserved(self.session, self.owner, project_id)
+            return await outputs.bind_input(project_id, node_id, output_id, body)
+
+        return await self.references.commit_source(self.session, prepared, apply)
+
     async def delete_output(self, project_id, node_id, output_id, expected_revision):
         outputs = OutputMutations(self.session, self.owner)
         canvas, is_final, replacement = await outputs.deletion(project_id, node_id, output_id)
@@ -262,6 +296,13 @@ class CanvasWrites:
         return await self.references.commit_source(self.session, prepared, apply)
 
     async def _save(self, project_id, row, body, *, method, path, record_operation=None):
+        try:
+            normalize_input_versions(body, row.nodes or [], row.edges or [])
+            from studio.apps.visual_workshop.card_unlink import remove_deleted_canvas_bindings
+
+            await remove_deleted_canvas_bindings(self.session, self.owner, body)
+        except (ValueError, ValidationError) as exc:
+            raise ProjectResourceError(str(exc), "invalid_input_version", 422) from exc
         existing = existing_assets(row.nodes or [])
         used = {asset_id for asset_id, _ in expected_assets(body.nodes)}
         history = await self.history_assets(project_id, {node.id for node in body.nodes})

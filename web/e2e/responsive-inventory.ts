@@ -16,7 +16,6 @@ export const desktopSurfaces = {} as const;
 export const responsiveOwners = {
   "spreadsheet-workshop-projects": "shell",
   "spreadsheet-workshop-editor": "editors",
-  "interview-assistant-session": "shell",
   home: "shell",
   "creative-workshop": "shell",
   "creative-workshop-mine": "shell",
@@ -61,8 +60,6 @@ export const responsiveOwners = {
   "video-editor-projects": "shell",
   "video-editor-editor": "editors",
   "video-editor-tasks": "shell",
-  "motion-compositor-projects": "shell",
-  "motion-compositor-editor": "editors",
   "audio-annotation-projects": "shell",
   "audio-annotation-editor": "editors",
   "director-desk-projects": "shell",
@@ -115,20 +112,15 @@ export const independentApplications = {
     "/apps/galgame-workshop/projects/:id/editor",
     "/apps/galgame-workshop/projects/:id/preview",
   ],
-  motion: [
-    "/apps/motion-compositor",
-    "/apps/motion-compositor/projects/:id/editor",
-  ],
-  interview: ["/apps/interview-assistant"],
   director: ["/apps/director-desk", "/apps/director-desk/projects/:id"],
   tools: ["/tools", "/tools/video-frame-exporter", "/tools/video-downloader"],
   portal: ["/", "/home", "/apps", "/amadeus", "/docs.html"],
 } as const;
 
 export const staticPaths = [
+  "/apps/spreadsheet-workshop",
   "/apps/agent-workbench",
   "/apps/agent-workbench/sources",
-  "/apps/interview-assistant",
   "/management/accounts",
   "/management/audit",
   "/management/invites",
@@ -167,7 +159,6 @@ export const staticPaths = [
   "/apps/presentation-workshop/templates",
   "/apps/video-editor",
   "/apps/video-editor/tasks",
-  "/apps/motion-compositor",
   "/apps/audio-annotation",
   "/apps/director-desk",
   "/docs.html",

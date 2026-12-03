@@ -25,7 +25,9 @@ sqlalchemy.ext.asyncio.create_async_engine = forbidden
 from studio.assembly.website import application, models
 from studio.assembly.website.http import create_http_app
 schema = create_http_app().openapi()
-assert '/v1/interview-assistant/rooms' in schema['paths']
+assert '/v1/video-editor/projects' in schema['paths']
+assert '/v1/interview-assistant/rooms' not in schema['paths']
+assert '/v1/motion-compositor/projects' not in schema['paths']
 assert not hasattr(application, 'app')
 assert not event.contains(Session, 'before_flush', models._assign_owner)
 assert event.contains(models.WebsiteSession, 'before_flush', models._assign_owner)

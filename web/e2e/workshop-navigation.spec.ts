@@ -90,12 +90,7 @@ const workshops = [
     ready: ".ve-editor",
     back: ".ve-back",
   },
-  {
-    owner: "motion-compositor",
-    service: "motion",
-    ready: ".mc-editor",
-    back: '[aria-label="返回特效项目"]',
-  },
+
   {
     owner: "galgame-workshop",
     service: "galgame",

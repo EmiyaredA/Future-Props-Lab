@@ -8,7 +8,7 @@ from studio.apps.video_editor.handoffs.segment_results import settle_segments
 from studio.apps.video_editor.preview_renders import retire_previous_previews
 from studio.apps.video_editor.storage.models import VideoEditorAssetMetadata, VideoEditorTask
 from studio.apps.video_editor.storage.service_models import VideoMediaDispatch, VideoRenderDispatch
-from studio.contracts.motion_compositor.motion_preview import sha256
+from studio.contracts.media_rendering.frame_sources import sha256
 from studio.contracts.video_editor.video_exports import (
     EXPORTS,
     VIDEO_WORK,

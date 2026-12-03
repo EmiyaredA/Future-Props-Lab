@@ -3,7 +3,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
 from studio.contracts.asset_library.references import PrepareReferenceChange
-from studio.contracts.motion_compositor.motion_preview import DIGEST
+from studio.contracts.media_rendering.frame_sources import DIGEST
 
 PUBLISH = "/_internal/v1/asset-retention/visual-generation/publish"
 

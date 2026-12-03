@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 
+from studio.apps.identity.credentials.local_login import complete_local_login
 from studio.apps.identity.credentials.operations import (
     AccountError,
     account_directory,
@@ -64,6 +65,51 @@ from studio.runtime.files.image_sizes import ThumbnailSize
 from studio.runtime.files.raster import RasterPreviewError
 
 router = APIRouter(tags=["accounts"])
+
+
+@router.post("/auth/local-login", response_model=AuthMeOut)
+async def local_login(request: Request, response: Response, session: SessionDep):
+    origin = getattr(request.state, "local_login_origin", None)
+    if not origin or session_policy(request).purpose != "studio":
+        raise HTTPException(404, detail="Not Found")
+    if (
+        request.headers.get("origin") != origin
+        or request.headers.get("sec-fetch-site") not in {None, "same-origin"}
+        or request.headers.get("content-type", "").split(";", 1)[0].strip() != "application/json"
+        or "authorization" in request.headers
+    ):
+        raise HTTPException(403, detail="local_login_origin_required")
+    ip = client_ip(request)
+    if not request.app.state.auth_attempts.allow(f"local-login:{ip}", 30):
+        raise HTTPException(429, detail={"code": "login_rate_limited", "message": "请稍后重试"})
+    try:
+        user, auth_session, token, csrf = await complete_local_login(
+            session, client_ip=ip, user_agent=request.headers.get("User-Agent", "")
+        )
+    except AccountError as error:
+        if error.code != "local_owner_unavailable":
+            raise
+        raise HTTPException(
+            409,
+            detail={
+                "code": error.code,
+                "message": "本地进入需要唯一且已完成密码设置的活动管理员，请使用账号密码登录。",
+            },
+        ) from None
+    _set_cookies(
+        response,
+        token,
+        csrf,
+        session_policy(request),
+        secure=request.app.state.settings.auth_cookie_secure,
+    )
+    response.headers["Cache-Control"] = "no-store"
+    pending = await request.app.state.account_storage_check(session)
+    return _login_out(
+        user,
+        auth_session,
+        maintenance=pending or getattr(request.app.state, "storage_upgrade_required", False),
+    )
 
 
 @router.post("/auth/login", response_model=AuthMeOut)

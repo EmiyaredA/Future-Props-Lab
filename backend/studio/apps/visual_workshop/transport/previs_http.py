@@ -11,7 +11,7 @@ from studio.apps.visual_workshop.previs_scenes import (
 )
 from studio.apps.visual_workshop.transport.creative_asset_scope import creative_asset_inspection
 from studio.apps.visual_workshop.transport.project_errors import resolve
-from studio.assembly.http_dependencies import OwnerDep, SessionDep
+from studio.runtime.http.dependencies import OwnerDep, SessionDep
 
 router = APIRouter(prefix="/visual-workshop/projects", tags=["visual-workshop"])
 

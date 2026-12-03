@@ -1,28 +1,28 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import * as Dialog from "@radix-ui/react-dialog";
-import { CustomSelect } from "@shared/ui/CustomSelect";
-import { SearchablePickerDialog } from "@shared/ui/SearchablePickerDialog";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
-import { ApiError, apiErrorMessage } from "@platform/api/errors";
 import {
   invalidateFileScope,
   uploadManagedFile,
   type ManagedFile,
 } from "@features/files";
+import { ApiError, apiErrorMessage } from "@platform/api/errors";
+import { useTransferProgress } from "@platform/api/useTransferProgress";
+import * as Dialog from "@radix-ui/react-dialog";
+import { CustomSelect } from "@shared/ui/CustomSelect";
+import { SearchablePickerDialog } from "@shared/ui/SearchablePickerDialog";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getVisualCanvas, type VisualCanvasVideoGenerationDraft } from "../api";
 import {
   cardsKey,
-  projectCardsKey,
   listProjectCards,
+  projectCardsKey,
   registerReferenceImage,
   type Card,
   type CardKind,
   type ReferenceImageInput,
   type ReferenceImageResult,
 } from "../creative/api";
-import { referenceContentCardIds } from "./referenceContentLinks";
 import "./reference-uploads.css";
+import { referenceContentCardIds } from "./referenceContentLinks";
 
 export type RegisterReferenceImage = (
   input: Omit<ReferenceImageInput, "expected_revision">,
@@ -146,7 +146,7 @@ export function useReferenceUploads({
         cardAnswer.current = resolve;
         setChoices(matches);
       });
-      if (!chosen) throw new Error("已取消卡片关联，图片保留在项目文件中");
+      if (!chosen) throw new Error("已取消卡片关联，图片保留在项目素材库中");
       result = await invoke(chosen.id);
     }
     client.setQueryData<Card[]>(cardsKey, (cards) => [
@@ -248,7 +248,7 @@ export function useReferenceUploads({
           <Dialog.Content className="reference-dialog reference-upload-form">
             <Dialog.Title>上传并加入项目设定</Dialog.Title>
             <Dialog.Description>
-              为新图片选择分类；视频和音频将保存到项目文件。
+              为新图片选择分类；视频和音频将保存到项目素材库。
             </Dialog.Description>
             {form.map(
               (job, index) =>

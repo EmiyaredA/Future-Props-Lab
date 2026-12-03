@@ -28,7 +28,6 @@ from studio.apps.model_service.library.inputs import LibraryInputBindings
 from studio.apps.model_service.library.outputs import LibraryOutputBindings
 from studio.apps.model_service.transcription.annotation import AnnotationTranscription
 from studio.apps.model_service.transport.provider_bindings import ProviderTransports
-from studio.apps.motion_compositor.projects import MotionProjects
 from studio.apps.portal.storage.documents import InstalledDocuments
 from studio.apps.portal.use_cases.documents import DeveloperDocuments
 from studio.apps.presentation_workshop.projects import Presentations
@@ -60,7 +59,6 @@ from studio.assembly.website.code_agent_access import resolve
 from studio.assembly.website.creative import bind_creative
 from studio.assembly.website.desktop import DesktopConnection
 from studio.assembly.website.integrations import integration_bindings
-from studio.assembly.website.interview_assistant.executor_status import executor_status
 from studio.assembly.website.media import bind_media
 from studio.assembly.website.model_service.admission.website_queue import admit_generation_tasks
 from studio.assembly.website.model_service.admission.website_quotas import acquire, attach, release
@@ -72,9 +70,6 @@ from studio.assembly.website.model_service.playground.legacy_generation_referenc
     LegacyGenerationReferences,
 )
 from studio.assembly.website.models import AUTOMATION_ROOTS, CERTIFIABLE_PROJECT_ROOTS
-from studio.assembly.website.motion_compositor.legacy_project_resources import (
-    LegacyProjectResources,
-)
 from studio.assembly.website.presentation_workshop.exchange.legacy_import import (
     import_legacy_presentation,
 )
@@ -83,7 +78,6 @@ from studio.assembly.website.remote_apps import RemoteApps
 from studio.assembly.website.thought_workshop.legacy_accounts import LegacyAccountDirectory
 from studio.assembly.website.thought_workshop.legacy_asset_metadata import LegacyAssetMetadata
 from studio.assembly.website.thought_writing import WebsiteWritingModels
-from studio.assembly.website.video_editor.handoffs.motion_handoff import import_motion_export
 from studio.assembly.website.video_editor.legacy_project_layouts import LegacyVideoLayouts
 from studio.assembly.website.video_editor.legacy_timeline_assets import LegacyTimelineAssets
 from studio.assembly.website.video_library import ingest_library
@@ -129,18 +123,6 @@ def bind_components(app, settings, database, *, read_cloud_settings):
     app.state.video_assets = lambda _request, session, owner: LegacyTimelineAssets(session, owner)
     app.state.video_preview_path = partial(local_preview_path, AssetStorage(settings))
 
-    async def import_motion_video(session, owner, source, **details):
-        return await import_motion_export(
-            session,
-            owner,
-            source,
-            settings=settings,
-            layouts=video_layouts(session, owner),
-            assets=LegacyTimelineAssets(session, owner),
-            **details,
-        )
-
-    app.state.motion_video_import = import_motion_video
     app.state.amadeus_resolve = lambda session, owner, user, agent, *, probe=True: resolve(
         session, owner, user, agent, "amadeus", settings=read_cloud_settings(), probe=probe
     )
@@ -157,10 +139,6 @@ def bind_components(app, settings, database, *, read_cloud_settings):
         ),
     )
     app.state.demo_runtime = DemoRuntime(partial(read_demo_configuration, sessions=sessions))
-    app.state.interview_files_root = settings.runtime_path
-    app.state.interview_executor_status = lambda user, owner="", session=None: executor_status(
-        user, owner, session, sessions=sessions, settings=read_cloud_settings()
-    )
     app.state.annotation_document_editor = document_editor
     app.state.annotation_project_creator = project_creator
     app.state.annotation_creation_inputs = lambda _request, session, sources: WebsiteCreationInputs(
@@ -241,10 +219,6 @@ def bind_components(app, settings, database, *, read_cloud_settings):
     app.state.thought_backup_limits = BackupLimits(
         maximum_files=settings.fpl_project_snapshot_max_files,
         maximum_bytes=settings.fpl_project_snapshot_max_bytes,
-    )
-    motion_storage = AssetStorage(settings)
-    app.state.motion_projects = lambda _request, session, owner: MotionProjects(
-        session, owner, resources=LegacyProjectResources(session, owner, storage=motion_storage)
     )
     presentation_storage = AssetStorage(settings)
     app.state.presentation_projects = lambda _request, session, owner: Presentations(

@@ -1,0 +1,40 @@
+{
+  "example_only": true,
+  "record_type": "character-card",
+  "character_id": "demo-character-01",
+  "name": "林夏",
+  "source": {
+    "kind": "fictional-brief",
+    "location": "演示设定第 1 段"
+  },
+  "fixed_features": [
+    "黑色短发",
+    "角色左手腕红色腕带"
+  ],
+  "version_changes": {
+    "outfit": "蓝色工作服"
+  },
+  "views": [
+    {
+      "view": "front",
+      "asset_ref": null
+    },
+    {
+      "view": "strict-side",
+      "asset_ref": null
+    },
+    {
+      "view": "back",
+      "asset_ref": null
+    }
+  ],
+  "baseline_asset_ref": null,
+  "review": {
+    "status": "not_generated",
+    "checks": [
+      "左右标记",
+      "三视图比例",
+      "服装结构"
+    ]
+  }
+}

@@ -18,7 +18,7 @@ from studio.contracts.galgame_workshop.galgame_frames import (
 )
 from studio.contracts.identity.claims import HEADER
 from studio.contracts.identity.delegation import RequestGrant
-from studio.contracts.motion_compositor.motion_preview import sha256
+from studio.contracts.media_rendering.frame_sources import sha256
 from studio.runtime.http.capability_client import CapabilityDenied, CapabilityUnavailable
 
 

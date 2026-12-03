@@ -37,6 +37,25 @@ class VisualCanvasError(Exception):
         self.status = status
 
 
+def design_reference_keys(nodes: list[dict]) -> set[tuple[str, int, str]]:
+    """Include saved input snapshots, not just the currently selected input."""
+    result = set()
+    for node in nodes:
+        if node.get("kind") != "video":
+            continue
+        draft = node.get("generation_draft") or {}
+        inputs = [
+            draft,
+            *(version.get("references") or {} for version in draft.get("prompt_versions", [])),
+        ]
+        for value in inputs:
+            result.update(
+                (ref["card_id"], ref["card_revision"], ref["asset_id"])
+                for ref in value.get("design_references", [])
+            )
+    return result
+
+
 class CanvasDocuments:
     def __init__(self, session: AsyncSession, *, validate_assets) -> None:
         self.session = session
@@ -115,6 +134,51 @@ class CanvasDocuments:
         await self.validate_assets(project_id, body.nodes, row.nodes or [])
         await self._validate_tasks(project_id, body.nodes)
         removed = set(old) - {node.id for node in body.nodes}
+        previous_refs = design_reference_keys(list(old.values()))
+        incoming_refs = design_reference_keys(
+            [
+                node.model_dump(mode="json")
+                for node in body.nodes
+                if node.kind == "video" and node.generation_draft
+            ]
+        )
+        histories = (
+            list(
+                await self.session.scalars(
+                    select(VisualNodeOutput).where(VisualNodeOutput.project_id == project_id)
+                )
+            )
+            if removed or incoming_refs - previous_refs
+            else []
+        )
+        if removed and any(
+            edge.get("source_node_id", edge.get("node_id")) in removed
+            for output in histories
+            if output.node_id not in removed
+            for edge in [
+                *(
+                    ((output.input_revision or {}).get("references") or {}).get(
+                        "incoming_edges", []
+                    )
+                ),
+                *(output.input_snapshot or []),
+            ]
+        ):
+            raise VisualCanvasError(
+                "节点被历史输出的输入引用，不能删除", code="node_in_use", status=409
+            )
+        saved_edges = [
+            edge
+            for node in body.nodes
+            if node.kind != "text" and node.generation_draft
+            for version in node.generation_draft.prompt_versions
+            if version.references
+            for edge in version.references.incoming_edges
+        ]
+        if any(edge.source_node_id in removed for edge in saved_edges):
+            raise VisualCanvasError(
+                "请先解除各输入版本的引用，再删除节点", code="node_in_use", status=409
+            )
         if any(
             edge.get("source_node_id") in removed and edge.get("target_node_id") not in removed
             for edge in row.edges or []
@@ -122,7 +186,7 @@ class CanvasDocuments:
             raise VisualCanvasError(
                 "请先解除下游输入引用，再删除节点", code="node_in_use", status=409
             )
-        for edge in body.edges:
+        for edge in [*body.edges, *saved_edges]:
             if edge.binding == "fixed":
                 output = await self.session.get(VisualNodeOutput, edge.output_id)
                 if (
@@ -180,17 +244,18 @@ class CanvasDocuments:
             and node.design_card_id
             and node.design_card_id != old.get(node.id, {}).get("design_card_id")
         )
-        previous_refs = {
+        # Restoring a persisted input is not a new adoption. Its exact card,
+        # revision and asset tuple remains a frozen historical reference.
+        # Check new inactive snapshots too, so stale selections cannot first be
+        # saved as a fabricated history entry and restored in a later request.
+        previous_refs.update(
             (ref["card_id"], ref["card_revision"], ref["asset_id"])
-            for node in old.values()
-            for ref in (node.get("generation_draft") or {}).get("design_references", [])
-        }
-        new_refs = {
-            (ref.card_id, ref.card_revision, ref.asset_id)
-            for node in body.nodes
-            if node.kind == "video" and node.generation_draft
-            for ref in node.generation_draft.design_references
-        } - previous_refs
+            for output in histories
+            for ref in ((output.input_revision or {}).get("references") or {}).get(
+                "design_references", []
+            )
+        )
+        new_refs = incoming_refs - previous_refs
         attached_cards = {card_id for card_id, _, _ in new_refs}
         attached_cards.update(
             node.design_card_id

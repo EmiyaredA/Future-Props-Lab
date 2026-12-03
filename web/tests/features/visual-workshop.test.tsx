@@ -8,6 +8,7 @@ import {
   deleteVisualWorkshopProject,
   exportVisualWorkshopProjectSnapshot,
   getVisualWorkshopProjects,
+  getProjectDeletionImpact,
   importVisualWorkshopProjectSnapshot,
   openVisualWorkshopProjectFolder,
   patchVisualWorkshopProject,
@@ -23,6 +24,7 @@ vi.mock("@features/visual-workshop/api", async () => {
     deleteVisualWorkshopProject: vi.fn(),
     exportVisualWorkshopProjectSnapshot: vi.fn(),
     getVisualWorkshopProjects: vi.fn(),
+    getProjectDeletionImpact: vi.fn(),
     importVisualWorkshopProjectSnapshot: vi.fn(),
     openVisualWorkshopProjectFolder: vi.fn(),
     patchVisualWorkshopProject: vi.fn(),
@@ -58,6 +60,7 @@ function renderPage(options?: {
 }
 
 beforeEach(() => {
+  window.history.replaceState({}, "", "?view=library");
   vi.mocked(getVisualWorkshopProjects).mockResolvedValue({ items: [] });
   vi.mocked(createVisualWorkshopProject).mockResolvedValue(project);
   vi.mocked(patchVisualWorkshopProject).mockImplementation(
@@ -68,6 +71,11 @@ beforeEach(() => {
       updated_at: "2026-08-03T09:00:00Z",
     }),
   );
+  vi.mocked(getProjectDeletionImpact).mockResolvedValue({
+    project_revision: 1,
+    confirmation: "reviewed",
+    cards: [],
+  });
   vi.mocked(deleteVisualWorkshopProject).mockResolvedValue({ deleted: true });
   vi.mocked(exportVisualWorkshopProjectSnapshot).mockResolvedValue({
     blob: new Blob(["snapshot"]),

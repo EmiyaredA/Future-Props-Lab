@@ -49,7 +49,8 @@ class RemoteWeb:
         if (
             path == "/v1/desktop"
             or path.startswith("/v1/desktop/")
-            or path in {"/docs", "/redoc", "/openapi.json", "/v1/auth/register"}
+            or path
+            in {"/docs", "/redoc", "/openapi.json", "/v1/auth/register", "/v1/auth/local-login"}
             or path.startswith("/v1/auth/register/")
             or ".." in path.split("/")
             or "\\" in path

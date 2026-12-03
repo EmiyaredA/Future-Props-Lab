@@ -1,5 +1,5 @@
-.design-library-page > .creative-card-library {
-  max-width: 1120px;
+.workshop-page.design-library-page > .creative-card-library {
+  max-width: 1440px;
   margin: 24px auto 0;
 }
 
@@ -19,6 +19,7 @@
 }
 
 .card-library-toolbar {
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px 16px;
   padding: 13px 16px;
@@ -36,6 +37,43 @@
   justify-content: flex-end;
   min-width: 0;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.storyboard-empty-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: min(100%, 300px);
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--accent-line);
+  border-radius: 8px;
+  color: var(--accent-text);
+  background: var(--surface);
+}
+
+.storyboard-empty-frame span {
+  font-size: 12px;
+}
+
+.storyboard-library .card-family-main .creative-card-cover {
+  aspect-ratio: 16 / 9;
+}
+
+.storyboard-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.storyboard-upload input {
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
 }
 
 .card-library-actions .workshop-header-search {
@@ -173,10 +211,28 @@
   filter: drop-shadow(0 14px 20px rgb(82 51 33 / 16%));
 }
 
-.card-library-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+.creative-card-grid.card-library-grid {
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 16px;
+}
+
+@container (min-width: 600px) {
+  .creative-card-grid.card-library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 900px) {
+  .creative-card-grid.card-library-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 1200px) {
+  .creative-card-grid.card-library-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .card-library-grid .creative-design-card {
@@ -189,7 +245,7 @@
 }
 
 @media (max-width: 680px) {
-  .design-library-page > .creative-card-library {
+  .workshop-page.design-library-page > .creative-card-library {
     margin-top: 12px;
   }
 
@@ -223,11 +279,18 @@
   }
 
   .card-library-toolbar {
+    flex-direction: column;
+    align-items: stretch;
     padding-inline: 9px;
   }
 
+  .card-library-categories {
+    align-self: flex-start;
+  }
+
   .card-library-actions {
-    flex: 1;
+    flex: none;
+    justify-content: flex-start;
   }
 
   .card-library-actions > button {
@@ -240,6 +303,12 @@
   }
 
   .card-library-actions .workshop-header-search {
+    flex: 1 1 120px;
+    padding-inline: 7px;
+  }
+
+  .card-library-actions > .card-library-archive {
+    inline-size: auto;
     padding-inline: 7px;
   }
 }
@@ -282,23 +351,22 @@
 .card-family-main .creative-card-cover {
   width: 100%;
 }
-.card-family-title strong {
+.card-library-family .card-family-title strong {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
-.card-family-summary {
-  display: flex;
+.card-library-family .card-family-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  flex-wrap: nowrap;
   min-width: 0;
   min-height: 28px;
   gap: 6px;
 }
-.card-family-title {
-  flex: 1;
+.card-library-family .card-family-title {
+  grid-column: 1 / -1;
   min-width: 0;
   padding: 0;
   border: 0;

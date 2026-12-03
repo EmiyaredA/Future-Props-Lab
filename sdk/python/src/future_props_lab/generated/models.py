@@ -275,19 +275,6 @@ class AssetCardLinksIn(WireModel):
 class AssetCardLinksOut(WireModel):
     items: list[AssetCardLink] = Field(default=..., alias='items')
 
-class AssetImportIn(WireModel):
-    asset_ids: list[str] = Field(default=..., alias='assetIds', min_length=1, max_length=100)
-
-class AssetListOut(WireModel):
-    items: list[AssetOut] = Field(default=..., alias='items')
-
-class AssetOut(WireModel):
-    display_name: str = Field(default=..., alias='displayName')
-    id: str = Field(default=..., alias='id')
-    media_kind: str = Field(default=..., alias='mediaKind')
-    mime_type: str = Field(default=..., alias='mimeType')
-    url: str = Field(default=..., alias='url')
-
 class AudioAnnotationCustomEmotion(WireModel):
     color: str = Field(default=..., alias='color')
     name: str = Field(default=..., alias='name', min_length=1, max_length=40)
@@ -486,17 +473,6 @@ class BinaryStatus(WireModel):
     path: str | None = Field(default=None, alias='path')
     version: str | None = Field(default=None, alias='version')
 
-class BlueprintQuestion(WireModel):
-    answer_points: list[str] = Field(default=..., alias='answer_points')
-    category: str = Field(default=..., alias='category')
-    experience_ids: list[str] = Field(default=..., alias='experience_ids')
-    follow_ups: list[str] = Field(default=..., alias='follow_ups')
-    id: str = Field(default=..., alias='id')
-    objective: str = Field(default=..., alias='objective')
-    question: str = Field(default=..., alias='question')
-    requirement_ids: list[str] = Field(default=..., alias='requirement_ids')
-    source_ids: list[str] = Field(default=..., alias='source_ids')
-
 class Body_add_skill_version_v1_integrations_skills__skill_id__versions_post(WireModel):
     expected_revision: int = Field(default=..., alias='expected_revision', ge=0.0)
     file: str = Field(default=..., alias='file')
@@ -542,9 +518,6 @@ class Body_import_project_snapshot_v1_video_editor_projects_snapshot_imports_pos
 class Body_import_project_snapshot_v1_visual_workshop_projects_snapshot_imports_post(WireModel):
     file: str = Field(default=..., alias='file')
 
-class Body_import_snapshot_v1_motion_compositor_projects_snapshot_imports_post(WireModel):
-    file: str = Field(default=..., alias='file')
-
 class Body_imports_v1_thought_workshop_imports_post(WireModel):
     upload: str = Field(default=..., alias='upload')
 
@@ -570,9 +543,6 @@ class Body_transcribe_segment_v1_audio_annotation_projects__project_id__segment_
 class Body_upload_asset_v1_model_inference_assets_post(WireModel):
     upload: str = Field(default=..., alias='upload')
 
-class Body_upload_asset_v1_motion_compositor_projects__project_id__assets_post(WireModel):
-    file: str = Field(default=..., alias='file')
-
 class Body_upload_asset_v1_video_editor_projects__project_id__assets_post(WireModel):
     upload: str = Field(default=..., alias='upload')
 
@@ -594,9 +564,6 @@ class Body_upload_generation_assets_v1_model_test_generation_assets_post(WireMod
 
 class Body_upload_image_v1_thought_workshop_images_post(WireModel):
     upload: str = Field(default=..., alias='upload')
-
-class Body_upload_interview_material_v1_interview_assistant_rooms__room_id__materials_post(WireModel):
-    file: str = Field(default=..., alias='file')
 
 class Body_upload_library_file_v1_director_desk_library_files_post(WireModel):
     upload: str = Field(default=..., alias='upload')
@@ -690,19 +657,54 @@ class CallLogStatsOut(WireModel):
     errors_today: int = Field(default=..., alias='errors_today')
     total_tokens_today: int = Field(default=..., alias='total_tokens_today', repr=False)
 
+class CardArchiveIn(WireModel):
+    archived: bool = Field(default=..., alias='archived')
+    expected_revisions: dict[str, Any] = Field(default=..., alias='expected_revisions')
+
+class CardCleanupOut(WireModel):
+    changed_cards: list[CardOut] = Field(default=..., alias='changed_cards')
+    deleted_card_ids: list[str] = Field(default=..., alias='deleted_card_ids')
+    detached_documents: list[DetachedDocument] | None = Field(default=None, alias='detached_documents')
+    files: list[CleanupFileOut] = Field(default=..., alias='files')
+    pending_reference_updates: int = Field(default=0, alias='pending_reference_updates')
+    request_id: str = Field(default=..., alias='request_id')
+
+class CardCleanupSummary(WireModel):
+    deleted_count: int = Field(default=..., alias='deleted_count')
+    pending_files: int = Field(default=..., alias='pending_files')
+    pending_reference_updates: int = Field(default=0, alias='pending_reference_updates')
+    request_id: str = Field(default=..., alias='request_id')
+
 class CardData(WireModel):
     adopted_asset_id: str | None = Field(default=None, alias='adopted_asset_id')
     archived: bool = Field(default=False, alias='archived')
     candidate_asset_ids: list[str] | None = Field(default=None, alias='candidate_asset_ids', max_length=80)
     candidate_task_ids: list[str] | None = Field(default=None, alias='candidate_task_ids', max_length=80)
     design: str = Field(default='', alias='design', max_length=12000)
-    kind: Literal['character', 'scene', 'prop'] = Field(default=..., alias='kind')
+    kind: Literal['character', 'scene', 'prop', 'storyboard'] = Field(default=..., alias='kind')
     model_asset_key: str | None = Field(default=None, alias='model_asset_key')
     parent_asset_id: str | None = Field(default=None, alias='parent_asset_id')
     parent_id: str | None = Field(default=None, alias='parent_id')
     source: ScriptSource | None = Field(default=None, alias='source')
     title: str = Field(default=..., alias='title', min_length=1, max_length=120)
     voice_asset_id: str | None = Field(default=None, alias='voice_asset_id')
+
+class CardDeletionImpact(WireModel):
+    cards: list[ManagedCard] = Field(default=..., alias='cards')
+    confirmation: str = Field(default=..., alias='confirmation')
+    detached_documents: list[DetachedDocument] | None = Field(default=None, alias='detached_documents')
+    files: list[CleanupAsset] = Field(default=..., alias='files')
+    files_error: str = Field(default='', alias='files_error')
+
+class CardDeletionIn(WireModel):
+    card_ids: list[str] = Field(default=..., alias='card_ids', min_length=1, max_length=500)
+    confirmation: str = Field(default=..., alias='confirmation')
+    delete_files: bool = Field(default=False, alias='delete_files')
+    file_revisions: dict[str, Any] | None = Field(default=None, alias='file_revisions')
+    force_unlink: bool = Field(default=False, alias='force_unlink')
+    main_card_replacements: dict[str, Any] | None = Field(default=None, alias='main_card_replacements')
+    preview_card_ids: list[str] = Field(default=..., alias='preview_card_ids', min_length=1, max_length=500)
+    request_id: str = Field(default=..., alias='request_id')
 
 class CardGenerationIn(WireModel):
     expected_revision: int = Field(default=..., alias='expected_revision', ge=0.0)
@@ -718,7 +720,7 @@ class CardOut(WireModel):
     candidate_task_ids: list[str] | None = Field(default=None, alias='candidate_task_ids', max_length=80)
     design: str = Field(default='', alias='design', max_length=12000)
     id: str = Field(default=..., alias='id')
-    kind: Literal['character', 'scene', 'prop'] = Field(default=..., alias='kind')
+    kind: Literal['character', 'scene', 'prop', 'storyboard'] = Field(default=..., alias='kind')
     media_projects: dict[str, str | None] = Field(default=None, alias='media_projects')
     model_asset_key: str | None = Field(default=None, alias='model_asset_key')
     parent_asset_id: str | None = Field(default=None, alias='parent_asset_id')
@@ -734,6 +736,10 @@ class CardRegroupIn(WireModel):
     main_card_id: str = Field(default=..., alias='main_card_id')
     variant_ids: list[str] = Field(default=..., alias='variant_ids', min_length=1, max_length=499)
 
+class CardSelection(WireModel):
+    card_ids: list[str] = Field(default=..., alias='card_ids', min_length=1, max_length=500)
+    force_unlink: bool = Field(default=False, alias='force_unlink')
+
 class CardUpdate(WireModel):
     adopted_asset_id: str | None = Field(default=None, alias='adopted_asset_id')
     archived: bool = Field(default=False, alias='archived')
@@ -741,13 +747,19 @@ class CardUpdate(WireModel):
     candidate_task_ids: list[str] | None = Field(default=None, alias='candidate_task_ids', max_length=80)
     design: str = Field(default='', alias='design', max_length=12000)
     expected_revision: int = Field(default=..., alias='expected_revision', ge=0.0)
-    kind: Literal['character', 'scene', 'prop'] = Field(default=..., alias='kind')
+    kind: Literal['character', 'scene', 'prop', 'storyboard'] = Field(default=..., alias='kind')
     model_asset_key: str | None = Field(default=None, alias='model_asset_key')
     parent_asset_id: str | None = Field(default=None, alias='parent_asset_id')
     parent_id: str | None = Field(default=None, alias='parent_id')
     source: ScriptSource | None = Field(default=None, alias='source')
+    sync_confirmation: str | None = Field(default=None, alias='sync_confirmation')
     title: str = Field(default=..., alias='title', min_length=1, max_length=120)
     voice_asset_id: str | None = Field(default=None, alias='voice_asset_id')
+
+class CardUse(WireModel):
+    location: str = Field(default=..., alias='location')
+    project_id: str = Field(default=..., alias='project_id')
+    project_title: str = Field(default=..., alias='project_title')
 
 class CatalogOut(WireModel):
     can_enable: bool = Field(default=False, alias='can_enable')
@@ -788,6 +800,24 @@ class CheckpointOut(WireModel):
 class CheckpointPut(WireModel):
     expected_revision: int = Field(default=..., alias='expected_revision', ge=0.0)
     name: str = Field(default=..., alias='name', min_length=1, max_length=120)
+
+class CleanupAsset(WireModel):
+    byte_size: int = Field(default=0, alias='byte_size')
+    id: str = Field(default=..., alias='id')
+    media_kind: str = Field(default='unknown', alias='media_kind')
+    reason: str = Field(default='', alias='reason')
+    revision: int = Field(default=0, alias='revision')
+    status: Literal['ready', 'deleted', 'skipped'] = Field(default=..., alias='status')
+    title: str = Field(default='', alias='title')
+
+class CleanupFileOut(WireModel):
+    byte_size: int = Field(default=0, alias='byte_size')
+    id: str = Field(default=..., alias='id')
+    media_kind: str = Field(default='unknown', alias='media_kind')
+    reason: str = Field(default='', alias='reason')
+    revision: int = Field(default=0, alias='revision')
+    status: Literal['pending', 'deleted', 'skipped'] = Field(default=..., alias='status')
+    title: str = Field(default='', alias='title')
 
 class ClipIdOperation(WireModel):
     clip_id: str = Field(default=..., alias='clipId')
@@ -1147,6 +1177,23 @@ class DeleteMutationOut(WireModel):
 class DeleteOut(WireModel):
     deleted: bool = Field(default=True, alias='deleted')
 
+class DeletionCard(WireModel):
+    card: CardOut = Field(default=..., alias='card')
+    in_scope: bool = Field(default=..., alias='in_scope')
+    originals: list[DeletionOriginal] | None = Field(default=None, alias='originals')
+    used_by: list[DeletionProjectUse] = Field(default=..., alias='used_by')
+
+class DeletionOriginal(WireModel):
+    available: bool = Field(default=..., alias='available')
+    content_url: str = Field(default=..., alias='content_url')
+    id: str = Field(default=..., alias='id')
+    media_kind: str = Field(default=..., alias='media_kind')
+    mime_type: str = Field(default=..., alias='mime_type')
+
+class DeletionProjectUse(WireModel):
+    id: str = Field(default=..., alias='id')
+    title: str = Field(default=..., alias='title')
+
 class DemoActionIn(WireModel):
     action: Literal['start', 'stop', 'reinitialize'] = Field(default=..., alias='action')
     expected_revision: int = Field(default=..., alias='expected_revision', ge=0.0)
@@ -1189,10 +1236,18 @@ class DeploymentServiceState(WireModel):
 
 class DeploymentServicesOut(WireModel):
     observed_at: datetime | None = Field(default=None, alias='observed_at')
-    services: list[DeploymentServiceState] | None = Field(default=None, alias='services', max_length=23)
+    services: list[DeploymentServiceState] | None = Field(default=None, alias='services', max_length=21)
 
 class DesktopLogin(WireModel):
     password: str = Field(default=..., alias='password', repr=False, min_length=1, max_length=128)
+
+class DetachedDocument(WireModel):
+    detached_references: int = Field(default=..., alias='detached_references')
+    document_id: str = Field(default=..., alias='document_id')
+    kind: str = Field(default=..., alias='kind')
+    project_id: str = Field(default=..., alias='project_id')
+    project_title: str = Field(default=..., alias='project_title')
+    revision: int = Field(default=..., alias='revision')
 
 class DeveloperDocumentOut(WireModel):
     group: str = Field(default=..., alias='group')
@@ -1279,10 +1334,6 @@ class DirectorToolCall(WireModel):
 class DirectorToolOut(WireModel):
     result: Any = Field(default=..., alias='result')
 
-class DocumentOut(WireModel):
-    document: MotionComposition = Field(default=..., alias='document')
-    revision: int = Field(default=..., alias='revision')
-
 class DuplicateGroup(WireModel):
     canonical_id: str = Field(default=..., alias='canonical_id')
     content_key: str = Field(default=..., alias='content_key')
@@ -1341,31 +1392,6 @@ class EndpointStatus(WireModel):
     last_checked_at: str = Field(default='', alias='last_checked_at')
     phase: Literal['off', 'starting', 'ready', 'connecting', 'reconnecting', 'failed'] = Field(default='off', alias='phase')
     url: str = Field(default='', alias='url')
-
-class Experience(WireModel):
-    evidence: list[InputReference] = Field(default=..., alias='evidence')
-    id: str = Field(default=..., alias='id')
-    summary: str = Field(default=..., alias='summary')
-    title: str = Field(default=..., alias='title')
-    uncertainties: list[str] = Field(default=..., alias='uncertainties')
-
-class ExportCreateIn(WireModel):
-    end_frame: int | None = Field(default=None, alias='endFrame')
-    expected_revision: int = Field(default=..., alias='expectedRevision', ge=0.0)
-    formats: list[Literal['mp4', 'mov4444', 'png-sequence']] = Field(default=..., alias='formats', min_length=1, max_length=3)
-    request_id: str = Field(default=..., alias='requestId', min_length=8, max_length=64)
-    start_frame: int = Field(default=0, alias='startFrame', ge=0.0)
-
-class ExportListOut(WireModel):
-    items: list[ExportOut] = Field(default=..., alias='items')
-
-class ExportOut(WireModel):
-    error: str | None = Field(default=..., alias='error')
-    formats: list[str] = Field(default=..., alias='formats')
-    id: str = Field(default=..., alias='id')
-    outputs: dict[str, str] = Field(default=..., alias='outputs')
-    progress: int = Field(default=..., alias='progress')
-    status: Literal['queued', 'running', 'completed', 'failed', 'cancelled'] = Field(default=..., alias='status')
 
 class ExportPreview(WireModel):
     issues: list[ConversionIssue] = Field(default=..., alias='issues')
@@ -2825,7 +2851,7 @@ class GenerationTaskOut(WireModel):
     progress: int = Field(default=..., alias='progress')
     project_id: str = Field(default=..., alias='project_id')
     provider_id: str | None = Field(default=..., alias='provider_id')
-    provider_kind: Literal['volcengine_image', 'senseaudio_image', 'volcengine_video', 'senseaudio_video', 'zealman_video', 'autodl_video', 'senseaudio_music', 'senseaudio_sfx'] = Field(default=..., alias='provider_kind')
+    provider_kind: Literal['volcengine_image', 'senseaudio_image', 'volcengine_video', 'senseaudio_video', 'senseaudio_music', 'senseaudio_sfx', 'zealman_video', 'autodl_video'] = Field(default=..., alias='provider_kind')
     provider_name: str = Field(default=..., alias='provider_name')
     provider_task_id: str | None = Field(default=..., alias='provider_task_id')
     queue_message: str | None = Field(default=None, alias='queue_message')
@@ -2837,15 +2863,6 @@ class GenerationTaskOut(WireModel):
 
 class HTTPValidationError(WireModel):
     detail: list[ValidationError] | None = Field(default=None, alias='detail')
-
-class HandoffIn(WireModel):
-    format: Literal['mp4', 'mov4444'] = Field(default=..., alias='format')
-    new_project_title: str | None = Field(default=None, alias='newProjectTitle')
-    target_project_id: str | None = Field(default=None, alias='targetProjectId')
-
-class HandoffOut(WireModel):
-    asset_id: str = Field(default=..., alias='assetId')
-    project_id: str = Field(default=..., alias='projectId')
 
 class HappierLaunch(WireModel):
     exchange_url: str = Field(default=..., alias='exchange_url')
@@ -2904,15 +2921,6 @@ class ImportPreview(WireModel):
     issues: list[ConversionIssue] | None = Field(default=None, alias='issues')
     preview_assets: dict[str, str] | None = Field(default=None, alias='preview_assets')
     title: str = Field(default=..., alias='title')
-
-class ImportSourceListOut(WireModel):
-    items: list[ImportSourceOut] = Field(default=..., alias='items')
-
-class ImportSourceOut(WireModel):
-    display_name: str = Field(default=..., alias='displayName')
-    id: str = Field(default=..., alias='id')
-    media_kind: str = Field(default=..., alias='mediaKind')
-    source_application: str = Field(default=..., alias='sourceApplication')
 
 class InferenceAssetImportIn(WireModel):
     asset_id: str = Field(default=..., alias='asset_id')
@@ -2988,11 +2996,6 @@ class InferenceTextOut(WireModel):
     text: str = Field(default=..., alias='text')
     total_tokens: int | None = Field(default=None, alias='total_tokens', repr=False)
 
-class InputReference(WireModel):
-    excerpt: str = Field(default=..., alias='excerpt')
-    file_id: str = Field(default=..., alias='file_id')
-    location: str = Field(default=..., alias='location')
-
 class InstalledRemoteApps(WireModel):
     allowed_ids: list[str] = Field(default=..., alias='allowed_ids')
     apps: list[RemoteApp] = Field(default=..., alias='apps')
@@ -3030,93 +3033,6 @@ class IntegrationOverviewOut(WireModel):
     recent: list[IntegrationCheckOut] | None = Field(default=None, alias='recent')
     tertiary_count: int = Field(default=..., alias='tertiary_count')
 
-class InterviewCreateIn(WireModel):
-    request_id: str = Field(default=..., alias='request_id', min_length=1, max_length=100)
-    title: str = Field(default=..., alias='title', min_length=1, max_length=120)
-
-class InterviewExecutorOut(WireModel):
-    available: bool = Field(default=..., alias='available')
-    code: str = Field(default=..., alias='code')
-    message: str = Field(default=..., alias='message')
-    version: str = Field(default=..., alias='version')
-
-class InterviewInputSnapshot(WireModel):
-    duration: Literal['15', '30', '45', '60'] = Field(default=..., alias='duration')
-    jd: str = Field(default=..., alias='jd')
-    material: InterviewMaterialSnapshot | None = Field(default=..., alias='material')
-    resume: str = Field(default=..., alias='resume')
-    role: str = Field(default=..., alias='role')
-
-class InterviewMaterialOut(WireModel):
-    created_at: datetime = Field(default=..., alias='created_at')
-    filename: str = Field(default=..., alias='filename')
-    id: str = Field(default=..., alias='id')
-    sha256: str = Field(default=..., alias='sha256')
-    size: int = Field(default=..., alias='size')
-
-class InterviewMaterialSnapshot(WireModel):
-    filename: str = Field(default=..., alias='filename')
-    id: str = Field(default=..., alias='id')
-    sha256: str = Field(default=..., alias='sha256')
-
-class InterviewPrepareIn(WireModel):
-    duration: Literal['15', '30', '45', '60'] = Field(default='30', alias='duration')
-    expected_revision: int = Field(default=..., alias='expected_revision', ge=0.0)
-    jd: str = Field(default=..., alias='jd', min_length=1, max_length=20000)
-    material_id: str | None = Field(default=None, alias='material_id')
-    request_id: str = Field(default=..., alias='request_id', min_length=1, max_length=100)
-    resume: str = Field(default='', alias='resume', max_length=30000)
-    role: str = Field(default=..., alias='role', min_length=1, max_length=120)
-
-class InterviewRevisionIn(WireModel):
-    expected_revision: int = Field(default=..., alias='expected_revision', ge=0.0)
-
-class InterviewRoomList(WireModel):
-    items: list[InterviewRoomSummary] = Field(default=..., alias='items')
-
-class InterviewRoomOut(WireModel):
-    active_bundle_id: str | None = Field(default=..., alias='active_bundle_id')
-    active_task_id: str | None = Field(default=..., alias='active_task_id')
-    created_at: datetime = Field(default=..., alias='created_at')
-    id: str = Field(default=..., alias='id')
-    input_version: int = Field(default=..., alias='input_version')
-    materials: list[InterviewMaterialOut] = Field(default=..., alias='materials')
-    revision: int = Field(default=..., alias='revision')
-    tasks: list[InterviewTaskOut] = Field(default=..., alias='tasks')
-    title: str = Field(default=..., alias='title')
-    updated_at: datetime = Field(default=..., alias='updated_at')
-
-class InterviewRoomSummary(WireModel):
-    active_bundle_id: str | None = Field(default=..., alias='active_bundle_id')
-    active_task_id: str | None = Field(default=..., alias='active_task_id')
-    created_at: datetime = Field(default=..., alias='created_at')
-    id: str = Field(default=..., alias='id')
-    input_version: int = Field(default=..., alias='input_version')
-    revision: int = Field(default=..., alias='revision')
-    title: str = Field(default=..., alias='title')
-    updated_at: datetime = Field(default=..., alias='updated_at')
-
-class InterviewTaskOut(WireModel):
-    created_at: datetime = Field(default=..., alias='created_at')
-    events: list[PreparationEvent] = Field(default=..., alias='events')
-    id: str = Field(default=..., alias='id')
-    input_hash: str = Field(default=..., alias='input_hash')
-    input_version: int = Field(default=..., alias='input_version')
-    message: str = Field(default=..., alias='message')
-    result: PreparationBundle | None = Field(default=..., alias='result')
-    revision: int = Field(default=..., alias='revision')
-    room_id: str = Field(default=..., alias='room_id')
-    snapshot: InterviewInputSnapshot = Field(default=..., alias='snapshot')
-    status: Literal['queued', 'running', 'validating', 'succeeded', 'needs_input', 'failed', 'cancelled', 'interrupted'] = Field(default=..., alias='status')
-    updated_at: datetime = Field(default=..., alias='updated_at')
-
-class InterviewTaskProgress(WireModel):
-    events: list[PreparationEvent] = Field(default=..., alias='events')
-    id: str = Field(default=..., alias='id')
-    message: str = Field(default=..., alias='message')
-    revision: int = Field(default=..., alias='revision')
-    status: Literal['queued', 'running', 'validating', 'succeeded', 'needs_input', 'failed', 'cancelled', 'interrupted'] = Field(default=..., alias='status')
-
 class KeyframeOperation(WireModel):
     clip_id: str = Field(default=..., alias='clipId')
     keyframe: VideoEditorKeyframe | None = Field(default=None, alias='keyframe')
@@ -3152,15 +3068,6 @@ class KnowledgeNoteCreate(WireModel):
     kind: Literal['note', 'multitable'] = Field(default='note', alias='kind')
     parent_id: str | None = Field(default=None, alias='parent_id')
     title: str = Field(default='未命名文档', alias='title', min_length=1, max_length=240)
-
-class KnowledgeTopic(WireModel):
-    id: str = Field(default=..., alias='id')
-    key_points: list[str] = Field(default=..., alias='key_points')
-    relevance: str = Field(default=..., alias='relevance')
-    source_ids: list[str] = Field(default=..., alias='source_ids')
-    summary: str = Field(default=..., alias='summary')
-    title: str = Field(default=..., alias='title')
-    version: str | None = Field(default=..., alias='version')
 
 class LayoutObjectLink(WireModel):
     default_id: str = Field(default=..., alias='default_id', min_length=1, max_length=64)
@@ -3232,6 +3139,13 @@ class LocalModelsOut(WireModel):
 class LoginIn(WireModel):
     password: str = Field(default=..., alias='password', repr=False)
     username: str = Field(default=..., alias='username')
+
+class ManagedCard(WireModel):
+    blocked_reason: str = Field(default='', alias='blocked_reason')
+    can_force_unlink: bool = Field(default=False, alias='can_force_unlink')
+    card: CardOut = Field(default=..., alias='card')
+    in_scope: bool = Field(default=..., alias='in_scope')
+    uses: list[CardUse] = Field(default=..., alias='uses')
 
 class ManagementAccessAction(WireModel):
     action: Literal['public_start', 'public_stop', 'check'] = Field(default=..., alias='action')
@@ -3742,87 +3656,6 @@ class ModelTurnOut(WireModel):
     tool_calls: list[dict[str, Any]] = Field(default=..., alias='tool_calls')
     usage: dict[str, int | None] = Field(default=..., alias='usage')
 
-class MotionComposition(WireModel):
-    layers: list[MotionLayer] | None = Field(default=None, alias='layers', max_length=200)
-    schema_version: Literal[1] = Field(default=1, alias='schemaVersion')
-    settings: MotionSettings | None = Field(default=None, alias='settings')
-
-class MotionEffects(WireModel):
-    duotone: bool = Field(default=False, alias='duotone')
-    halftone: int = Field(default=0, alias='halftone', ge=0.0, le=40.0)
-    outline: int = Field(default=0, alias='outline', ge=0.0, le=30.0)
-    shadow: int = Field(default=0, alias='shadow', ge=0.0, le=100.0)
-
-class MotionKeyframe(WireModel):
-    frame: int = Field(default=..., alias='frame', ge=0.0)
-    id: str = Field(default=..., alias='id', min_length=1, max_length=64)
-    interpolation: Literal['linear', 'ease-in', 'ease-out', 'ease-in-out', 'hold'] = Field(default='linear', alias='interpolation')
-    property: Literal['x', 'y', 'scaleX', 'scaleY', 'rotation', 'opacity'] = Field(default=..., alias='property')
-    value: float = Field(default=..., alias='value')
-
-class MotionLayer(WireModel):
-    asset_id: str | None = Field(default=None, alias='assetId')
-    effects: MotionEffects | None = Field(default=None, alias='effects')
-    end_frame: int = Field(default=180, alias='endFrame', ge=1.0)
-    fill: str = Field(default='#ffffff', alias='fill')
-    font_size: int = Field(default=96, alias='fontSize', ge=8.0, le=500.0)
-    height: int = Field(default=300, alias='height', ge=1.0, le=4000.0)
-    id: str = Field(default=..., alias='id', min_length=1, max_length=64)
-    keyframes: list[MotionKeyframe] | None = Field(default=None, alias='keyframes')
-    kind: Literal['image', 'video', 'text', 'shape'] = Field(default=..., alias='kind')
-    locked: bool = Field(default=False, alias='locked')
-    mask: MotionMask | None = Field(default=None, alias='mask')
-    name: str = Field(default=..., alias='name', min_length=1, max_length=120)
-    shape: Literal['rect', 'ellipse', 'triangle', 'speedLines'] = Field(default='rect', alias='shape')
-    source_start_us: int = Field(default=0, alias='sourceStartUs', ge=0.0)
-    start_frame: int = Field(default=0, alias='startFrame', ge=0.0)
-    stroke: str = Field(default='#111318', alias='stroke')
-    text: str = Field(default='', alias='text', max_length=1000)
-    transform: MotionTransform | None = Field(default=None, alias='transform')
-    visible: bool = Field(default=True, alias='visible')
-    width: int = Field(default=500, alias='width', ge=1.0, le=4000.0)
-
-class MotionMask(WireModel):
-    feather: int = Field(default=0, alias='feather', ge=0.0, le=32.0)
-    inverted: bool = Field(default=False, alias='inverted')
-    keyframes: list[MotionMaskFrame] | None = Field(default=None, alias='keyframes')
-    points: list[MotionPoint] = Field(default=..., alias='points', min_length=3, max_length=80)
-
-class MotionMaskFrame(WireModel):
-    frame: int = Field(default=..., alias='frame', ge=0.0)
-    points: list[MotionPoint] = Field(default=..., alias='points', min_length=3, max_length=80)
-
-class MotionOperation(WireModel):
-    document: MotionComposition | None = Field(default=None, alias='document')
-    layer: MotionLayer | None = Field(default=None, alias='layer')
-    layer_id: str | None = Field(default=None, alias='layerId')
-    layer_ids: list[str] | None = Field(default=None, alias='layerIds')
-    patch: dict[str, Any] | None = Field(default=None, alias='patch')
-    type: Literal['addLayer', 'updateLayer', 'removeLayer', 'reorderLayers', 'updateSettings', 'replaceDocument'] = Field(default=..., alias='type')
-
-class MotionPoint(WireModel):
-    in_x: float = Field(default=0, alias='inX')
-    in_y: float = Field(default=0, alias='inY')
-    out_x: float = Field(default=0, alias='outX')
-    out_y: float = Field(default=0, alias='outY')
-    x: float = Field(default=..., alias='x')
-    y: float = Field(default=..., alias='y')
-
-class MotionSettings(WireModel):
-    background_color: str = Field(default='#111318', alias='backgroundColor')
-    duration_frames: int = Field(default=180, alias='durationFrames', ge=1.0, le=3600.0)
-    fps: Literal[30, 60] = Field(default=30, alias='fps')
-    height: Literal[1080, 1920] = Field(default=1080, alias='height')
-    width: Literal[1920, 1080] = Field(default=1920, alias='width')
-
-class MotionTransform(WireModel):
-    opacity: float = Field(default=1, alias='opacity', ge=0.0, le=1.0)
-    rotation: float = Field(default=0, alias='rotation')
-    scale_x: float = Field(default=1, alias='scaleX', ge=0.01, le=20.0)
-    scale_y: float = Field(default=1, alias='scaleY', ge=0.01, le=20.0)
-    x: float = Field(default=0, alias='x')
-    y: float = Field(default=0, alias='y')
-
 class MoveClipOperation(WireModel):
     clip_id: str = Field(default=..., alias='clipId')
     timeline_start_us: int = Field(default=..., alias='timelineStartUs', ge=0.0)
@@ -3838,45 +3671,8 @@ class ObjectBinding(WireModel):
     object_id: str = Field(default=..., alias='object_id', min_length=1, max_length=160)
     previs_scene_id: str = Field(default=..., alias='previs_scene_id')
 
-class OperationBatchIn(WireModel):
-    expected_revision: int = Field(default=..., alias='expectedRevision', ge=0.0)
-    operations: list[MotionOperation] = Field(default=..., alias='operations', min_length=1, max_length=100)
-    request_id: str = Field(default=..., alias='requestId', min_length=8, max_length=64)
-
 class PermissionInput(WireModel):
     articles: list[ArticleSetting] = Field(default=..., alias='articles', min_length=1, max_length=2000)
-
-class PreparationBundle(WireModel):
-    experiences: list[Experience] = Field(default=..., alias='experiences')
-    first_round: list[str] = Field(default=..., alias='first_round')
-    input_hash: str = Field(default=..., alias='input_hash')
-    limitations: list[str] = Field(default=..., alias='limitations')
-    material_complete: bool = Field(default=..., alias='material_complete')
-    material_summary: str = Field(default=..., alias='material_summary')
-    questions: list[BlueprintQuestion] = Field(default=..., alias='questions')
-    requirements: list[Requirement] = Field(default=..., alias='requirements')
-    rubric: list[RubricDimension] = Field(default=..., alias='rubric')
-    schema_version: Literal[1] = Field(default=..., alias='schema_version')
-    sources: list[PreparationSource] = Field(default=..., alias='sources')
-    task_id: str = Field(default=..., alias='task_id')
-    topics: list[KnowledgeTopic] = Field(default=..., alias='topics')
-
-class PreparationEvent(WireModel):
-    at: str = Field(default=..., alias='at')
-    kind: str = Field(default=..., alias='kind')
-    message: str = Field(default=..., alias='message')
-    sequence: int = Field(default=..., alias='sequence')
-    urls: list[str] | None = Field(default=None, alias='urls')
-
-class PreparationSource(WireModel):
-    excerpt: str = Field(default=..., alias='excerpt')
-    id: str = Field(default=..., alias='id')
-    published_at: str | None = Field(default=..., alias='published_at')
-    retrieved_at: str = Field(default=..., alias='retrieved_at')
-    supports: list[str] = Field(default=..., alias='supports')
-    title: str = Field(default=..., alias='title')
-    url: str = Field(default=..., alias='url')
-    version: str | None = Field(default=..., alias='version')
 
 class PresentationAnimation(WireModel):
     delay: int = Field(default=0, alias='delay', ge=0.0, le=30000.0)
@@ -4301,29 +4097,18 @@ class PrevisSceneUpdate(WireModel):
     script_source: ScriptSource | None = Field(default=None, alias='script_source')
     title: str = Field(default=..., alias='title', min_length=1, max_length=120)
 
-class ProjectCreateIn(WireModel):
-    aspect: Literal['16:9', '9:16', '1:1'] = Field(default='16:9', alias='aspect')
-    fps: Literal[30, 60] = Field(default=30, alias='fps')
-    starter: Literal['blank', 'comic-entry'] = Field(default='blank', alias='starter')
-    title: str = Field(default=..., alias='title', min_length=1, max_length=120)
+class ProjectDeletionImpact(WireModel):
+    cards: list[DeletionCard] = Field(default=..., alias='cards')
+    confirmation: str = Field(default=..., alias='confirmation')
+    project_revision: int = Field(default=..., alias='project_revision')
+
+class ProjectDeletionIn(WireModel):
+    confirmation: str = Field(default=..., alias='confirmation')
+    delete_card_ids: list[str] | None = Field(default=None, alias='delete_card_ids', max_length=500)
+    main_card_replacements: dict[str, Any] | None = Field(default=None, alias='main_card_replacements')
 
 class ProjectFolderOpenOut(WireModel):
     opened: Literal[True] = Field(default=True, alias='opened')
-
-class ProjectListOut(WireModel):
-    items: list[ProjectOut] = Field(default=..., alias='items')
-
-class ProjectOut(WireModel):
-    created_at: str = Field(default=..., alias='createdAt')
-    id: str = Field(default=..., alias='id')
-    preview: ProjectPreview | None = Field(default=None, alias='preview')
-    revision: int = Field(default=..., alias='revision')
-    title: str = Field(default=..., alias='title')
-    updated_at: str = Field(default=..., alias='updatedAt')
-
-class ProjectPatchIn(WireModel):
-    expected_revision: int = Field(default=..., alias='expectedRevision', ge=0.0)
-    title: str = Field(default=..., alias='title', min_length=1, max_length=120)
 
 class ProjectPreview(WireModel):
     cells: list[list[PreviewCell]] | None = Field(default=None, alias='cells', max_length=6)
@@ -4336,6 +4121,26 @@ class ProjectPreview(WireModel):
     text: str = Field(default='', alias='text', max_length=400)
     urls: list[str] | None = Field(default=None, alias='urls', max_length=4)
     version: str = Field(default=..., alias='version')
+
+class ProjectSettingCreate(WireModel):
+    design: str = Field(default='', alias='design', max_length=12000)
+    kind: Literal['character', 'scene', 'prop'] = Field(default=..., alias='kind')
+    title: str = Field(default=..., alias='title', min_length=1, max_length=120)
+
+class ProjectSettingOut(WireModel):
+    card_id: str | None = Field(default=None, alias='card_id')
+    design: str = Field(default='', alias='design', max_length=12000)
+    id: str = Field(default=..., alias='id')
+    kind: Literal['character', 'scene', 'prop'] = Field(default=..., alias='kind')
+    project_id: str = Field(default=..., alias='project_id')
+    revision: int = Field(default=..., alias='revision')
+    title: str = Field(default=..., alias='title', min_length=1, max_length=120)
+
+class ProjectSettingUpdate(WireModel):
+    confirmation: str | None = Field(default=None, alias='confirmation')
+    design: str = Field(default='', alias='design', max_length=12000)
+    expected_revision: int = Field(default=..., alias='expected_revision', ge=0.0)
+    title: str = Field(default=..., alias='title', min_length=1, max_length=120)
 
 class ProjectSnapshotImportWarning(WireModel):
     code: Literal['model_binding_unavailable', 'storyboard_cards_detached'] = Field(default=..., alias='code')
@@ -4655,12 +4460,6 @@ class ReorderTrackOperation(WireModel):
     track_id: str = Field(default=..., alias='trackId')
     type: Literal['reorderTrack'] = Field(default=..., alias='type')
 
-class Requirement(WireModel):
-    capability: str = Field(default=..., alias='capability')
-    evidence: list[InputReference] = Field(default=..., alias='evidence')
-    id: str = Field(default=..., alias='id')
-    importance: Literal['core', 'supporting'] = Field(default=..., alias='importance')
-
 class ResetPasswordOut(WireModel):
     account: AccountOut = Field(default=..., alias='account')
     temporary_password: str = Field(default=..., alias='temporary_password', repr=False)
@@ -4696,12 +4495,6 @@ class RoleModelTemplateOut(WireModel):
     revision: int = Field(default=..., alias='revision')
     role: Literal['admin', 'user'] = Field(default=..., alias='role')
     value: RoleModelTemplate_Output = Field(default=..., alias='value')
-
-class RubricDimension(WireModel):
-    answer_points: list[str] = Field(default=..., alias='answer_points')
-    common_gaps: list[str] = Field(default=..., alias='common_gaps')
-    dimension: str = Field(default=..., alias='dimension')
-    question_ids: list[str] = Field(default=..., alias='question_ids')
 
 class RunCreateIn(WireModel):
     agent_id: Literal['codex', 'claude-code', 'opencode', 'dsh', 'pi'] = Field(default=..., alias='agent_id')
@@ -4819,19 +4612,84 @@ class SceneBinding(WireModel):
     card_id: str = Field(default=..., alias='card_id')
     previs_scene_id: str = Field(default=..., alias='previs_scene_id')
 
-class ScriptEpisode(WireModel):
+class ScriptBlock(WireModel):
     id: str = Field(default=..., alias='id')
-    scenes: list[ScriptScene] | None = Field(default=None, alias='scenes', max_length=200)
+    kind: Literal['narrative', 'dialogue', 'monologue', 'sound', 'music'] = Field(default='narrative', alias='kind')
+    mentions: list[ScriptMention] | None = Field(default=None, alias='mentions', max_length=200)
+    separator: str = Field(default='\n\n', alias='separator', max_length=12000)
+    speaker_card_id: str | None = Field(default=None, alias='speaker_card_id')
+    speaker_name: str = Field(default='', alias='speaker_name', max_length=120)
+    speaker_setting_id: str | None = Field(default=None, alias='speaker_setting_id')
+    text: str = Field(default='', alias='text', max_length=12000)
+
+class ScriptEpisode_Input(WireModel):
+    id: str = Field(default=..., alias='id')
+    scenes: list[ScriptScene_Input] | None = Field(default=None, alias='scenes', max_length=200)
     title: str = Field(default=..., alias='title', min_length=1, max_length=120)
 
+class ScriptEpisode_Output(WireModel):
+    id: str = Field(default=..., alias='id')
+    scenes: list[ScriptScene_Output] | None = Field(default=None, alias='scenes', max_length=200)
+    title: str = Field(default=..., alias='title', min_length=1, max_length=120)
+
+class ScriptMention(WireModel):
+    end: int = Field(default=..., alias='end', gt=0.0)
+    setting_id: str = Field(default=..., alias='setting_id')
+    start: int = Field(default=..., alias='start', ge=0.0)
+
 class ScriptOut(WireModel):
-    episodes: list[ScriptEpisode] | None = Field(default=None, alias='episodes', max_length=100)
+    episodes: list[ScriptEpisode_Output] | None = Field(default=None, alias='episodes', max_length=100)
     revision: int = Field(default=..., alias='revision', ge=0.0)
 
-class ScriptScene(WireModel):
+class ScriptScene_Input(WireModel):
+    atmosphere: str = Field(default='', alias='atmosphere', max_length=1200)
+    character_bindings: dict[str, str] | None = Field(default=None, alias='character_bindings')
+    character_card_ids: list[str] | None = Field(default=None, alias='character_card_ids', max_length=80)
+    characters: str = Field(default='', alias='characters', max_length=1200)
+    cinematography: str = Field(default='', alias='cinematography', max_length=1200)
+    id: str = Field(default=..., alias='id')
+    interior: Literal['', '内景', '外景', '内外景'] = Field(default='', alias='interior')
+    location: str = Field(default='', alias='location', max_length=240)
+    prop_bindings: dict[str, str] | None = Field(default=None, alias='prop_bindings')
+    prop_card_ids: list[str] | None = Field(default=None, alias='prop_card_ids', max_length=80)
+    props: str = Field(default='', alias='props', max_length=1200)
+    scene_card_id: str | None = Field(default=None, alias='scene_card_id')
+    shots: list[ScriptShot_Input] | None = Field(default=None, alias='shots', max_length=200)
+    synopsis: str = Field(default='', alias='synopsis', max_length=12000)
+    time: str = Field(default='', alias='time', max_length=240)
+    title: str = Field(default=..., alias='title', min_length=1, max_length=120)
+
+class ScriptScene_Output(WireModel):
+    atmosphere: str = Field(default='', alias='atmosphere', max_length=1200)
+    character_bindings: dict[str, str] | None = Field(default=None, alias='character_bindings')
+    character_card_ids: list[str] | None = Field(default=None, alias='character_card_ids', max_length=80)
+    characters: str = Field(default='', alias='characters', max_length=1200)
+    cinematography: str = Field(default='', alias='cinematography', max_length=1200)
+    id: str = Field(default=..., alias='id')
+    interior: Literal['', '内景', '外景', '内外景'] = Field(default='', alias='interior')
+    location: str = Field(default='', alias='location', max_length=240)
+    prop_bindings: dict[str, str] | None = Field(default=None, alias='prop_bindings')
+    prop_card_ids: list[str] | None = Field(default=None, alias='prop_card_ids', max_length=80)
+    props: str = Field(default='', alias='props', max_length=1200)
+    scene_card_id: str | None = Field(default=None, alias='scene_card_id')
+    shots: list[ScriptShot_Output] | None = Field(default=None, alias='shots', max_length=200)
+    synopsis: str = Field(default='', alias='synopsis', max_length=12000)
+    time: str = Field(default='', alias='time', max_length=240)
+    title: str = Field(default=..., alias='title', min_length=1, max_length=120)
+
+class ScriptShot_Input(WireModel):
+    blocks: list[ScriptBlock] | None = Field(default=None, alias='blocks', max_length=200)
     heading: str = Field(default='', alias='heading', max_length=240)
     id: str = Field(default=..., alias='id')
-    text: str = Field(default='', alias='text', max_length=12000)
+    setting_ids: list[str] | None = Field(default=None, alias='setting_ids', max_length=500)
+    title: str = Field(default=..., alias='title', min_length=1, max_length=120)
+
+class ScriptShot_Output(WireModel):
+    blocks: list[ScriptBlock] | None = Field(default=None, alias='blocks', max_length=200)
+    heading: str = Field(default='', alias='heading', max_length=240)
+    id: str = Field(default=..., alias='id')
+    setting_ids: list[str] | None = Field(default=None, alias='setting_ids', max_length=500)
+    text: str = Field(default=..., alias='text')
     title: str = Field(default=..., alias='title', min_length=1, max_length=120)
 
 class ScriptSource(WireModel):
@@ -4839,7 +4697,7 @@ class ScriptSource(WireModel):
     scene_id: str = Field(default=..., alias='scene_id')
 
 class ScriptUpdate(WireModel):
-    episodes: list[ScriptEpisode] | None = Field(default=None, alias='episodes', max_length=100)
+    episodes: list[ScriptEpisode_Input] | None = Field(default=None, alias='episodes', max_length=100)
     expected_revision: int = Field(default=..., alias='expected_revision', ge=0.0)
 
 class SearchCriteria(WireModel):
@@ -4917,7 +4775,7 @@ class SeparateClipOperation(WireModel):
     type: Literal['separateClip'] = Field(default=..., alias='type')
     visual_track_id: str = Field(default=..., alias='visualTrackId')
 
-class ServiceId(RootModel[Literal['spreadsheet', 'gateway', 'management', 'identity', 'portal', 'remote', 'visual', 'thought', 'galgame', 'video', 'motion', 'presentation', 'annotation', 'director', 'interview', 'creative', 'assets', 'models', 'rendering', 'agent-runtime', 'integrations', 'amadeus', 'tools']]):
+class ServiceId(RootModel[Literal['spreadsheet', 'gateway', 'management', 'identity', 'portal', 'remote', 'visual', 'thought', 'galgame', 'video', 'presentation', 'annotation', 'director', 'creative', 'assets', 'models', 'rendering', 'agent-runtime', 'integrations', 'amadeus', 'tools']]):
     pass
 
 class ServiceIssue(WireModel):
@@ -4965,6 +4823,30 @@ class SetTransitionOperation(WireModel):
     edge: Literal['in', 'out'] = Field(default=..., alias='edge')
     transition: VideoEditorTransition | None = Field(default=None, alias='transition')
     type: Literal['setTransition'] = Field(default=..., alias='type')
+
+class SettingAssociation(WireModel):
+    action: Literal['link', 'create', 'unlink'] = Field(default=..., alias='action')
+    card_id: str | None = Field(default=None, alias='card_id')
+    confirmation: str | None = Field(default=None, alias='confirmation')
+    direction: Literal['card_to_setting', 'setting_to_card'] = Field(default='card_to_setting', alias='direction')
+    expected_revision: int = Field(default=..., alias='expected_revision', ge=0.0)
+
+class SettingAssociationResult(WireModel):
+    card: CardOut | None = Field(default=None, alias='card')
+    setting: ProjectSettingOut = Field(default=..., alias='setting')
+
+class SettingImpact(WireModel):
+    affected: list[SettingImpactItem] | None = Field(default=None, alias='affected')
+    card: CardOut | None = Field(default=None, alias='card')
+    confirmation: str = Field(default=..., alias='confirmation')
+    setting: ProjectSettingOut | None = Field(default=None, alias='setting')
+
+class SettingImpactItem(WireModel):
+    id: str = Field(default=..., alias='id')
+    project_id: str = Field(default=..., alias='project_id')
+    project_title: str = Field(default=..., alias='project_title')
+    revision: int = Field(default=..., alias='revision')
+    title: str = Field(default=..., alias='title')
 
 class Sheet(WireModel):
     celldata: list[SparseCell] | None = Field(default=None, alias='celldata', max_length=100000)
@@ -6498,6 +6380,35 @@ class VisualEntityOperation(WireModel):
     parent_id: str | None = Field(default=None, alias='parent_id')
     value: dict[str, Any] | None = Field(default=None, alias='value')
 
+class VisualInputDesignReference(WireModel):
+    asset_id: str = Field(default=..., alias='asset_id', min_length=1, max_length=64)
+    card_id: str = Field(default=..., alias='card_id', min_length=1, max_length=64)
+    card_revision: int = Field(default=..., alias='card_revision', ge=0.0)
+    title: str = Field(default=..., alias='title', min_length=1, max_length=120)
+
+class VisualInputEdge(WireModel):
+    binding: Literal['final', 'fixed'] = Field(default='final', alias='binding')
+    id: str = Field(default=..., alias='id', min_length=1, max_length=64)
+    output_id: str | None = Field(default=None, alias='output_id')
+    purpose: Literal['reference', 'context', 'first_frame', 'last_frame'] = Field(default='reference', alias='purpose')
+    source_node_id: str = Field(default=..., alias='source_node_id', min_length=1, max_length=64)
+    target_node_id: str = Field(default=..., alias='target_node_id', min_length=1, max_length=64)
+
+class VisualInputReferenceSnapshot(WireModel):
+    audio_asset_ids: list[str] | None = Field(default=None, alias='audio_asset_ids', max_length=10)
+    design_references: list[VisualInputDesignReference] | None = Field(default=None, alias='design_references', max_length=30)
+    first_frame_asset_id: str | None = Field(default=None, alias='first_frame_asset_id')
+    incoming_edges: list[VisualInputEdge] | None = Field(default=None, alias='incoming_edges', max_length=2000)
+    last_frame_asset_id: str | None = Field(default=None, alias='last_frame_asset_id')
+    legacy_subject: str = Field(default='', alias='legacy_subject', max_length=6000)
+    mode: Literal['text', 'image', 'frames', 'reference', 'music', 'sfx'] | None = Field(default=None, alias='mode')
+    prompt_reference_names: dict[str, str] | None = Field(default=None, alias='prompt_reference_names')
+    reference_asset_id: str | None = Field(default=None, alias='reference_asset_id')
+    reference_asset_ids: list[str] | None = Field(default=None, alias='reference_asset_ids', max_length=30)
+    reference_order: list[str] | None = Field(default=None, alias='reference_order')
+    reference_subjects: dict[str, str] | None = Field(default=None, alias='reference_subjects')
+    video_asset_ids: list[str] | None = Field(default=None, alias='video_asset_ids', max_length=10)
+
 class VisualMaterialCategory(WireModel):
     groups: list[str] | None = Field(default=None, alias='groups', max_length=100)
     id: str = Field(default=..., alias='id', min_length=1, max_length=64)
@@ -6521,6 +6432,7 @@ class VisualNodeOutputOut(WireModel):
     created_at: str = Field(default=..., alias='created_at')
     generation_task_id: str | None = Field(default=..., alias='generation_task_id')
     id: str = Field(default=..., alias='id')
+    input_revision: VisualOutputInputRevision | None = Field(default=None, alias='input_revision')
     input_snapshot: list[dict[str, Any]] = Field(default=..., alias='input_snapshot')
     inspection_asset_id: str | None = Field(default=None, alias='inspection_asset_id')
     is_final: bool = Field(default=..., alias='is_final')
@@ -6535,19 +6447,61 @@ class VisualOperationsIn(WireModel):
     operations: list[VisualEntityOperation] = Field(default=..., alias='operations', min_length=1, max_length=1000)
     request_id: str = Field(default=..., alias='request_id', min_length=1, max_length=64)
 
+class VisualOutputInputBindingIn(WireModel):
+    expected_revision: int = Field(default=..., alias='expected_revision', ge=0.0)
+    generation_task_id: str = Field(default=..., alias='generation_task_id', min_length=1, max_length=64)
+
+class VisualOutputInputCandidate(WireModel):
+    created_at: str = Field(default=..., alias='created_at')
+    generation_task_id: str = Field(default=..., alias='generation_task_id')
+    input_revision: VisualOutputInputRevision = Field(default=..., alias='input_revision')
+
+class VisualOutputInputCandidatesOut(WireModel):
+    items: list[VisualOutputInputCandidate] = Field(default=..., alias='items')
+
+class VisualOutputInputRevision(WireModel):
+    draft: dict[str, Any] | None = Field(default=None, alias='draft')
+    id: str = Field(default=..., alias='id', min_length=1, max_length=64)
+    kind: Literal['image', 'video', 'audio'] = Field(default=..., alias='kind')
+    prompt_version_id: str | None = Field(default=None, alias='prompt_version_id')
+    prompt_version_name: str | None = Field(default=None, alias='prompt_version_name')
+    references: VisualInputReferenceSnapshot = Field(default=..., alias='references')
+    resolved_inputs: list[dict[str, Any]] | None = Field(default=None, alias='resolved_inputs')
+    status: Literal['complete', 'recovered', 'partial'] = Field(default='complete', alias='status')
+    submitted_prompt: str = Field(default='', alias='submitted_prompt')
+
+class VisualProjectCopyIn(WireModel):
+    request_id: str = Field(default=..., alias='request_id')
+
+class VisualProjectCopyOut(WireModel):
+    copy_scope: Literal['full', 'design-v1'] = Field(default=..., alias='copy_scope')
+    project: VisualWorkshopProjectOut = Field(default=..., alias='project')
+    warnings: list[ProjectSnapshotImportWarning | VisualProjectDesignWarning] | None = Field(default=None, alias='warnings')
+
+class VisualProjectDesignWarning(WireModel):
+    code: Literal['design_bindings_follow_nodes'] = Field(default=..., alias='code')
+    field: str = Field(default=..., alias='field')
+    message: str = Field(default=..., alias='message')
+
 class VisualProjectSnapshotImportOut(WireModel):
     project: VisualWorkshopProjectOut = Field(default=..., alias='project')
-    warnings: list[ProjectSnapshotImportWarning] | None = Field(default=None, alias='warnings')
+    warnings: list[ProjectSnapshotImportWarning | VisualProjectDesignWarning] | None = Field(default=None, alias='warnings')
 
 class VisualPromptVersion(WireModel):
+    derived_from_output_id: str | None = Field(default=None, alias='derived_from_output_id')
+    derived_from_output_version: int | None = Field(default=None, alias='derived_from_output_version')
     id: str = Field(default=..., alias='id', min_length=1, max_length=64)
     name: str = Field(default=..., alias='name', min_length=1, max_length=120)
     prompt: str = Field(default='', alias='prompt', max_length=6000)
+    references: VisualInputReferenceSnapshot | None = Field(default=None, alias='references')
 
 class VisualVideoPromptVersion(WireModel):
+    derived_from_output_id: str | None = Field(default=None, alias='derived_from_output_id')
+    derived_from_output_version: int | None = Field(default=None, alias='derived_from_output_version')
     id: str = Field(default=..., alias='id', min_length=1, max_length=64)
     name: str = Field(default=..., alias='name', min_length=1, max_length=120)
     prompt: str = Field(default='', alias='prompt', max_length=20000)
+    references: VisualInputReferenceSnapshot | None = Field(default=None, alias='references')
 
 class VisualWorkshopProjectCreateIn(WireModel):
     kind: Literal['image', 'video', 'canvas'] = Field(default=..., alias='kind')
@@ -6640,9 +6594,6 @@ ArticleSyncTaskOut.model_rebuild()
 AssetCardLink.model_rebuild()
 AssetCardLinksIn.model_rebuild()
 AssetCardLinksOut.model_rebuild()
-AssetImportIn.model_rebuild()
-AssetListOut.model_rebuild()
-AssetOut.model_rebuild()
 AudioAnnotationCustomEmotion.model_rebuild()
 AudioAnnotationDocumentOut.model_rebuild()
 AudioAnnotationDocumentPutIn.model_rebuild()
@@ -6673,7 +6624,6 @@ BatchDeleteIn.model_rebuild()
 BatchIn.model_rebuild()
 BatchOut.model_rebuild()
 BinaryStatus.model_rebuild()
-BlueprintQuestion.model_rebuild()
 Body_add_skill_version_v1_integrations_skills__skill_id__versions_post.model_rebuild()
 Body_attachments_v1_thought_workshop_attachments_post.model_rebuild()
 Body_batch_upload_project_assets_v1_galgame_workshop_projects__project_id__assets_batch_post.model_rebuild()
@@ -6686,21 +6636,18 @@ Body_import_library_folder_entries_v1_file_library_folder_entry_imports_post.mod
 Body_import_project_snapshot_v1_galgame_workshop_projects_snapshot_imports_post.model_rebuild()
 Body_import_project_snapshot_v1_video_editor_projects_snapshot_imports_post.model_rebuild()
 Body_import_project_snapshot_v1_visual_workshop_projects_snapshot_imports_post.model_rebuild()
-Body_import_snapshot_v1_motion_compositor_projects_snapshot_imports_post.model_rebuild()
 Body_imports_v1_thought_workshop_imports_post.model_rebuild()
 Body_preview_import_v1_presentation_workshop_imports_preview_post.model_rebuild()
 Body_preview_spreadsheet_import.model_rebuild()
 Body_put_avatar_v1_account_profile_avatar_put.model_rebuild()
 Body_transcribe_segment_v1_audio_annotation_projects__project_id__segment_transcriptions_post.model_rebuild()
 Body_upload_asset_v1_model_inference_assets_post.model_rebuild()
-Body_upload_asset_v1_motion_compositor_projects__project_id__assets_post.model_rebuild()
 Body_upload_asset_v1_video_editor_projects__project_id__assets_post.model_rebuild()
 Body_upload_attachments_v1_model_test_conversations__conversation_id__attachments_post.model_rebuild()
 Body_upload_cover_v1_creative_workshop_items__item_id__cover_post.model_rebuild()
 Body_upload_file_v1_files_post.model_rebuild()
 Body_upload_generation_assets_v1_model_test_generation_assets_post.model_rebuild()
 Body_upload_image_v1_thought_workshop_images_post.model_rebuild()
-Body_upload_interview_material_v1_interview_assistant_rooms__room_id__materials_post.model_rebuild()
 Body_upload_library_file_v1_director_desk_library_files_post.model_rebuild()
 Body_upload_material_node_v1_visual_workshop_projects__project_id__node_uploads_post.model_rebuild()
 Body_upload_node_output_v1_visual_workshop_projects__project_id__nodes__node_id__output_uploads_post.model_rebuild()
@@ -6713,11 +6660,18 @@ CallLogListItem.model_rebuild()
 CallLogListOut.model_rebuild()
 CallLogOut.model_rebuild()
 CallLogStatsOut.model_rebuild()
+CardArchiveIn.model_rebuild()
+CardCleanupOut.model_rebuild()
+CardCleanupSummary.model_rebuild()
 CardData.model_rebuild()
+CardDeletionImpact.model_rebuild()
+CardDeletionIn.model_rebuild()
 CardGenerationIn.model_rebuild()
 CardOut.model_rebuild()
 CardRegroupIn.model_rebuild()
+CardSelection.model_rebuild()
 CardUpdate.model_rebuild()
+CardUse.model_rebuild()
 CatalogOut.model_rebuild()
 CertificationIn.model_rebuild()
 CertificationOut.model_rebuild()
@@ -6726,6 +6680,8 @@ ChangeSummary.model_rebuild()
 CheckpointIn.model_rebuild()
 CheckpointOut.model_rebuild()
 CheckpointPut.model_rebuild()
+CleanupAsset.model_rebuild()
+CleanupFileOut.model_rebuild()
 ClipIdOperation.model_rebuild()
 ClipMergeOperation.model_rebuild()
 CloudSetup.model_rebuild()
@@ -6778,6 +6734,9 @@ DedupeStep.model_rebuild()
 DeleteApiKeyIn.model_rebuild()
 DeleteMutationOut.model_rebuild()
 DeleteOut.model_rebuild()
+DeletionCard.model_rebuild()
+DeletionOriginal.model_rebuild()
+DeletionProjectUse.model_rebuild()
 DemoActionIn.model_rebuild()
 DemoConfig.model_rebuild()
 DemoConfigIn.model_rebuild()
@@ -6788,6 +6747,7 @@ DemoServiceOut.model_rebuild()
 DeploymentServiceState.model_rebuild()
 DeploymentServicesOut.model_rebuild()
 DesktopLogin.model_rebuild()
+DetachedDocument.model_rebuild()
 DeveloperDocumentOut.model_rebuild()
 DeveloperDocumentsOut.model_rebuild()
 DirectorAgentCallComplete.model_rebuild()
@@ -6806,7 +6766,6 @@ DirectorProjectPatch.model_rebuild()
 DirectorProjectSummary.model_rebuild()
 DirectorToolCall.model_rebuild()
 DirectorToolOut.model_rebuild()
-DocumentOut.model_rebuild()
 DuplicateGroup.model_rebuild()
 DuplicateIn.model_rebuild()
 DuplicateMember.model_rebuild()
@@ -6815,10 +6774,6 @@ DuplicateSnapshot.model_rebuild()
 ElementTarget.model_rebuild()
 EndpointState.model_rebuild()
 EndpointStatus.model_rebuild()
-Experience.model_rebuild()
-ExportCreateIn.model_rebuild()
-ExportListOut.model_rebuild()
-ExportOut.model_rebuild()
 ExportPreview.model_rebuild()
 ExternalConnectionInput.model_rebuild()
 ExternalConnectionList.model_rebuild()
@@ -7018,8 +6973,6 @@ GenerationQueueLimits.model_rebuild()
 GenerationTaskListOut.model_rebuild()
 GenerationTaskOut.model_rebuild()
 HTTPValidationError.model_rebuild()
-HandoffIn.model_rebuild()
-HandoffOut.model_rebuild()
 HappierLaunch.model_rebuild()
 IdentityRequest.model_rebuild()
 IdlePreference.model_rebuild()
@@ -7029,8 +6982,6 @@ ImageCropIn.model_rebuild()
 ImageGenerationBatchCreateIn.model_rebuild()
 ImageGenerationTaskCreateIn.model_rebuild()
 ImportPreview.model_rebuild()
-ImportSourceListOut.model_rebuild()
-ImportSourceOut.model_rebuild()
 InferenceAssetImportIn.model_rebuild()
 InferenceAssetOut.model_rebuild()
 InferenceMessage.model_rebuild()
@@ -7042,30 +6993,16 @@ InferenceTaskOut.model_rebuild()
 InferenceTasksOut.model_rebuild()
 InferenceTextIn.model_rebuild()
 InferenceTextOut.model_rebuild()
-InputReference.model_rebuild()
 InstalledRemoteApps.model_rebuild()
 InstructionCreate.model_rebuild()
 InstructionOut.model_rebuild()
 IntegrationCheckOut.model_rebuild()
 IntegrationOverviewOut.model_rebuild()
-InterviewCreateIn.model_rebuild()
-InterviewExecutorOut.model_rebuild()
-InterviewInputSnapshot.model_rebuild()
-InterviewMaterialOut.model_rebuild()
-InterviewMaterialSnapshot.model_rebuild()
-InterviewPrepareIn.model_rebuild()
-InterviewRevisionIn.model_rebuild()
-InterviewRoomList.model_rebuild()
-InterviewRoomOut.model_rebuild()
-InterviewRoomSummary.model_rebuild()
-InterviewTaskOut.model_rebuild()
-InterviewTaskProgress.model_rebuild()
 KeyframeOperation.model_rebuild()
 KnowledgeBaseIn.model_rebuild()
 KnowledgeBaseOut.model_rebuild()
 KnowledgeBasePut.model_rebuild()
 KnowledgeNoteCreate.model_rebuild()
-KnowledgeTopic.model_rebuild()
 LayoutObjectLink.model_rebuild()
 LegacyTarget.model_rebuild()
 LibraryAssetImportIn.model_rebuild()
@@ -7078,6 +7015,7 @@ LocalModelAttachIn.model_rebuild()
 LocalModelOut.model_rebuild()
 LocalModelsOut.model_rebuild()
 LoginIn.model_rebuild()
+ManagedCard.model_rebuild()
 ManagementAccessAction.model_rebuild()
 ManagementApplicationAction.model_rebuild()
 ManagementJob.model_rebuild()
@@ -7145,24 +7083,10 @@ ModelTestTranscriptionWordOut.model_rebuild()
 ModelTestVideoGenerationIn.model_rebuild()
 ModelTurnIn.model_rebuild()
 ModelTurnOut.model_rebuild()
-MotionComposition.model_rebuild()
-MotionEffects.model_rebuild()
-MotionKeyframe.model_rebuild()
-MotionLayer.model_rebuild()
-MotionMask.model_rebuild()
-MotionMaskFrame.model_rebuild()
-MotionOperation.model_rebuild()
-MotionPoint.model_rebuild()
-MotionSettings.model_rebuild()
-MotionTransform.model_rebuild()
 MoveClipOperation.model_rebuild()
 NamedOption.model_rebuild()
 ObjectBinding.model_rebuild()
-OperationBatchIn.model_rebuild()
 PermissionInput.model_rebuild()
-PreparationBundle.model_rebuild()
-PreparationEvent.model_rebuild()
-PreparationSource.model_rebuild()
 PresentationAnimation.model_rebuild()
 PresentationAnnotation.model_rebuild()
 PresentationCell.model_rebuild()
@@ -7215,12 +7139,13 @@ PrevisSceneCreate.model_rebuild()
 PrevisSceneOut.model_rebuild()
 PrevisSceneSummary.model_rebuild()
 PrevisSceneUpdate.model_rebuild()
-ProjectCreateIn.model_rebuild()
+ProjectDeletionImpact.model_rebuild()
+ProjectDeletionIn.model_rebuild()
 ProjectFolderOpenOut.model_rebuild()
-ProjectListOut.model_rebuild()
-ProjectOut.model_rebuild()
-ProjectPatchIn.model_rebuild()
 ProjectPreview.model_rebuild()
+ProjectSettingCreate.model_rebuild()
+ProjectSettingOut.model_rebuild()
+ProjectSettingUpdate.model_rebuild()
 ProjectSnapshotImportWarning.model_rebuild()
 ProviderEnabledIn.model_rebuild()
 ProviderIn.model_rebuild()
@@ -7271,7 +7196,6 @@ RemoveTrackOperation.model_rebuild()
 RemoveTransitionOperation.model_rebuild()
 RenewApiKeyIn.model_rebuild()
 ReorderTrackOperation.model_rebuild()
-Requirement.model_rebuild()
 ResetPasswordOut.model_rebuild()
 ResolveReferences.model_rebuild()
 RestoreClipStatesOperation.model_rebuild()
@@ -7281,7 +7205,6 @@ RoleModelTemplate_Input.model_rebuild()
 RoleModelTemplate_Output.model_rebuild()
 RoleModelTemplateIn.model_rebuild()
 RoleModelTemplateOut.model_rebuild()
-RubricDimension.model_rebuild()
 RunCreateIn.model_rebuild()
 RunDetailOut.model_rebuild()
 RunEventIn.model_rebuild()
@@ -7299,9 +7222,15 @@ SavedFilterOut.model_rebuild()
 SavedFilterPut.model_rebuild()
 SavedSegmentTranscriptionIn.model_rebuild()
 SceneBinding.model_rebuild()
-ScriptEpisode.model_rebuild()
+ScriptBlock.model_rebuild()
+ScriptEpisode_Input.model_rebuild()
+ScriptEpisode_Output.model_rebuild()
+ScriptMention.model_rebuild()
 ScriptOut.model_rebuild()
-ScriptScene.model_rebuild()
+ScriptScene_Input.model_rebuild()
+ScriptScene_Output.model_rebuild()
+ScriptShot_Input.model_rebuild()
+ScriptShot_Output.model_rebuild()
 ScriptSource.model_rebuild()
 ScriptUpdate.model_rebuild()
 SearchCriteria.model_rebuild()
@@ -7323,6 +7252,10 @@ SetAssetOrganizationOperation.model_rebuild()
 SetAudioTransitionOperation.model_rebuild()
 SetClipSpeedOperation.model_rebuild()
 SetTransitionOperation.model_rebuild()
+SettingAssociation.model_rebuild()
+SettingAssociationResult.model_rebuild()
+SettingImpact.model_rebuild()
+SettingImpactItem.model_rebuild()
 Sheet.model_rebuild()
 ShotPrevis.model_rebuild()
 SkillCatalogOut.model_rebuild()
@@ -7517,12 +7450,22 @@ VisualCanvasVideoGenerationDraft.model_rebuild()
 VisualCanvasVideoNode.model_rebuild()
 VisualDesignReference.model_rebuild()
 VisualEntityOperation.model_rebuild()
+VisualInputDesignReference.model_rebuild()
+VisualInputEdge.model_rebuild()
+VisualInputReferenceSnapshot.model_rebuild()
 VisualMaterialCategory.model_rebuild()
 VisualNodeFinalOutputIn.model_rebuild()
 VisualNodeOutputCreateIn.model_rebuild()
 VisualNodeOutputListOut.model_rebuild()
 VisualNodeOutputOut.model_rebuild()
 VisualOperationsIn.model_rebuild()
+VisualOutputInputBindingIn.model_rebuild()
+VisualOutputInputCandidate.model_rebuild()
+VisualOutputInputCandidatesOut.model_rebuild()
+VisualOutputInputRevision.model_rebuild()
+VisualProjectCopyIn.model_rebuild()
+VisualProjectCopyOut.model_rebuild()
+VisualProjectDesignWarning.model_rebuild()
 VisualProjectSnapshotImportOut.model_rebuild()
 VisualPromptVersion.model_rebuild()
 VisualVideoPromptVersion.model_rebuild()

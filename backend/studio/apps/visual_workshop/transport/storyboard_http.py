@@ -6,7 +6,7 @@ from studio.apps.visual_workshop.storyboard.records import SqlStoryboardRecords
 from studio.apps.visual_workshop.storyboard.schemas import StoryboardOut, StoryboardUpdate
 from studio.apps.visual_workshop.storyboard.workflow import Storyboards
 from studio.apps.visual_workshop.transport.project_errors import resolve
-from studio.assembly.http_dependencies import OwnerDep, SessionDep
+from studio.runtime.http.dependencies import OwnerDep, SessionDep
 
 router = APIRouter(prefix="/visual-workshop", tags=["visual-workshop"])
 

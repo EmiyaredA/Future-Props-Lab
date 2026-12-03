@@ -1,22 +1,27 @@
-import { useState } from "react";
+import type { ApiDownload } from "@platform/api/client";
+import { useAccountId } from "@platform/auth/AccountAccess";
 import {
   useMutation,
   useQuery,
   useQueryClient,
   type QueryKey,
 } from "@tanstack/react-query";
-import type { ApiDownload } from "@platform/api/client";
+import { useRef, useState } from "react";
 import { downloadProjectSnapshot } from "./downloadProjectSnapshot";
-import type { ProjectEditorState } from "./ProjectEditorDialog";
 import {
   prependProject,
   removeProject,
   upsertProject,
   type ProjectCollection,
 } from "./projectCollection";
+import type { ProjectEditorState } from "./ProjectEditorDialog";
 
 type ProjectRecord = { id: string; title: string };
-type ImportResult<T> = { project: T; warnings?: { message: string }[] };
+type ImportResult<T> = {
+  project: T;
+  warnings?: { message: string }[];
+  copy_scope?: "full" | "design-v1";
+};
 export type ProjectPatch<T> = { project: T; changes: Partial<T> };
 
 export type ProjectLibraryAdapter<T extends ProjectRecord> = {
@@ -27,7 +32,9 @@ export type ProjectLibraryAdapter<T extends ProjectRecord> = {
   deleteProject: (project: T) => Promise<unknown>;
   importSnapshot: (file: File) => Promise<ImportResult<T>>;
   exportSnapshot: (project: T) => Promise<ApiDownload>;
-  openFolder: (project: T) => Promise<unknown>;
+  copyProject?: (project: T, requestId: string) => Promise<ImportResult<T>>;
+  onCopied?: () => void;
+  openFolder?: (project: T) => Promise<unknown>;
   onOpenProject: (projectId: string) => void;
   errorMessage: (error: unknown) => string;
 };
@@ -36,6 +43,8 @@ export function useProjectLibraryController<T extends ProjectRecord>(
   adapter: ProjectLibraryAdapter<T>,
 ) {
   const client = useQueryClient();
+  const owner = useAccountId();
+  const copyRequests = useRef(new Map<string, string>());
   const [editor, setEditor] = useState<ProjectEditorState<T> | null>(null);
   const [notice, setNotice] = useState("");
   const projectsQuery = useQuery({
@@ -100,7 +109,60 @@ export function useProjectLibraryController<T extends ProjectRecord>(
     onError: (error) => setNotice(adapter.errorMessage(error)),
   });
   const openFolderMutation = useMutation({
-    mutationFn: adapter.openFolder,
+    mutationFn: (project: T) =>
+      adapter.openFolder
+        ? adapter.openFolder(project)
+        : Promise.reject(new Error("无法打开项目文件夹")),
+    onError: (error) => setNotice(adapter.errorMessage(error)),
+  });
+
+  const copyKey = (project: T) =>
+    `project-copy:${owner ?? "local"}:${project.id}`;
+  const copyMutation = useMutation({
+    mutationFn: (project: T) => {
+      const key = copyKey(project);
+      let requestId = copyRequests.current.get(key);
+      if (!requestId) {
+        try {
+          requestId = sessionStorage.getItem(key) ?? undefined;
+        } catch {
+          /* storage unavailable */
+        }
+        requestId ??= crypto.randomUUID();
+        copyRequests.current.set(key, requestId);
+        try {
+          sessionStorage.setItem(key, requestId);
+        } catch {
+          /* retain the in-memory receipt */
+        }
+      }
+      setNotice(
+        `正在复制“${project.title}”的设计和输入素材，不包含产出。大项目可能需要一些时间。`,
+      );
+      if (!adapter.copyProject) throw new Error("此工坊暂不支持复制");
+      return adapter.copyProject(project, requestId);
+    },
+    onSuccess: ({ project, warnings, copy_scope }, source) => {
+      const key = copyKey(source);
+      copyRequests.current.delete(key);
+      try {
+        sessionStorage.removeItem(key);
+      } catch {
+        /* storage unavailable */
+      }
+      client.setQueryData<ProjectCollection<T>>(adapter.queryKey, (current) =>
+        upsertProject(current, project),
+      );
+      const message =
+        copy_scope === "full"
+          ? `已恢复此前完成的完整副本“${project.title}”；再次复制将仅复制项目设计。`
+          : `已复制为“${project.title}”，未携带产出。`;
+      setNotice(
+        [message, ...(warnings ?? []).map((item) => item.message)].join(" "),
+      );
+      adapter.onCopied?.();
+      refresh();
+    },
     onError: (error) => setNotice(adapter.errorMessage(error)),
   });
 
@@ -116,6 +178,7 @@ export function useProjectLibraryController<T extends ProjectRecord>(
     deleteMutation,
     importMutation,
     exportMutation,
+    copyMutation,
     openFolderMutation,
     pending:
       createMutation.isPending ||

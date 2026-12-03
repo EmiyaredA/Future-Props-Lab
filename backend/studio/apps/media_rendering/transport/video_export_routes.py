@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from studio.apps.media_rendering.local.presets import RENDER_PRESETS
 from studio.apps.media_rendering.local.timeline_ranges import timeline_duration_us
-from studio.contracts.motion_compositor.motion_preview import sha256
+from studio.contracts.media_rendering.frame_sources import sha256
 from studio.contracts.video_editor.timeline_document import (
     VideoEditorChromaKey,
     parse_timeline_document,

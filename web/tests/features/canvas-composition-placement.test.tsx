@@ -54,7 +54,6 @@ function setup(prepare: Mock) {
         revealNodes: vi.fn(),
         setSelectedNodeIds: vi.fn(),
         setInspectedNodeId: vi.fn(),
-        setAssetsOpen: vi.fn(),
       }),
     {
       wrapper: ({ children }: { children: ReactNode }) => (

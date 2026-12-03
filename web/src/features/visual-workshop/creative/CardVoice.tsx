@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
-import { Music, Upload } from "lucide-react";
 import { useApiBlobUrl } from "@platform/api/useApiBlobUrl";
+import { Music, Upload } from "lucide-react";
+import { useRef, useState } from "react";
 
 function VoiceAudio({
   assetId,
@@ -88,7 +88,7 @@ export function CardVoice({
           {assetId && (
             <button
               type="button"
-              className="creative-quiet"
+              className="creative-quiet card-editor-voice-remove"
               disabled={busy}
               onClick={onRemove}
             >

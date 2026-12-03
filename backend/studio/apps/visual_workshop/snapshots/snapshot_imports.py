@@ -1,6 +1,7 @@
 """Import a validated Visual ZIP through Assets staging and durable delivery."""
 
 import re
+from copy import copy
 from uuid import UUID
 
 import httpx
@@ -61,10 +62,21 @@ class SnapshotDelivery(FileBatchDelivery):
 
 
 class SnapshotImports:
-    def __init__(self, state, archive, delivery):
+    def __init__(self, state, archive, delivery, *, source_path=IMPORT, preserve_bindings=False):
         self.state, self.archive, self.delivery = state, archive, delivery
+        self.source_path, self.preserve_bindings = source_path, preserve_bindings
+        if source_path != IMPORT:
+            self.archive = copy(archive)
+            self.archive.source_path = source_path
 
-    async def run(self, session, owner, upload, assertion):
+    async def run(self, session, owner, upload, assertion, *, batch_id=None):
+        if batch_id is not None:
+            previous = await session.get(self.delivery.records, (owner, batch_id))
+            if previous is not None and previous.state in {"commit", "published"}:
+                await upload.close()
+                await session.rollback()
+                return (await self.delivery.deliver(owner, batch_id)).public
+            await session.rollback()
         try:
             self.state.snapshot_settings.staging(0)
         except BaseException:
@@ -75,9 +87,22 @@ class SnapshotImports:
             self.state.snapshot_settings, incoming, expected_application="visual-workshop"
         )
         try:
-            values = SnapshotValues(staged)
+            values = SnapshotValues(staged, preserve_bindings=self.preserve_bindings)
             digest = incoming.digest.hexdigest()
-            batch_id, previous = await reserve_import(session, self.delivery.records, owner, digest)
+            if batch_id is None:
+                batch_id, previous = await reserve_import(
+                    session, self.delivery.records, owner, digest
+                )
+            else:
+                session.add(
+                    self.delivery.records(
+                        owner_user_id=owner,
+                        batch_id=batch_id,
+                        source_sha256=digest,
+                    )
+                )
+                await session.commit()
+                previous = None
             if previous == "staging":
                 raise ProjectSnapshotError("同一视觉项目快照正在导入", status=503)
             if previous != "commit":
@@ -100,7 +125,7 @@ class SnapshotImports:
             await validate_local_graph(session, graph, owner)
             await self.archive.seal(owner, key, manifest, assertion)
             active = await self.state.snapshot_authorization.status(
-                assertion=assertion, method="POST", path=IMPORT
+                assertion=assertion, method="POST", path=self.source_path
             )
             if active is not True:
                 raise ProjectSnapshotError(
@@ -143,6 +168,8 @@ class SnapshotImports:
             if getattr(node, "generation_draft", None) is not None
             and node.generation_draft.model_id
         }
+        if self.preserve_bindings:
+            return {identity: identity for identity in used}
         for identity in sorted(used & values.references.keys()):
             try:
                 references[identity] = ModelIdentity.model_validate(values.references[identity])
@@ -153,7 +180,7 @@ class SnapshotImports:
         query = SnapshotModelResolution(references=references)
         peer = self.state.capabilities
         grant = RequestGrant(
-            "visual", MODEL_RESOLVE_PURPOSE, "POST", IMPORT, "models", "POST", query.path
+            "visual", MODEL_RESOLVE_PURPOSE, "POST", self.source_path, "models", "POST", query.path
         )
         try:
             token = await peer.authorize_request(assertion, grant)

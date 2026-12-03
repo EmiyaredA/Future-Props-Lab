@@ -41,11 +41,7 @@ test("application icons and recent entries show complete pictures across sizes a
   await page.addInitScript(() =>
     localStorage.setItem(
       "future-props-recent-applications",
-      JSON.stringify([
-        "thought-workshop",
-        "agent-workbench",
-        "interview-assistant",
-      ]),
+      JSON.stringify(["thought-workshop", "agent-workbench"]),
     ),
   );
   await page.setViewportSize({ width: 1440, height: 1024 });

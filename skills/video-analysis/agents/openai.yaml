@@ -1,0 +1,4 @@
+interface:
+  display_name: "视频分析"
+  short_description: "分析视频画面、时间线和可用音频线索，整理摘要与时间点"
+  default_prompt: "使用 $video-analysis 分析这个视频，概括内容并列出关键时间点。"

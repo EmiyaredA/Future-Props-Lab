@@ -2,7 +2,6 @@ import {
   BookOpen,
   Clapperboard,
   Film,
-  MessagesSquare,
   Mic2,
   Presentation,
   Sheet,
@@ -106,39 +105,12 @@ export const VIDEO_EDITOR_DEFINITION = {
   brandImage: "/brand/video-editor-mark.png",
 } as const satisfies ApplicationDefinition;
 
-export const MOTION_COMPOSITOR_DEFINITION = {
-  id: "motion-compositor",
-  serviceId: "motion",
-  name: "特效制作工坊",
-  description: "制作可编辑的二维特效、路径遮罩与透明镜头。",
-  category: "visual",
-  capabilities: ["特效", "遮罩", "关键帧", "透明导出"],
-  path: "/apps/motion-compositor",
-  icon: Clapperboard,
-  brandImage: "/brand/motion-compositor-mark.png",
-} as const satisfies ApplicationDefinition;
-
-export const INTERVIEW_ASSISTANT_DEFINITION = {
-  id: "interview-assistant",
-  serviceId: "interview",
-  name: "面试助手",
-  category: "productivity",
-  description:
-    "由本机 Codex 读取 JD 与简历、检索整理本场资料，再进行文字面试练习。",
-  capabilities: ["面试", "简历", "复盘"],
-  path: "/apps/interview-assistant",
-  icon: MessagesSquare,
-  brandImage: "/brand/interview-assistant-mark.png",
-} as const satisfies ApplicationDefinition;
-
 export const APPLICATION_DEFINITIONS = [
   PRESENTATION_WORKSHOP_DEFINITION,
   THOUGHT_WORKSHOP_DEFINITION,
-  INTERVIEW_ASSISTANT_DEFINITION,
   VISUAL_WORKSHOP_DEFINITION,
   GALGAME_WORKSHOP_DEFINITION,
   VIDEO_EDITOR_DEFINITION,
-  MOTION_COMPOSITOR_DEFINITION,
   AUDIO_ANNOTATION_DEFINITION,
   DIRECTOR_DESK_DEFINITION,
   SPREADSHEET_WORKSHOP_DEFINITION,

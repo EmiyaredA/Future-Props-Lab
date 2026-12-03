@@ -1,24 +1,25 @@
+import * as Tooltip from "@radix-ui/react-tooltip";
+import { CustomSelect } from "@shared/ui/CustomSelect";
+import { Copy, Info, ScanText, Text } from "lucide-react";
 import {
   type ComponentProps,
   useEffect,
-  useMemo,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
-import { Copy, Info, ScanText, Text } from "lucide-react";
-import * as Tooltip from "@radix-ui/react-tooltip";
-import { CustomSelect } from "@shared/ui/CustomSelect";
 import { GenerationPromptEditor } from "./GenerationPromptEditor";
-import { PromptVersionControls } from "./PromptVersionControls";
-import type { usePromptVersions } from "./usePromptVersions";
+import { InputPromptDiff } from "./InputDiff";
+import "./prompt-rendering.css";
+import type { PromptReferenceSlots } from "./promptRendering";
 import {
   promptRenderAdapters,
   resolvePromptRendering,
 } from "./promptRendering";
 import { promptRenderViews } from "./promptRenderViews";
-import type { PromptReferenceSlots } from "./promptRendering";
-import "./prompt-rendering.css";
+import { PromptVersionControls } from "./PromptVersionControls";
+import type { usePromptVersions } from "./usePromptVersions";
 
 export function GenerationPromptField({
   versions,
@@ -116,6 +117,21 @@ export function GenerationPromptField({
       setCopyNotice("复制失败，请切换到普通文本后选择复制。");
     }
   };
+
+  if (versions?.comparing)
+    return (
+      <div
+        className="generation-prompt-field"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          minHeight: 0,
+          flex: 1,
+        }}
+      >
+        <InputPromptDiff versions={versions} />
+      </div>
+    );
 
   return (
     <div

@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from studio.contracts.asset_library.descriptions import ID
 from studio.contracts.galgame_workshop.galgame_assets import PREFIX, SOURCE
-from studio.contracts.motion_compositor.motion_preview import DIGEST, sha256
+from studio.contracts.media_rendering.frame_sources import DIGEST, sha256
 from studio.contracts.motion_compositor.motion_snapshot import MotionArchiveManifest
 from studio.contracts.thought_workshop.thought_archives import ArchiveFileKey
 

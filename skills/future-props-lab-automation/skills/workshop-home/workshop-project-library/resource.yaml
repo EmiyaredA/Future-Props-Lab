@@ -1,0 +1,25 @@
+{
+  "id": "workshop-project-library",
+  "name": "workshop-project-library",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "Automates Future Props Lab workshop home project libraries—list, create, rename, delete, snapshots, open App pages. Use when managing workshop projects before in-document editing (visual, galgame, video, presentation, annotation).",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md"
+  ],
+  "tags": [
+    "FPL 自动化"
+  ],
+  "targets": [
+    "FPL 工坊"
+  ],
+  "origin": "fpl-automation/skills/workshop-home/workshop-project-library",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

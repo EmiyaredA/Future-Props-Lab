@@ -1,0 +1,4 @@
+interface:
+  display_name: "研究调研与图文报告"
+  short_description: "综合论文、官方研究、代码与社区，记录影响力和图文证据并生成逐篇与总报告"
+  default_prompt: "用 $research-to-document 综合调研指定主题，按 MDX 模板生成逐篇精读与总报告；精读涉及的图、公式和表格逐项附原文截图并解释，无相关图表时说明机制、证据与局限。存入思绪工坊及多维台账，正文不重复标题。"

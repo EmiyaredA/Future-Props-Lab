@@ -103,6 +103,8 @@ def host_workers(root):
         if not Path(definition.get("WorkingDirectory", "/")).is_relative_to(root):
             continue
         label = definition["Label"]
+        if label.rsplit(".", 1)[1] in {"motion", "interview"}:
+            continue
         loaded = subprocess.run(
             ["launchctl", "print", f"gui/{os.getuid()}/{label}"], capture_output=True
         )

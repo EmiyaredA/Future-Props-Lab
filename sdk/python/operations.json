@@ -59,10 +59,6 @@
     "method": "delete_tool_api",
     "resource": "integrations"
   },
-  "DELETE /v1/interview-assistant/rooms/{room_id}": {
-    "method": "delete_interview_room",
-    "resource": "interview"
-  },
   "DELETE /v1/llm-call-logs/{log_id}": {
     "method": "delete_one",
     "resource": "logs"
@@ -106,10 +102,6 @@
   "DELETE /v1/model-test/transcription-tasks/{task_id}": {
     "method": "delete_transcription_task",
     "resource": "testing"
-  },
-  "DELETE /v1/motion-compositor/projects/{project_id}": {
-    "method": "delete_project",
-    "resource": "motion_compositor"
   },
   "DELETE /v1/presentation-workshop/examples/{example_id}": {
     "method": "delete_example",
@@ -531,34 +523,6 @@
     "method": "validation_attempts",
     "resource": "integrations"
   },
-  "GET /v1/interview-assistant/executor": {
-    "method": "get_interview_executor",
-    "resource": "interview"
-  },
-  "GET /v1/interview-assistant/rooms": {
-    "method": "list_interview_rooms",
-    "resource": "interview"
-  },
-  "GET /v1/interview-assistant/rooms/{room_id}": {
-    "method": "get_interview_room",
-    "resource": "interview"
-  },
-  "GET /v1/interview-assistant/rooms/{room_id}/materials/{material_id}/download": {
-    "method": "download_interview_material",
-    "resource": "interview"
-  },
-  "GET /v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/bundle": {
-    "method": "get_interview_bundle",
-    "resource": "interview"
-  },
-  "GET /v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/events": {
-    "method": "get_interview_progress",
-    "resource": "interview"
-  },
-  "GET /v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/export": {
-    "method": "export_interview_bundle",
-    "resource": "interview"
-  },
   "GET /v1/llm-call-logs": {
     "method": "list_logs",
     "resource": "logs"
@@ -670,50 +634,6 @@
   "GET /v1/model-test/transcription-tasks/{task_id}/input-content": {
     "method": "transcription_input_content",
     "resource": "testing"
-  },
-  "GET /v1/motion-compositor/import-sources": {
-    "method": "import_sources",
-    "resource": "motion_compositor"
-  },
-  "GET /v1/motion-compositor/projects": {
-    "method": "list_projects",
-    "resource": "motion_compositor"
-  },
-  "GET /v1/motion-compositor/projects/{project_id}": {
-    "method": "get_project",
-    "resource": "motion_compositor"
-  },
-  "GET /v1/motion-compositor/projects/{project_id}/assets": {
-    "method": "list_assets",
-    "resource": "motion_compositor"
-  },
-  "GET /v1/motion-compositor/projects/{project_id}/assets/{asset_id}/file": {
-    "method": "asset_file",
-    "resource": "motion_compositor"
-  },
-  "GET /v1/motion-compositor/projects/{project_id}/document": {
-    "method": "get_document",
-    "resource": "motion_compositor"
-  },
-  "GET /v1/motion-compositor/projects/{project_id}/exports": {
-    "method": "list_exports",
-    "resource": "motion_compositor"
-  },
-  "GET /v1/motion-compositor/projects/{project_id}/exports/{task_id}": {
-    "method": "get_export",
-    "resource": "motion_compositor"
-  },
-  "GET /v1/motion-compositor/projects/{project_id}/exports/{task_id}/download/{format_name}": {
-    "method": "download_export",
-    "resource": "motion_compositor"
-  },
-  "GET /v1/motion-compositor/projects/{project_id}/preview/frame": {
-    "method": "exact_frame",
-    "resource": "motion_compositor"
-  },
-  "GET /v1/motion-compositor/projects/{project_id}/snapshot": {
-    "method": "export_snapshot",
-    "resource": "motion_compositor"
   },
   "GET /v1/platform/accounts": {
     "method": "accounts",
@@ -987,8 +907,20 @@
     "method": "list_account_asset_cards",
     "resource": "visual"
   },
+  "GET /v1/visual-workshop/asset-cards/cleanups": {
+    "method": "list_asset_card_cleanups",
+    "resource": "visual"
+  },
+  "GET /v1/visual-workshop/asset-cards/cleanups/{request_id}": {
+    "method": "get_asset_card_cleanup",
+    "resource": "visual"
+  },
   "GET /v1/visual-workshop/asset-cards/{card_id}": {
     "method": "get_account_asset_card",
+    "resource": "visual"
+  },
+  "GET /v1/visual-workshop/asset-cards/{card_id}/setting-impact": {
+    "method": "card_setting_impact",
     "resource": "visual"
   },
   "GET /v1/visual-workshop/generation-batches": {
@@ -1039,12 +971,20 @@
     "method": "get_creation_links",
     "resource": "visual"
   },
+  "GET /v1/visual-workshop/projects/{project_id}/deletion-impact": {
+    "method": "project_deletion_impact",
+    "resource": "visual"
+  },
   "GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs": {
     "method": "list_node_outputs",
     "resource": "visual"
   },
   "GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}": {
     "method": "get_node_output",
+    "resource": "visual"
+  },
+  "GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates": {
+    "method": "output_input_candidates",
     "resource": "visual"
   },
   "GET /v1/visual-workshop/projects/{project_id}/previs-scenes": {
@@ -1057,6 +997,14 @@
   },
   "GET /v1/visual-workshop/projects/{project_id}/script": {
     "method": "get_visual_script",
+    "resource": "visual"
+  },
+  "GET /v1/visual-workshop/projects/{project_id}/settings": {
+    "method": "list_project_settings",
+    "resource": "visual"
+  },
+  "GET /v1/visual-workshop/projects/{project_id}/settings/{setting_id}/impact": {
+    "method": "project_setting_impact",
     "resource": "visual"
   },
   "GET /v1/visual-workshop/projects/{project_id}/snapshot": {
@@ -1158,10 +1106,6 @@
   "PATCH /v1/model-test/conversations/{conversation_id}": {
     "method": "patch_conversation",
     "resource": "testing"
-  },
-  "PATCH /v1/motion-compositor/projects/{project_id}": {
-    "method": "patch_project",
-    "resource": "motion_compositor"
   },
   "PATCH /v1/platform/accounts/{user_id}": {
     "method": "patch_account",
@@ -1337,6 +1281,10 @@
   },
   "POST /v1/auth/change-password": {
     "method": "change_current_password",
+    "resource": "accounts"
+  },
+  "POST /v1/auth/local-login": {
+    "method": "local_login",
     "resource": "accounts"
   },
   "POST /v1/auth/login": {
@@ -1623,22 +1571,6 @@
     "method": "reconcile_validation",
     "resource": "integrations"
   },
-  "POST /v1/interview-assistant/rooms": {
-    "method": "create_interview_room",
-    "resource": "interview"
-  },
-  "POST /v1/interview-assistant/rooms/{room_id}/materials": {
-    "method": "upload_interview_material",
-    "resource": "interview"
-  },
-  "POST /v1/interview-assistant/rooms/{room_id}/preparations": {
-    "method": "prepare_interview",
-    "resource": "interview"
-  },
-  "POST /v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/cancel": {
-    "method": "cancel_interview_preparation",
-    "resource": "interview"
-  },
   "POST /v1/llm-call-logs/batch-delete": {
     "method": "batch_delete",
     "resource": "logs"
@@ -1746,38 +1678,6 @@
   "POST /v1/model-test/transcription-tasks/upload": {
     "method": "upload_transcription_task",
     "resource": "testing"
-  },
-  "POST /v1/motion-compositor/projects": {
-    "method": "create_project",
-    "resource": "motion_compositor"
-  },
-  "POST /v1/motion-compositor/projects/snapshot-imports": {
-    "method": "import_snapshot",
-    "resource": "motion_compositor"
-  },
-  "POST /v1/motion-compositor/projects/{project_id}/assets": {
-    "method": "upload_asset",
-    "resource": "motion_compositor"
-  },
-  "POST /v1/motion-compositor/projects/{project_id}/assets/import": {
-    "method": "import_assets",
-    "resource": "motion_compositor"
-  },
-  "POST /v1/motion-compositor/projects/{project_id}/document/operations": {
-    "method": "edit_document",
-    "resource": "motion_compositor"
-  },
-  "POST /v1/motion-compositor/projects/{project_id}/exports": {
-    "method": "create_export",
-    "resource": "motion_compositor"
-  },
-  "POST /v1/motion-compositor/projects/{project_id}/exports/{task_id}/cancel": {
-    "method": "cancel_export",
-    "resource": "motion_compositor"
-  },
-  "POST /v1/motion-compositor/projects/{project_id}/exports/{task_id}/video-editor-handoffs": {
-    "method": "send_to_video_editor",
-    "resource": "motion_compositor"
   },
   "POST /v1/platform/accounts": {
     "method": "add_account",
@@ -2099,6 +1999,22 @@
     "method": "create_account_asset_card",
     "resource": "visual"
   },
+  "POST /v1/visual-workshop/asset-cards/archive": {
+    "method": "archive_asset_cards",
+    "resource": "visual"
+  },
+  "POST /v1/visual-workshop/asset-cards/cleanups/{request_id}/retry": {
+    "method": "retry_asset_card_cleanup",
+    "resource": "visual"
+  },
+  "POST /v1/visual-workshop/asset-cards/deletion-impact": {
+    "method": "preview_asset_card_deletion",
+    "resource": "visual"
+  },
+  "POST /v1/visual-workshop/asset-cards/deletions": {
+    "method": "delete_asset_cards",
+    "resource": "visual"
+  },
   "POST /v1/visual-workshop/asset-cards/regroup": {
     "method": "regroup_account_asset_cards",
     "resource": "visual"
@@ -2143,6 +2059,10 @@
     "method": "apply_canvas_operations",
     "resource": "visual"
   },
+  "POST /v1/visual-workshop/projects/{project_id}/copies": {
+    "method": "duplicate_project",
+    "resource": "visual"
+  },
   "POST /v1/visual-workshop/projects/{project_id}/generation-batches": {
     "method": "create_generation_batch",
     "resource": "generation"
@@ -2177,6 +2097,14 @@
   },
   "POST /v1/visual-workshop/projects/{project_id}/reference-images": {
     "method": "register_project_reference_image",
+    "resource": "visual"
+  },
+  "POST /v1/visual-workshop/projects/{project_id}/settings": {
+    "method": "create_project_setting",
+    "resource": "visual"
+  },
+  "POST /v1/visual-workshop/projects/{project_id}/settings/{setting_id}/association": {
+    "method": "associate_project_setting",
     "resource": "visual"
   },
   "PUT /v1/account/profile/avatar": {
@@ -2279,12 +2207,20 @@
     "method": "set_node_final_output",
     "resource": "visual"
   },
+  "PUT /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding": {
+    "method": "bind_output_input",
+    "resource": "visual"
+  },
   "PUT /v1/visual-workshop/projects/{project_id}/previs-scenes/{scene_id}": {
     "method": "update_previs_scene",
     "resource": "visual"
   },
   "PUT /v1/visual-workshop/projects/{project_id}/script": {
     "method": "put_visual_script",
+    "resource": "visual"
+  },
+  "PUT /v1/visual-workshop/projects/{project_id}/settings/{setting_id}": {
+    "method": "update_project_setting",
     "resource": "visual"
   },
   "PUT /v1/visual-workshop/projects/{project_id}/storyboard": {

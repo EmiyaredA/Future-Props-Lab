@@ -1,28 +1,28 @@
-import { createPortal } from "react-dom";
-import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { GenerationDrawer } from "../generation/GenerationDrawer";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
-  CancelQueuedTasks,
-  CancelQueuedBatch,
-} from "../generation/CancelQueuedTasks";
-import {
-  getGenerationTask,
   getGenerationBatch,
+  getGenerationTask,
   type GenerationBatch,
   type VisualCanvasNode,
 } from "../api";
-import { visualWorkshopQueryKeys } from "../queryKeys";
 import {
-  taskActivity,
+  CancelQueuedBatch,
+  CancelQueuedTasks,
+} from "../generation/CancelQueuedTasks";
+import {
   batchActivity,
+  taskActivity,
 } from "../generation/generationActivityModel";
-import { useResolvedCanvasInputs } from "../generation/useResolvedCanvasInputs";
+import { GenerationDrawer } from "../generation/GenerationDrawer";
 import type {
   CanvasReferenceContext,
   DesignReferenceRequest,
 } from "../generation/generationDrawerTypes";
+import { useResolvedCanvasInputs } from "../generation/useResolvedCanvasInputs";
+import { visualWorkshopQueryKeys } from "../queryKeys";
 
 type MediaNode = Exclude<VisualCanvasNode, { kind: "text" }>;
 
@@ -186,6 +186,7 @@ export function CanvasNodeInspector({
         </>
       )}
       <GenerationDrawer
+        key={node.id}
         compact
         referenceContext={referenceContext}
         referenceInputs={resolvedInputs.inputs}

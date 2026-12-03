@@ -1,28 +1,17 @@
-import type { ProjectWorkspace, WorkbenchView } from "../ProjectCreativeTools";
-import {
-  ProjectWorkspaceNavigation,
-  type WorkspaceEditorState,
-  type WorkspaceLeave,
-} from "../ProjectWorkspaceNavigation";
-import type { WorkbenchSection } from "../board/MaterialViews";
-import type { StoryboardWorkbench } from "../storyboard/workbench";
-import type { Shot } from "../storyboard/api";
+import { ProjectBoard } from "@features/visual-workshop/board/ProjectBoard";
+import { useVisualCanvasController } from "@features/visual-workshop/canvas/useVisualCanvasController";
+import type { VisualWorkshopCanvasPageProps } from "@features/visual-workshop/canvas/visualCanvasTypes";
+import { VisualWorkshopCanvasView } from "@features/visual-workshop/canvas/VisualWorkshopCanvasView";
 import { apiErrorMessage } from "@platform/api/errors";
-import { LoadingState } from "@shared/ui/LoadingState";
-import { useAccountId } from "@platform/auth/AccountAccess";
-import "../project-workspace.css";
-import "../workspace-controls.css";
 import { subscribeAmadeusMutation } from "@platform/assistant";
 import {
   assistantElementSource,
   useAssistantElements,
 } from "@platform/assistantElements";
+import { useAccountId } from "@platform/auth/AccountAccess";
+import { LoadingState } from "@shared/ui/LoadingState";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { useUnsavedNavigation } from "@shared/ui/useUnsavedNavigation";
-import type { VisualWorkshopCanvasPageProps } from "@features/visual-workshop/canvas/visualCanvasTypes";
-import { useVisualCanvasController } from "@features/visual-workshop/canvas/useVisualCanvasController";
-import { VisualWorkshopCanvasView } from "@features/visual-workshop/canvas/VisualWorkshopCanvasView";
-import { VisualProjectHeader } from "./VisualProjectHeader";
 import {
   lazy,
   Suspense,
@@ -31,16 +20,27 @@ import {
   useRef,
   useState,
 } from "react";
-import { visualWorkshopQueryKeys } from "../queryKeys";
-import { nodeLabel } from "./geometry";
-import { ProjectBoard } from "@features/visual-workshop/board/ProjectBoard";
+import { type VisualNodeOutput } from "../api";
+import type { WorkbenchSection } from "../board/MaterialViews";
 import {
   PrevisReferenceDialog,
   type PrevisAdoption,
 } from "../previs/PrevisReferenceDialog";
+import "../project-workspace.css";
+import type { ProjectWorkspace, WorkbenchView } from "../ProjectCreativeTools";
+import {
+  ProjectWorkspaceNavigation,
+  type WorkspaceEditorState,
+  type WorkspaceLeave,
+} from "../ProjectWorkspaceNavigation";
+import { visualWorkshopQueryKeys } from "../queryKeys";
+import type { Shot } from "../storyboard/api";
 import { getStoryboard } from "../storyboard/api";
 import { productionDraft } from "../storyboard/productionDraft";
-import { type VisualNodeOutput } from "../api";
+import type { StoryboardWorkbench } from "../storyboard/workbench";
+import "../workspace-controls.css";
+import { nodeLabel } from "./geometry";
+import { VisualProjectHeader } from "./VisualProjectHeader";
 
 import { cardsKey, listCards, type ScriptSeed } from "../creative/api";
 
@@ -479,6 +479,8 @@ function ProjectWorkspacePage(props: VisualWorkshopCanvasPageProps) {
                 return { ...shot, video_node_id: node.id };
               }}
               onPrevis={openPrevis}
+              onOpenStage={(id) => openPrevis(undefined, id)}
+              onOpenNode={locateNode}
               renderHeader={(busy, leave, dirty) =>
                 renderEditorNavigation("script", busy, leave, dirty)
               }

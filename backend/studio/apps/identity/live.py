@@ -61,14 +61,14 @@ from studio.contracts.identity.permissions import (
     role_permissions,
 )
 from studio.contracts.model_service.annotation import target as annotation_transcription_target
-from studio.contracts.motion_compositor.motion_exports import render_target
 from studio.contracts.tools.tools_video_library import is_library_path as is_tools_output_path
 from studio.contracts.video_editor.video_assets import video_write_target
 from studio.contracts.video_editor.video_audio import audio_target
 from studio.contracts.video_editor.video_frames import target as video_frame_target
-from studio.contracts.video_editor.video_handoff import handoff_target
 from studio.contracts.video_editor.video_segments import bundle_target as segment_bundle_target
 from studio.contracts.video_editor.video_snapshot import archive_target as video_archive_target
+from studio.contracts.visual_workshop.card_cleanup import cleanup_target
+from studio.contracts.visual_workshop.copy_permissions import design_asset_target
 from studio.contracts.visual_workshop.visual_acceptance_assets import acceptance_asset_target
 from studio.contracts.visual_workshop.visual_agent_review import asset_target as review_asset_target
 from studio.contracts.visual_workshop.visual_agent_review import frame_target as review_frame_target
@@ -125,15 +125,7 @@ class LiveRequest(BaseModel):
 async def live(request: Request, body: LiveRequest):
     options = request.app.state.identity_options
     credential = request.headers.get("authorization", "").removeprefix("Bearer ")
-    render_export = body.service == "rendering" and render_target(body.method, body.path)
     expected = options["service_credentials"].get(body.service)
-    assets_credential = options["service_credentials"].get("assets")
-    if (
-        render_export
-        and assets_credential
-        and secrets.compare_digest(credential, assets_credential)
-    ):
-        expected = assets_credential
     if expected is None or not secrets.compare_digest(credential, expected):
         raise HTTPException(403, "service_credential_required")
     operation = request.app.state.service_catalog.match(body.method, body.path)
@@ -151,11 +143,6 @@ async def live(request: Request, body: LiveRequest):
     from studio.contracts.creative_workshop.creative_source_evidence import source_transfer_target
     from studio.contracts.creative_workshop.creative_stdio import stdio_target
     from studio.contracts.integrations.external_sync import close_target, read_target
-    from studio.contracts.motion_compositor.motion_assets import motion_asset_write_target
-    from studio.contracts.motion_compositor.motion_preview import (
-        preview_target as motion_preview_target,
-    )
-    from studio.contracts.motion_compositor.motion_snapshot import motion_archive_target
     from studio.contracts.presentation_workshop.presentation_archives import (
         archive_target as presentation_archive_target,
     )
@@ -203,10 +190,8 @@ async def live(request: Request, body: LiveRequest):
         or visual_sample_asset_target(body.method, body.path)
         or archive_target(body.method, body.path)
         or presentation_archive_target(body.method, body.path)
-        or motion_asset_write_target(body.method, body.path)
         or video_write_target(body.method, body.path)
         or video_archive_target(body.method, body.path)
-        or motion_archive_target(body.method, body.path)
         or community_upload_target(body.method, body.path)
     )
     private_render = body.service == "rendering" and (
@@ -216,12 +201,13 @@ async def live(request: Request, body: LiveRequest):
         or visual_sample_render_target(body.method, body.path)
         or galgame_export_submit_target(body.method, body.path)
         or galgame_export_job_target(body.method, body.path)
-        or motion_preview_target(body.method, body.path)
         or video_frame_target(body.method, body.path)
         or audio_target(body.method, body.path)
     )
     if not (
         private_output
+        or (body.service == "assets" and design_asset_target(body.method, body.path))
+        or (body.service == "assets" and cleanup_target(body.method, body.path))
         or (body.service, body.method, body.path)
         == ("agent-runtime", "GET", AGENT_ACCEPTANCE_TARGET)
         or (
@@ -237,7 +223,6 @@ async def live(request: Request, body: LiveRequest):
         or private_external
         or private_thought_upload
         or private_render
-        or render_export
         or reveal_target(body.method, body.path, body.service)
         or (body.service == "assets" and galgame_file_query_target(body.method, body.path))
         or (body.service == "assets" and galgame_asr_original_target(body.method, body.path))
@@ -252,7 +237,6 @@ async def live(request: Request, body: LiveRequest):
         or (body.service == "assets" and galgame_annotation_audio_target(body.method, body.path))
         or (body.service == "annotation" and annotation_target(body.method, body.path))
         or (body.service == "assets" and segment_bundle_target(body.method, body.path))
-        or (body.service == "video" and handoff_target(body.method, body.path))
         or (body.service == "video" and galgame_handoff_video_target(body.method, body.path))
     ) and (operation is None or operation.service != body.service):
         raise HTTPException(403, "invalid_service_target")
@@ -283,7 +267,6 @@ class TaskAuthorizationRequest(BaseModel):
 
 
 TASK_PERMISSIONS = {
-    "interview": frozenset({"content.write"}),
     "rendering": frozenset({"content.write"}),
     "visual": frozenset({"content.write"}),
     "assets": frozenset({"content.write"}),

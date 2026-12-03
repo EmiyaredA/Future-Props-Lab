@@ -1,7 +1,7 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
 import * as Tabs from "@radix-ui/react-tabs";
-import { Clapperboard, Folder, Search, Pin, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Clapperboard, Folder, Pin, Search, X } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { cardsKey, listCards, type CardKind } from "../creative/api";
 import { cardKindInfo, cardKinds } from "../creative/cardKinds";
 import "./material-views.css";
@@ -41,7 +41,7 @@ export function MaterialViews({
   search: string;
   onSearch: (search: string) => void;
   children: ReactNode;
-  footer: ReactNode;
+  footer?: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   pinned?: boolean;

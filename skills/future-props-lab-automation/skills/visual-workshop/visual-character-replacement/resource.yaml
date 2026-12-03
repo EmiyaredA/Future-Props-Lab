@@ -1,0 +1,43 @@
+{
+  "id": "visual-character-replacement",
+  "name": "视频人物替换",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "用于在 Future Props Lab 视觉创作工坊中替换原片人物与可选场景，保留镜头表演和剪辑结构，组织参考、候选、监督看板、review、返修与成片验收。适用于已有视频或分镜的替换制作；具体模型与运行策略由上层决定。",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "assets/templates/board.css",
+    "assets/templates/board.html",
+    "assets/templates/board.js",
+    "assets/templates/candidates.md",
+    "assets/templates/demo.json",
+    "assets/templates/final.md",
+    "assets/templates/overview.md",
+    "assets/templates/record.json",
+    "assets/templates/references.md",
+    "assets/templates/repairs.md",
+    "assets/templates/shots.md",
+    "references/app-adapter.md",
+    "references/record-format.md",
+    "references/review-and-refinement.md",
+    "references/shot-planning.md",
+    "scripts/board_text.py",
+    "scripts/production_record.py",
+    "scripts/review_board.py",
+    "SKILL.md"
+  ],
+  "tags": [
+    "FPL 自动化"
+  ],
+  "targets": [
+    "FPL 工坊"
+  ],
+  "origin": "codex/visual-character-replacement、fpl-automation/skills/visual-workshop/visual-character-replacement",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

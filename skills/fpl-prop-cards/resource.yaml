@@ -1,0 +1,33 @@
+{
+  "id": "fpl-prop-cards",
+  "name": "道具卡与交互参考",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "在视觉创作工坊创建道具或产品卡，定义外形、材质、尺度、结构、状态及持握交互参考；用于道具设计、跨镜头复用和视频道具替换前的资产准备。",
+  "license": "MIT",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "LICENSE",
+    "SKILL.md",
+    "references/card-example.json",
+    "references/workshop-access.md"
+  ],
+  "tags": [
+    "官方基础",
+    "视觉创作",
+    "道具设计",
+    "素材卡"
+  ],
+  "targets": [
+    "视觉创作工坊"
+  ],
+  "origin": "Future Props Lab 原创官方基础 Skill",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [
+    "LICENSE"
+  ],
+  "license_notes": "本目录为原创指导与合成示例，按仓库 MIT 许可；外部文档仅链接引用，不随包复制。"
+}

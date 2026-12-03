@@ -137,6 +137,7 @@ const editorProject = {
 };
 
 beforeEach(() => {
+  window.history.replaceState({}, "", "?view=library");
   vi.clearAllMocks();
   vi.mocked(getVisualWorkshopProjects).mockResolvedValue({
     items: [

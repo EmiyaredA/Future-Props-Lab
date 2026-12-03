@@ -1,0 +1,43 @@
+{
+  "example_only": true,
+  "record_type": "scene-card",
+  "scene_id": "demo-scene-01",
+  "name": "窗边工作室",
+  "route": "spatial-multiview",
+  "scale": {
+    "unit": "relative",
+    "measured": false
+  },
+  "anchors": [
+    {
+      "id": "window-north",
+      "position": "北墙中央"
+    },
+    {
+      "id": "door-south",
+      "position": "南墙偏东"
+    },
+    {
+      "id": "desk",
+      "position": "北窗内侧"
+    }
+  ],
+  "variable_state": {
+    "time": "清晨",
+    "main_light": "北窗"
+  },
+  "layout_revision": 1,
+  "layout_review": "pending",
+  "views": [
+    {
+      "camera": "view-entry",
+      "direction": "从南门看向北窗",
+      "asset_ref": null
+    },
+    {
+      "camera": "view-window",
+      "direction": "从北窗看向南门",
+      "asset_ref": null
+    }
+  ]
+}

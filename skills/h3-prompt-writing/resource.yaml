@@ -1,0 +1,27 @@
+{
+  "id": "h3-prompt-writing",
+  "name": "H3 视频提示词",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "为多种视频生成模式组织镜头、声音与参考素材提示词。",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md",
+    "agents/openai.yaml",
+    "references/base-en.txt",
+    "references/ref-en.txt"
+  ],
+  "tags": [
+    "视频生成",
+    "提示词"
+  ],
+  "targets": [
+    "通用 Agent"
+  ],
+  "origin": "本机已有 Skill 副本；许可待核实",
+  "previews": [],
+  "dependencies": []
+}

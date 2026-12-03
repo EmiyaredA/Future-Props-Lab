@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { projectCardsKey, listProjectCards } from "../creative/api";
+import { listProjectCards, projectCardsKey } from "../creative/api";
 import "./reference-kind-tag.css";
 import { referenceContentCardIds } from "./referenceContentLinks";
 /** Explicit associations win; verified file equivalents may recover imported links. */
@@ -47,7 +47,11 @@ export function ReferenceKindTag({
   const kind = matches[0].kind;
   return (
     <span className={`reference-kind-tag is-${kind}`}>
-      {{ character: "角色", scene: "场景", prop: "道具" }[kind]}
+      {
+        { character: "角色", scene: "场景", prop: "道具", storyboard: "分镜" }[
+          kind
+        ]
+      }
     </span>
   );
 }

@@ -46,16 +46,6 @@ from studio.apps.asset_library.transport.service.library_inputs import (
 from studio.apps.asset_library.transport.service.library_outputs import (
     router as library_outputs_router,
 )
-from studio.apps.asset_library.transport.service.motion_archives import (
-    router as motion_archives_router,
-)
-from studio.apps.asset_library.transport.service.motion_assets import router as motion_assets_router
-from studio.apps.asset_library.transport.service.motion_preview import (
-    router as motion_preview_router,
-)
-from studio.apps.asset_library.transport.service.motion_snapshot import (
-    router as motion_snapshot_router,
-)
 from studio.apps.asset_library.transport.service.presentation_archives import (
     router as presentation_archives_router,
 )
@@ -79,6 +69,9 @@ from studio.apps.asset_library.transport.service.video_archives import (
     router as video_archives_router,
 )
 from studio.apps.asset_library.transport.service.video_assets import router as video_assets_router
+from studio.apps.asset_library.transport.service.video_frame_inputs import (
+    router as video_frame_inputs_router,
+)
 from studio.apps.asset_library.transport.service.video_originals import (
     router as video_originals_router,
 )
@@ -93,6 +86,9 @@ from studio.apps.asset_library.transport.service.video_segment_handoffs import (
 )
 from studio.apps.asset_library.transport.service.video_segment_outputs import (
     router as video_segment_outputs_router,
+)
+from studio.apps.asset_library.transport.service.video_snapshot_inputs import (
+    router as video_snapshot_inputs_router,
 )
 from studio.apps.asset_library.transport.service.visual_acceptance import (
     router as visual_acceptance_router,
@@ -187,7 +183,6 @@ def create_app(
     community_asset_checks=None,
     thought_upload_result_key=None,
     presentation_archive_key=None,
-    motion_archive_key=None,
     video_originals_key=None,
     video_archive_key=None,
     galgame_archive_key=None,
@@ -268,13 +263,6 @@ def create_app(
         app.state.presentation_archive_auth = ArchiveAuthenticator(
             presentation_archive_key, domain=DOMAIN
         )
-    if motion_archive_key is not None:
-        from studio.contracts.motion_compositor.motion_snapshot import ARCHIVE_DOMAIN
-        from studio.contracts.thought_workshop.thought_archives import ArchiveAuthenticator
-
-        app.state.motion_archive_auth = ArchiveAuthenticator(
-            motion_archive_key, domain=ARCHIVE_DOMAIN
-        )
     if galgame_archive_key is not None:
         from studio.contracts.galgame_workshop.galgame_snapshot import ARCHIVE_DOMAIN
         from studio.contracts.thought_workshop.thought_archives import ArchiveAuthenticator
@@ -296,7 +284,7 @@ def create_app(
         app.state.video_archive_auth = ArchiveAuthenticator(
             video_archive_key, domain=ARCHIVE_DOMAIN
         )
-    app.state.reference_changes = ReferenceChanges(database)
+    app.state.reference_changes = ReferenceChanges(database, settings)
     app.state.layouts = StorageLayouts(database, settings)
     app.state.file_cleanup = cleaner
     app.state.video_segment_handoffs = SegmentHandoffFiles(database, settings)
@@ -305,6 +293,11 @@ def create_app(
     )
     for router in (files_router, layout_router, links_router, content_router):
         app.include_router(router, prefix="/v1")
+    from studio.apps.asset_library.transport.service.card_cleanup import (
+        router as card_cleanup_router,
+    )
+
+    app.include_router(card_cleanup_router)
     app.include_router(retention_router)
     app.include_router(visual_upload_router)
     app.include_router(project_reveal_router)
@@ -330,20 +323,18 @@ def create_app(
     app.include_router(thought_library_router)
     app.include_router(annotation_assets_router)
     app.include_router(presentation_assets_router)
-    app.include_router(motion_assets_router)
     app.include_router(video_archives_router)
     app.include_router(galgame_archives_router)
     app.include_router(visual_archives_router)
     app.include_router(video_assets_router)
+    app.include_router(video_frame_inputs_router)
+    app.include_router(video_snapshot_inputs_router)
     app.include_router(video_originals_router)
     app.include_router(video_render_outputs_router)
     app.include_router(video_segment_bundles_router)
     app.include_router(video_segment_handoffs_router)
     app.add_middleware(RequestLimit, prefix=ASSET_HANDOFFS, maximum=16 * 1024)
     app.include_router(video_segment_outputs_router)
-    app.include_router(motion_archives_router)
-    app.include_router(motion_preview_router)
-    app.include_router(motion_snapshot_router)
     app.include_router(presentation_archives_router)
     app.include_router(thought_uploads_router)
     app.include_router(thought_archives_router)

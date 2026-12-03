@@ -63,10 +63,16 @@ Future Props Lab 是单机部署的模型基础设施管理台。单机可运行
   维护；跨功能消费者导入 owner 的 key factory，不得复制同名缓存键。鉴权文件预览统一使用
   `platform/api/useApiBlobUrl.ts` 管理取消、竞态和 Object URL 回收；自有缓存或多音轨播放器除外。
 - Web 工坊之间默认独立。跨工坊交接仅允许架构测试中 `ALLOWED_APP_HANDOFFS` 登记的方向，并通过目标工坊的公共入口。
-  当前登记视频剪辑向视觉创作工坊的片段交接、特效制作向视频剪辑工坊的成片交接。见[架构测试](../../tests/architecture/test_repository.py)。
+  当前登记视频剪辑向视觉创作工坊的片段交接。见[架构测试](../../tests/architecture/test_repository.py)。
 
 ## 身份与公共接口
 
+- 本机 Studio 首次打开时先恢复有效会话；无会话且 `/v1/auth/me` 的可信入口响应声明
+  `X-Fpl-Local-Login: allowed` 时，自动调用 `POST /v1/auth/local-login`。本地身份仅选择唯一、活动且
+  已完成密码设置的管理员；不创建账号，不由浏览器指定账号。主动退出或页面内会话失效后停留在登录页，
+  可用“本地进入”重试或密码登录其他账号。公网、管理端与 Happier 入口不提供本地登录。
+  本地登录要求可信入口提供的精确 Origin、JSON 请求及非跨站来源，仍签发普通 Studio Session 和 CSRF Cookie，
+  沿用七天绝对期限与十二小时空闲期限。本地进入不计作近期密码验证，敏感操作仍须重新验证密码。
 - 业务 API 统一注册在 `/v1`；只有 `/health` 与 `/ready` 作为根级探针。
 - 身份契约归属 `studio/contracts/identity/`；账号、Session、审计、Management API Key 与注册归属
   `studio/apps/identity/`。跨应用不加载账号 ORM；兼容网站的模型初始化由装配绑定。仅有 `admin` 和 `user` 两种平台角色。管理员不具有其他账号私人数据的读取权。

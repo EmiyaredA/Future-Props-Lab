@@ -43,7 +43,7 @@
           },
           {
             "id": "experience",
-            "label": "使用体验",
+            "label": "社区／使用体验",
             "color": "#7d766c"
           },
           {
@@ -120,7 +120,7 @@
       },
       {
         "id": "sources_date",
-        "name": "读取时间",
+        "name": "调研日期",
         "type": "date",
         "position": 9,
         "options": [],
@@ -128,7 +128,7 @@
       },
       {
         "id": "sources_notes",
-        "name": "摘录笔记",
+        "name": "逐篇报告／摘录",
         "type": "note",
         "position": 10,
         "options": [],
@@ -139,6 +139,200 @@
         "name": "附件",
         "type": "attachment",
         "position": 11,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_work",
+        "name": "成果 ID",
+        "type": "text",
+        "position": 12,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_authors",
+        "name": "作者／账号",
+        "type": "text",
+        "position": 13,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_affiliations",
+        "name": "作者所属机构",
+        "type": "text",
+        "position": 14,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_publisher",
+        "name": "发布机构／平台",
+        "type": "text",
+        "position": 15,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_published",
+        "name": "发布日期",
+        "type": "date",
+        "position": 16,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_date_raw",
+        "name": "原文日期文字",
+        "type": "text",
+        "position": 17,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_accessed_at",
+        "name": "调研时间（含时区）",
+        "type": "text",
+        "position": 18,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_venue",
+        "name": "期刊／会议／预印本平台",
+        "type": "text",
+        "position": 19,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_review",
+        "name": "评审状态",
+        "type": "single",
+        "position": 20,
+        "options": [
+          {
+            "id": "preprint",
+            "label": "预印本／未经同行评审",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "reviewed",
+            "label": "已同行评审",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "accepted",
+            "label": "已接收",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "not_applicable",
+            "label": "不适用",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "unknown",
+            "label": "未确认",
+            "color": "#4f56a4"
+          }
+        ],
+        "config": {}
+      },
+      {
+        "id": "sources_identifier",
+        "name": "DOI／论文标识",
+        "type": "text",
+        "position": 21,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_group",
+        "name": "独立性分组",
+        "type": "text",
+        "position": 22,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_scope",
+        "name": "阅读范围",
+        "type": "text",
+        "position": 23,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_contribution",
+        "name": "关键贡献",
+        "type": "text",
+        "position": 24,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_limits",
+        "name": "限制与反证",
+        "type": "text",
+        "position": 25,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_code",
+        "name": "实现链接",
+        "type": "url",
+        "position": 26,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_code_origin",
+        "name": "实现归属／版本",
+        "type": "text",
+        "position": 27,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_license",
+        "name": "代码／权重／数据许可",
+        "type": "text",
+        "position": 28,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_license_url",
+        "name": "许可定位",
+        "type": "url",
+        "position": 29,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_runtime",
+        "name": "运行条件",
+        "type": "text",
+        "position": 30,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_reproduction",
+        "name": "复现状态",
+        "type": "text",
+        "position": 31,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "sources_missing",
+        "name": "元数据缺失说明",
+        "type": "text",
+        "position": 32,
         "options": [],
         "config": {}
       }
@@ -164,6 +358,15 @@
               "value": "inspected"
             }
           ]
+        }
+      },
+      {
+        "id": "sources_by_kind",
+        "name": "按来源类型分组",
+        "type": "grid",
+        "position": 2,
+        "config": {
+          "group_field_id": "sources_kind"
         }
       }
     ]
@@ -613,6 +816,38 @@
         "position": 7,
         "options": [],
         "config": {}
+      },
+      {
+        "id": "evidence_original",
+        "name": "原文短摘录",
+        "type": "text",
+        "position": 8,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "evidence_understanding",
+        "name": "我的理解",
+        "type": "text",
+        "position": 9,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "evidence_fids",
+        "name": "配图／截图 ID",
+        "type": "text",
+        "position": 10,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "evidence_images",
+        "name": "证据截图",
+        "type": "attachment",
+        "position": 11,
+        "options": [],
+        "config": {}
       }
     ],
     "views": [
@@ -749,6 +984,523 @@
             }
           ]
         }
+      }
+    ]
+  },
+  {
+    "id": "figures",
+    "name": "原文配图",
+    "position": 6,
+    "fields": [
+      {
+        "id": "figures_title",
+        "name": "图／截图标题",
+        "type": "text",
+        "position": 0,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_fid",
+        "name": "配图 ID",
+        "type": "text",
+        "position": 1,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_work",
+        "name": "成果 ID",
+        "type": "text",
+        "position": 2,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_source",
+        "name": "来源 ID",
+        "type": "text",
+        "position": 3,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_evidence",
+        "name": "证据 ID",
+        "type": "text",
+        "position": 4,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_kind",
+        "name": "类型",
+        "type": "single",
+        "position": 5,
+        "options": [
+          {
+            "id": "figure",
+            "label": "原文图",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "result",
+            "label": "结果图表",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "table",
+            "label": "表格截图",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "text",
+            "label": "PDF 文字证据截图",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "formula",
+            "label": "公式截图",
+            "color": "#007c78"
+          }
+        ],
+        "config": {}
+      },
+      {
+        "id": "figures_number",
+        "name": "原图／表编号",
+        "type": "text",
+        "position": 6,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_locator",
+        "name": "PDF 页序／文内页码／章节",
+        "type": "text",
+        "position": 7,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_url",
+        "name": "原图／PDF 链接",
+        "type": "url",
+        "position": 8,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_caption",
+        "name": "原始图注",
+        "type": "text",
+        "position": 9,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_explanation",
+        "name": "中文说明与证据含义",
+        "type": "text",
+        "position": 10,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_files",
+        "name": "原图／截图附件",
+        "type": "attachment",
+        "position": 11,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_status",
+        "name": "获取状态",
+        "type": "single",
+        "position": 12,
+        "options": [
+          {
+            "id": "saved",
+            "label": "已保存并核对",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "pending",
+            "label": "待获取",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "restricted",
+            "label": "访问受限",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "failed",
+            "label": "获取失败",
+            "color": "#4f56a4"
+          }
+        ],
+        "config": {}
+      },
+      {
+        "id": "figures_rights",
+        "name": "来源署名／许可说明",
+        "type": "text",
+        "position": 13,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_reports",
+        "name": "引用报告",
+        "type": "note",
+        "position": 14,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "figures_missing",
+        "name": "缺失原因／下一步",
+        "type": "text",
+        "position": 15,
+        "options": [],
+        "config": {}
+      }
+    ],
+    "views": [
+      {
+        "id": "figures_all",
+        "name": "全部记录",
+        "type": "grid",
+        "position": 0,
+        "config": {}
+      },
+      {
+        "id": "figures_by_source",
+        "name": "按来源分组",
+        "type": "grid",
+        "position": 1,
+        "config": {
+          "group_field_id": "figures_source"
+        }
+      }
+    ]
+  },
+  {
+    "id": "metrics",
+    "name": "影响力记录",
+    "position": 7,
+    "fields": [
+      {
+        "id": "metrics_title",
+        "name": "对象与指标",
+        "type": "text",
+        "position": 0,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_mid",
+        "name": "指标快照 ID",
+        "type": "text",
+        "position": 1,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_work",
+        "name": "成果 ID",
+        "type": "text",
+        "position": 2,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_source",
+        "name": "来源 ID",
+        "type": "text",
+        "position": 3,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_platform",
+        "name": "平台",
+        "type": "text",
+        "position": 4,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_object",
+        "name": "统计对象／讨论链接",
+        "type": "url",
+        "position": 5,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_name",
+        "name": "原生指标名称",
+        "type": "text",
+        "position": 6,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_value",
+        "name": "明确数值",
+        "type": "number",
+        "position": 7,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_raw",
+        "name": "原始显示值",
+        "type": "text",
+        "position": 8,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_unit",
+        "name": "单位／约数／统计口径",
+        "type": "text",
+        "position": 9,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_provider",
+        "name": "统计服务／提供方",
+        "type": "text",
+        "position": 10,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_url",
+        "name": "数据来源页面",
+        "type": "url",
+        "position": 11,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_at",
+        "name": "采集时间（含时区）",
+        "type": "text",
+        "position": 12,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "metrics_status",
+        "name": "获取状态",
+        "type": "single",
+        "position": 13,
+        "options": [
+          {
+            "id": "available",
+            "label": "已获取",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "not_public",
+            "label": "未公开",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "restricted",
+            "label": "访问受限",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "failed",
+            "label": "获取失败",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "not_applicable",
+            "label": "不适用",
+            "color": "#4f56a4"
+          }
+        ],
+        "config": {}
+      },
+      {
+        "id": "metrics_notes",
+        "name": "缺失原因／差异解释",
+        "type": "text",
+        "position": 14,
+        "options": [],
+        "config": {}
+      }
+    ],
+    "views": [
+      {
+        "id": "metrics_all",
+        "name": "全部记录",
+        "type": "grid",
+        "position": 0,
+        "config": {}
+      },
+      {
+        "id": "metrics_by_source",
+        "name": "按来源分组",
+        "type": "grid",
+        "position": 1,
+        "config": {
+          "group_field_id": "metrics_source"
+        }
+      }
+    ]
+  },
+  {
+    "id": "search_coverage",
+    "name": "检索覆盖",
+    "position": 8,
+    "fields": [
+      {
+        "id": "coverage_title",
+        "name": "检索项",
+        "type": "text",
+        "position": 0,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "coverage_kind",
+        "name": "来源类别",
+        "type": "single",
+        "position": 1,
+        "options": [
+          {
+            "id": "paper",
+            "label": "学术论文",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "official",
+            "label": "官方研究",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "code",
+            "label": "开源实现",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "community",
+            "label": "社区讨论",
+            "color": "#4f56a4"
+          }
+        ],
+        "config": {}
+      },
+      {
+        "id": "coverage_platform",
+        "name": "平台／站点",
+        "type": "text",
+        "position": 2,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "coverage_query",
+        "name": "检索关键词",
+        "type": "text",
+        "position": 3,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "coverage_date",
+        "name": "检索日期",
+        "type": "date",
+        "position": 4,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "coverage_at",
+        "name": "检索时间（含时区）",
+        "type": "text",
+        "position": 5,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "coverage_window",
+        "name": "检索时间范围",
+        "type": "text",
+        "position": 6,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "coverage_status",
+        "name": "覆盖状态",
+        "type": "single",
+        "position": 7,
+        "options": [
+          {
+            "id": "included",
+            "label": "已检索并收录",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "no_relevant",
+            "label": "已检索无相关结果",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "restricted",
+            "label": "访问受限",
+            "color": "#4f56a4"
+          },
+          {
+            "id": "pending",
+            "label": "待检索",
+            "color": "#4f56a4"
+          }
+        ],
+        "config": {}
+      },
+      {
+        "id": "coverage_sources",
+        "name": "纳入来源 ID",
+        "type": "text",
+        "position": 8,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "coverage_reason",
+        "name": "纳入／排除理由",
+        "type": "text",
+        "position": 9,
+        "options": [],
+        "config": {}
+      },
+      {
+        "id": "coverage_gaps",
+        "name": "缺口与访问限制",
+        "type": "text",
+        "position": 10,
+        "options": [],
+        "config": {}
+      }
+    ],
+    "views": [
+      {
+        "id": "search_coverage_all",
+        "name": "全部记录",
+        "type": "grid",
+        "position": 0,
+        "config": {}
       }
     ]
   }

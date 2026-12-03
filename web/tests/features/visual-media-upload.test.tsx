@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import { getFiles, getFolders, uploadManagedFile } from "@features/files/api";
+import type { ReferenceImageResult } from "@features/visual-workshop/creative/api";
 import type { ManagedFile, MediaKind } from "@features/files";
 import { ProjectMediaPicker } from "@features/visual-workshop/generation/ProjectMediaPicker";
 import { MEDIA_ACCEPT } from "@features/visual-workshop/generation/options";
@@ -53,6 +54,18 @@ function Picker({
   return (
     <ProjectMediaPicker
       projectId="project-1"
+      registerImage={async (input) =>
+        ({
+          card: {
+            id: "registered",
+            title: input.title,
+            kind: input.kind,
+            revision: 0,
+            design: "",
+            archived: false,
+          },
+        }) as ReferenceImageResult
+      }
       kind={kind}
       label={`参考${names[kind]}`}
       minimal
@@ -113,6 +126,13 @@ test("each media tile directly opens its own typed file picker without a source 
       input,
       new File(["media"], `local.${extensions[kind]}`, { type: types[kind] }),
     );
+    if (kind === "image") {
+      await user.click(
+        await screen.findByRole("combobox", { name: "素材分类 1" }),
+      );
+      await user.click(screen.getByRole("option", { name: "人设" }));
+      await user.click(screen.getByRole("button", { name: "上传并关联" }));
+    }
     expect(
       await screen.findByRole("button", { name: `参考${names[kind]}` }),
     ).toBeVisible();

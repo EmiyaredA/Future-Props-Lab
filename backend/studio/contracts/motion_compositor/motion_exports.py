@@ -5,8 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from studio.contracts.media_rendering.frame_sources import DIGEST, FrameScope
 from studio.contracts.motion_compositor.motion_assets import ID, SOURCE
-from studio.contracts.motion_compositor.motion_preview import DIGEST, FrameScope
 from studio.runtime.messaging.timed_peer import TimedPeer, load_peer_key
 
 PREFIX = "/_internal/v1/motion-exports"

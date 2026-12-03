@@ -1,17 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  putVisualCanvas,
+  type VisualCanvasDocument,
+  type VisualCanvasEdge,
+  type VisualCanvasGenerationDraft,
+  type VisualCanvasGroup,
+  type VisualCanvasNode,
+} from "@features/visual-workshop/api";
 import { ApiError } from "@platform/api/client";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   registerReferenceImage as registerImage,
   type ReferenceImageInput,
   type ReferenceImageResult,
 } from "../creative/api";
-import {
-  putVisualCanvas,
-  type VisualCanvasDocument,
-  type VisualCanvasEdge,
-  type VisualCanvasGroup,
-  type VisualCanvasNode,
-} from "@features/visual-workshop/api";
 
 type CanvasSnapshot = {
   nodes: VisualCanvasNode[];
@@ -60,6 +61,7 @@ export function useCanvasPersistence(
     "saved" | "saving" | "error" | "conflict"
   >("saved");
   const [saveMessage, setSaveMessage] = useState("");
+  const [saveErrorCode, setSaveErrorCode] = useState<string>();
   const [conflict, setConflict] = useState<VisualCanvasDocument>();
   const conflictSnapshot = useRef<VisualCanvasDocument | undefined>(undefined);
 
@@ -157,6 +159,7 @@ export function useCanvasPersistence(
         }
         setSaveState("saving");
         setSaveMessage("");
+        setSaveErrorCode(undefined);
         saveFailureRef.current = "";
         try {
           const updated = includeMetadata
@@ -213,6 +216,9 @@ export function useCanvasPersistence(
             error instanceof Error ? error.message : "画布保存失败";
           saveFailureRef.current = message;
           setSaveMessage(message);
+          setSaveErrorCode(
+            error instanceof ApiError ? error.problem.code : undefined,
+          );
         } finally {
           pendingSaves.current -= 1;
         }
@@ -403,6 +409,47 @@ export function useCanvasPersistence(
     [recordHistory, scheduleSave],
   );
 
+  const replaceNodeInput = useCallback(
+    async (
+      nodeId: string,
+      draft: VisualCanvasGenerationDraft,
+      incoming: VisualCanvasEdge[],
+    ) => {
+      // Restoring an input is an edit that can repair the failed draft. Do not
+      // require that invalid draft to save first; queued writes still use CAS.
+      if (conflictRef.current)
+        throw new Error("画布存在保存冲突，请先选择要使用的版本");
+      if (!nodesRef.current.some((node) => node.id === nodeId))
+        throw new Error("节点已不存在");
+      if (
+        incoming.some(
+          (edge) =>
+            edge.target_node_id !== nodeId ||
+            !nodesRef.current.some((node) => node.id === edge.source_node_id),
+        )
+      )
+        throw new Error("输入版本引用的上游节点已不存在，请先修复引用。");
+      recordHistory({ nodes: nodesRef.current, edges: edgesRef.current });
+      const nextNodes = nodesRef.current.map((node) =>
+        node.id === nodeId && node.kind !== "text"
+          ? ({ ...node, generation_draft: draft } as VisualCanvasNode)
+          : node,
+      );
+      const nextEdges = [
+        ...edgesRef.current.filter((edge) => edge.target_node_id !== nodeId),
+        ...incoming,
+      ];
+      nodesRef.current = nextNodes;
+      edgesRef.current = nextEdges;
+      setNodes(nextNodes);
+      setEdges(nextEdges);
+      scheduleSave(true);
+      // Keep the complete pending draft on conflict; never save nodes and edges separately.
+      await prepareCanvasForAgent();
+    },
+    [prepareCanvasForAgent, recordHistory, scheduleSave],
+  );
+
   const replaceProjectCardIds = useCallback(
     async (ids: string[], association?: { nodeId: string; cardId: string }) => {
       projectCardIdsRef.current = ids;
@@ -507,6 +554,7 @@ export function useCanvasPersistence(
       conflictSnapshot.current = undefined;
       saveFailureRef.current = "";
       setSaveMessage("");
+      setSaveErrorCode(undefined);
       setConflict(undefined);
       if (choice === "server") {
         nodesRef.current = current.nodes;
@@ -549,6 +597,7 @@ export function useCanvasPersistence(
     saveState,
     setSaveState,
     saveMessage,
+    saveErrorCode,
     setSaveMessage,
     conflict,
     setConflict,
@@ -561,6 +610,7 @@ export function useCanvasPersistence(
     applyServerCanvas,
     replaceNodes,
     patchNode,
+    replaceNodeInput,
     replaceEdges,
   };
 }

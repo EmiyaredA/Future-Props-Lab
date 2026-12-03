@@ -13,16 +13,19 @@ from sqlalchemy import select, text
 from studio.apps.visual_workshop.acceptance.snapshots import export_acceptance
 from studio.apps.visual_workshop.creative_assets import scene_model_assets
 from studio.apps.visual_workshop.creative_snapshots import export_creative_workflow
+from studio.apps.visual_workshop.outputs.input_revision import input_asset_ids
 from studio.apps.visual_workshop.outputs.snapshots import export_outputs
 from studio.apps.visual_workshop.previs_scenes import export_scenes
 from studio.apps.visual_workshop.project_values import project_out
 from studio.apps.visual_workshop.projects import Projects
 from studio.apps.visual_workshop.schemas.workshop import default_material_categories
 from studio.apps.visual_workshop.snapshot_values import canvas_asset_ids
+from studio.apps.visual_workshop.snapshots.design_copies import design_snapshot
 from studio.apps.visual_workshop.storage.models import VisualGenerationTask
+from studio.contracts.asset_library.descriptions import LibraryAssetQuery
 from studio.contracts.identity.claims import HEADER
 from studio.contracts.identity.delegation import RequestGrant
-from studio.contracts.motion_compositor.motion_preview import FrameFile
+from studio.contracts.media_rendering.frame_sources import FrameFile
 from studio.contracts.motion_compositor.motion_snapshot import SnapshotScope
 from studio.contracts.visual_workshop.visual_snapshot import (
     ASSET_PURPOSE,
@@ -63,15 +66,17 @@ class SnapshotSettings:
 
 
 class SnapshotExports:
-    def __init__(self, request, session, owner):
+    def __init__(self, request, session, owner, *, copying=False):
         self.request, self.session, self.owner = request, session, owner
         self.projects = Projects(session, owner)
         self.peer = request.app.state.capabilities
         self.assertion = request.state.service_assertion
         self.source = request.url.path
+        self.method = request.method
+        self.copying = copying
 
     async def token(self, purpose, service, target):
-        grant = RequestGrant("visual", purpose, "GET", self.source, service, "POST", target)
+        grant = RequestGrant("visual", purpose, self.method, self.source, service, "POST", target)
         return await self.peer.authorize_request(self.assertion, grant)
 
     async def query(self, purpose, service, target, body):
@@ -120,6 +125,7 @@ class SnapshotExports:
                 output.get("asset_id"),
                 output.get("inspection_asset_id"),
                 *(item.get("asset_id") for item in output["input_snapshot"]),
+                *input_asset_ids(output.get("input_revision")),
             )
             if asset_id
         )
@@ -146,21 +152,35 @@ class SnapshotExports:
                 "groups": deepcopy(canvas.groups or []),
                 "categories": canvas.categories
                 or [item.model_dump(mode="json") for item in default_material_categories()],
+                **(
+                    {"project_card_ids": deepcopy(canvas.project_card_ids or [])}
+                    if self.copying
+                    else {}
+                ),
             },
             "outputs": outputs,
             "previs_scenes": scenes,
             "acceptance": acceptance,
         }
         source = project_out(project).model_dump(mode="json")
+        if self.copying:
+            used = design_snapshot(payload, generated)
         await self.session.rollback()
-        return source, payload, used, generated - used
+        return source, payload, used, set() if self.copying else generated - used
 
     async def export(self, project_id):
         provenance, payload, used, excluded = await self.snapshot(project_id)
         try:
-            query = SnapshotAssetQuery(asset_ids=sorted(used), excluded_generated=sorted(excluded))
+            if self.copying:
+                query = LibraryAssetQuery(asset_ids=sorted(used))
+                metadata_path = f"{ASSETS}/{project_id}/design-metadata/{query.digest}"
+            else:
+                query = SnapshotAssetQuery(
+                    asset_ids=sorted(used), excluded_generated=sorted(excluded)
+                )
+                metadata_path = query.path(project_id)
             files = SnapshotFiles.model_validate_json(
-                await self.query(ASSET_PURPOSE, "assets", query.path(project_id), query)
+                await self.query(ASSET_PURPOSE, "assets", metadata_path, query)
             )
             identities = [row.id for row in files.assets]
             if identities != sorted(set(identities)) or not used.issubset(identities):
@@ -178,7 +198,7 @@ class SnapshotExports:
                 MODEL_IDENTITIES.validate_json(
                     await self.query(MODEL_PURPOSE, "models", models.path, models)
                 )
-                if models.model_ids
+                if models.model_ids and not self.copying
                 else {}
             )
             if not set(refs).issubset(models.model_ids):
@@ -212,7 +232,7 @@ class SnapshotExports:
             )
         try:
             active = await self.request.app.state.snapshot_authorization.status(
-                assertion=self.assertion, method="GET", path=self.source
+                assertion=self.assertion, method=self.method, path=self.source
             )
             if active is not True:
                 raise ProjectSnapshotError(

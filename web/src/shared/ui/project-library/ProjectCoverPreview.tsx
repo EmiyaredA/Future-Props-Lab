@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import type { components } from "@generated/api";
+import { fetchApiBlob } from "@platform/api/client";
+import { useAccountId } from "@platform/auth/AccountAccess";
 import {
   useQuery,
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { useAccountId } from "@platform/auth/AccountAccess";
-import { fetchApiBlob } from "@platform/api/client";
-import type { components } from "@generated/api";
+import { useEffect, useRef, useState } from "react";
 import { PreviewQueue } from "./previewQueue";
 import "./project-preview.css";
 

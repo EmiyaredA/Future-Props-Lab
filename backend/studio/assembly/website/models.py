@@ -201,7 +201,6 @@ AUTOMATION_ROOTS: dict[str, type] = {
     "skill": SkillIntegration,
     "tool-api": ToolApiIntegration,
     "video": VideoEditorProject,
-    "motion": MotionProject,
     "visual": VisualWorkshopProject,
 }
 
@@ -225,7 +224,6 @@ LAYOUT_PROJECT_MODELS: dict[str, type] = {
     "galgame-workshop": GalgameWorkshopProject,
     "visual-workshop": VisualWorkshopProject,
     "video-editor": VideoEditorProject,
-    "motion-compositor": MotionProject,
 }
 
 # Ensure reference mappers are registered on Base.metadata for capability queries.

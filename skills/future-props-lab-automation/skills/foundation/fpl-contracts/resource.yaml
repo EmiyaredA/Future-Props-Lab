@@ -1,0 +1,25 @@
+{
+  "id": "fpl-contracts",
+  "name": "fpl-contracts",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "Stable fpl call/wait contracts for Future Props Lab—resource.method discovery, JSON kwargs, files, revision CAS, no silent retries, downloads. Use when calling fpl after pairing or before any write.",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md"
+  ],
+  "tags": [
+    "FPL 自动化"
+  ],
+  "targets": [
+    "FPL 工坊"
+  ],
+  "origin": "fpl-automation/skills/foundation/fpl-contracts",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

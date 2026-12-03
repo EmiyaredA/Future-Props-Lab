@@ -78,7 +78,6 @@ def run(options):
         from studio.apps.identity.clients.authorization import LiveAuthorization
         from studio.assembly.independent.media_rendering.application import create_app
         from studio.contracts.gateway.routing import RouteCatalog
-        from studio.contracts.motion_compositor.motion_exports import load_export_key
         from studio.runtime.http.capability_client import CapabilityClient
         from studio.runtime.messaging.timed_peer import load_peer_key
 
@@ -96,11 +95,8 @@ def run(options):
             raise ValueError("Rendering 身份服务连接配置无效")
         credential = values["credential"]
         catalog = RouteCatalog.read(options.catalog)
-        export_key = load_export_key(options.export_key, identity_credential=credential)
-        media_key = load_peer_key(options.video_media_key, excluded=(credential, export_key))
-        originals_key = load_peer_key(
-            options.video_originals_key, excluded=(credential, export_key, media_key)
-        )
+        media_key = load_peer_key(options.video_media_key, excluded=(credential,))
+        originals_key = load_peer_key(options.video_originals_key, excluded=(credential, media_key))
         app = create_app(
             settings=settings,
             catalog=catalog,
@@ -114,7 +110,6 @@ def run(options):
                 credential=credential,
                 catalog=catalog,
             ),
-            export_key=export_key,
             video_media_key=media_key,
             video_originals_key=originals_key,
             version=os.environ.get("FPL_SERVICE_VERSION", "development"),

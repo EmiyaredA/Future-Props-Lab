@@ -17,7 +17,7 @@ from studio.apps.media_rendering.local.text_layer import text_layer_png
 from studio.apps.media_rendering.local.timeline_ranges import frame_asset_ids, timeline_duration_us
 from studio.contracts.identity.claims import HEADER, verify_context
 from studio.contracts.identity.permissions import effective_permissions
-from studio.contracts.motion_compositor.motion_preview import sha256
+from studio.contracts.media_rendering.frame_sources import sha256
 from studio.contracts.video_editor.timeline_document import VideoEditorClip, parse_timeline_document
 from studio.contracts.video_editor.video_frames import (
     INPUTS,
@@ -29,7 +29,7 @@ from studio.contracts.video_editor.video_frames import (
     target,
 )
 
-from .motion_preview import fetch_sources
+from .frame_sources import fetch_sources
 
 router = APIRouter(include_in_schema=False)
 

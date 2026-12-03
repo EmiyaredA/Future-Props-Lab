@@ -1,26 +1,4 @@
-import { useCanvasViewportGestures } from "./useCanvasViewportGestures";
-import {
-  type PointerEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  invalidateFileScope,
-  type AssetViewMode,
-  type ManagedFile,
-} from "@features/files";
-import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
-import {
-  DEFAULT_VIEWPORT,
-  zoomViewportAt,
-  nextNodeId,
-  nodeLabel,
-  readViewport,
-  type NodeKind,
-} from "@features/visual-workshop/canvas/geometry";
+import { invalidateFileScope, type ManagedFile } from "@features/files";
 import {
   getVisualCanvas,
   getVisualWorkshopProject,
@@ -28,17 +6,35 @@ import {
   type VisualCanvasEdge,
   type VisualCanvasNode,
 } from "@features/visual-workshop/api";
-import type { VisualWorkshopCanvasPageProps } from "@features/visual-workshop/canvas/visualCanvasTypes";
+import { fitCanvasViewport } from "@features/visual-workshop/canvas/canvasFit";
 import {
   canConnectCanvasNodes,
   removeDisconnectedEdgeReferences,
 } from "@features/visual-workshop/canvas/canvasGraph";
-import { fitCanvasViewport } from "@features/visual-workshop/canvas/canvasFit";
+import {
+  DEFAULT_VIEWPORT,
+  nextNodeId,
+  nodeLabel,
+  readViewport,
+  zoomViewportAt,
+  type NodeKind,
+} from "@features/visual-workshop/canvas/geometry";
+import { useCanvasAssetDrop } from "@features/visual-workshop/canvas/useCanvasAssetDrop";
+import { useCanvasKeyboardShortcuts } from "@features/visual-workshop/canvas/useCanvasKeyboardShortcuts";
 import { useCanvasPersistence } from "@features/visual-workshop/canvas/useCanvasPersistence";
 import { useCanvasPointerInteractions } from "@features/visual-workshop/canvas/useCanvasPointerInteractions";
 import { useCanvasUpload } from "@features/visual-workshop/canvas/useCanvasUpload";
-import { useCanvasAssetDrop } from "@features/visual-workshop/canvas/useCanvasAssetDrop";
-import { useCanvasKeyboardShortcuts } from "@features/visual-workshop/canvas/useCanvasKeyboardShortcuts";
+import type { VisualWorkshopCanvasPageProps } from "@features/visual-workshop/canvas/visualCanvasTypes";
+import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
+import { useCanvasViewportGestures } from "./useCanvasViewportGestures";
 
 import { useCanvasClipboard } from "./useCanvasClipboard";
 
@@ -86,11 +82,6 @@ export function useVisualCanvasController({
   );
   const [inspectedNodeId, setInspectedNodeId] = useState<string>();
   const [contextMenu, setContextMenu] = useState<ContextMenuState>();
-  const [assetsOpen, setAssetsOpen] = useState(false);
-  const [assetTab, setAssetTab] = useState<"project" | "cross" | "library">(
-    "project",
-  );
-  const [assetView, setAssetView] = useState<AssetViewMode>("list");
   const [editingTitle, setEditingTitle] = useState(false);
   const [title, setTitle] = useState("");
   const projectQuery = useQuery({
@@ -127,6 +118,7 @@ export function useVisualCanvasController({
     saveState,
     setSaveState,
     saveMessage,
+    saveErrorCode,
     setSaveMessage,
     conflict,
     setConflict,
@@ -139,8 +131,29 @@ export function useVisualCanvasController({
     applyServerCanvas,
     replaceNodes,
     patchNode,
+    replaceNodeInput,
     replaceEdges,
   } = useCanvasPersistence(projectId, canvasQuery.data);
+  const nodeInputPreparations = useRef(
+    new Map<string, () => Promise<number>>(),
+  );
+  const registerNodeInputPreparation = useCallback(
+    (nodeId: string, prepare: () => Promise<number>) => {
+      nodeInputPreparations.current.set(nodeId, prepare);
+      return () => {
+        if (nodeInputPreparations.current.get(nodeId) === prepare)
+          nodeInputPreparations.current.delete(nodeId);
+      };
+    },
+    [],
+  );
+  const prepareNodeInput = useCallback(
+    async (nodeId: string) => {
+      const prepare = nodeInputPreparations.current.get(nodeId);
+      return prepare ? prepare() : prepareCanvasForAgent();
+    },
+    [prepareCanvasForAgent],
+  );
 
   useEffect(() => {
     if (projectQuery.data && !editingTitle) setTitle(projectQuery.data.title);
@@ -342,7 +355,6 @@ export function useVisualCanvasController({
     lastPointer,
     closeContextMenu: () => setContextMenu(undefined),
     clearEdgeSelection: () => setSelectedEdgeId(undefined),
-    closeAssets: () => setAssetsOpen(false),
     enqueueSave,
     recordHistory,
     clearAutoSave: () => {
@@ -428,7 +440,6 @@ export function useVisualCanvasController({
       revealNodes([node]);
       setSelectedId(node.id);
       if (kind !== "text") setInspectedNodeId(node.id);
-      setAssetsOpen(false);
       setContextMenu(undefined);
       return node;
     },
@@ -556,7 +567,6 @@ export function useVisualCanvasController({
       setNodes(next);
       setSelectedId(node.id);
       setSelectedEdgeId(undefined);
-      setAssetsOpen(false);
       enqueueSave(next);
       revealNodes([node]);
       void invalidateFileScope(client, projectId);
@@ -821,12 +831,6 @@ export function useVisualCanvasController({
     setInspectedNodeId,
     contextMenu,
     setContextMenu,
-    assetsOpen,
-    setAssetsOpen,
-    assetTab,
-    setAssetTab,
-    assetView,
-    setAssetView,
     editingTitle,
     setEditingTitle,
     title,
@@ -834,6 +838,7 @@ export function useVisualCanvasController({
     saveState,
     setSaveState,
     saveMessage,
+    saveErrorCode,
     setSaveMessage,
     conflict,
     setConflict,
@@ -850,11 +855,14 @@ export function useVisualCanvasController({
     replaceNodes,
     replaceEdges,
     addEdge,
+    registerNodeInputPreparation,
+    prepareNodeInput,
     removeEdge,
     canConnect,
     startConnection,
     finishConnection,
     patchNode,
+    replaceNodeInput,
     linkGenerationTask,
     renameMutation,
     upload,

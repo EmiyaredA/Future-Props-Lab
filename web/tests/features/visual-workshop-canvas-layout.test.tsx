@@ -300,6 +300,7 @@ test("board uploads keep the chosen category and group for every file and persis
     (name) => new File(["png"], name, { type: "image/png" }),
   );
   await user.upload(screen.getByLabelText("上传项目素材文件"), files);
+  await user.click(screen.getByRole("button", { name: "上传到项目" }));
   await waitFor(() => expect(saved.nodes).toHaveLength(2));
   expect(
     vi.mocked(uploadMaterialNode).mock.calls.map((call) => [call[2], call[4]]),

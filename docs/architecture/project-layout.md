@@ -1,5 +1,12 @@
 # 项目目录索引
 
+特效制作与面试助手已退役：网页实现、业务 API、后台执行器和独立服务启动登记已移除。
+`apps/motion_compositor/storage/`、`apps/interview_assistant/storage/` 及对应独立装配的
+`maintenance.py`／`cli.py` 仅维护封存历史的校验和显式交接，不提供业务服务，历史迁移与数据保持原样。
+共享文件身份归 `contracts/media_rendering/frame_sources.py`，渲染原件读取归
+`apps/media_rendering/frame_sources.py`，视频停帧素材入口归素材库的 `transport/service/video_frame_inputs.py`，
+跨工坊归档基类归素材库的 `project_archives.py`。下文旧包映射和迁移记录中的两项名称仅用于追溯历史归属。
+
 表格工坊的业务、格式转换和私有存储归 `backend/studio/apps/spreadsheet_workshop/`；独立启动装配归 `backend/studio/assembly/independent/spreadsheet_workshop/`。网页适配归 `web/src/features/spreadsheet-workshop/`，独立入口为 `web/spreadsheet.html`；锁定的上游源码归 `vendor/fortune-sheet/`。独立镜像和 Compose 分别位于 `deploy/images/spreadsheet/`、`deploy/compose/spreadsheet.compose.yaml`。实现边界见[表格工坊工程说明](../reference/spreadsheet-workshop.md)。
 
 本文用于定位目录、入口与代码所有者。修改装配、应用注册或跨应用交接时查阅
@@ -1075,7 +1082,8 @@ Web 编辑器入口装配播放时钟和帧展示。`editor/playback-clock.ts` �
 - `web/src/docs/DocsExamples.tsx`、`DocsReadingProgress.tsx`：受控代码切换与阅读进度；目标阅读入口使用 `rendering/` 的 CardGroup；模块参考按业务模块分包，保留完整搜索内容。
 - `sdk/python/src/future_props_lab/workshop_examples.py` 与 `sdk/python/workflows.json`：六个工坊可执行流程及业务证据，公开文档从样例源码生成；验收边界见 `docs/architecture/sdk-automation-coverage.md`。
 - `sdk/python/src/future_props_lab/canvas_example.py`：独立的笔记信息图 SDK 示例，通过正式 API 创建与导出可编辑画板；不参与既有六工坊文档生成，契约回归由 `tests/apps/thought_workshop/test_thought_canvas.py` 覆盖。
-- `skills/future-props-lab-automation/`：官方自动化 Agent Skill 包（根 `SKILL.md` 名 `future-props-lab-automation`）。叶子 skill 目录名必须等于 frontmatter `name`，可单独或组合安装；每个叶子内联「前置」与最小 `fpl` 示例。校验：`python3 skills/future-props-lab-automation/scripts/validate_skills.py`。只指导通过 `fpl`/SDK 操作产品，不修改本仓库源码；见该处 `README.md`。
+- `skills/`：项目维护的 Skill 原件，包含从 `fpl-workspace/fpl-resources` 迁入的 25 个完整包、53 个 Skill。`import-manifest.json` 记录本次导入基线的来源版本、634 份文件的摘要与执行标记；各包保持原附件、资源描述与许可。此目录不保存运行期安装状态，应用内使用仍通过正式 ZIP 导入 API。
+- `skills/future-props-lab-automation/`：官方自动化 Agent Skill 包（根 `SKILL.md` 名 `future-props-lab-automation`）。叶子 skill 目录名必须等于 frontmatter `name`，可单独或组合安装；每个叶子内联「前置」与最小 `fpl` 示例。只指导通过 `fpl`/SDK 操作产品，不修改本仓库源码；见该处 `README.md`。
 - `.agents/skills/watch/`：仓库级第三方视频分析 Agent Skill，包含中文通用指南、基于固定上游的通用脚本、许可证与固定提交来源记录；仅供 Codex 在本仓库发现，不参与 Future Props Lab 产品构建。应用内 Skills 通过正式 ZIP 导入 API 单独管理。
 - `skills/future-props-lab-automation/skills/thought-workshop/research-to-document/`：产品使用与技术／论文调研 Skill；普通父笔记直接承载报告，子文档用已有多维表格组织资料、比较与验证，正文引用精简嵌入视图。`references/` 拥有记录与存档契约，`assets/` 提供两类成文模板、恢复快照与原生 TableSpec，`scripts/check_project.py` 只读校验引用与状态。正式存档复用思绪工坊 CLI/SDK，不增加专用调研页面、应用内 AI 写作入口或后台调研服务；原型、截图与打包验收产物位于 `.local/research-workbench-preview/`。
 - `skills/future-props-lab-automation/skills/visual-workshop/visual-character-replacement/`：人物与可选场景替换制作流程；`references/` 拥有镜头规划、review、记录与 App 适配说明，`assets/templates/` 拥有同源的 JSON、六类文本监督模板和 HTML 对照页，`scripts/` 拥有标准库本地记录校验、版本绑定、反馈合并及渲染。工具不调用 App 或模型，正式同步仍经授权 API；ZIP、演示媒体与验收产物只在 `.local/` 下生成。
@@ -1333,3 +1341,18 @@ Web 通用 UI 验收放在 `web/tests/shared/`，API、SSE、下载与传输验�
 `scripts/storage_transfer/` 拥有显式停写、恢复、范围统计和公开快照命令。`studio/assembly/independent/storage_export.py` 明确列出各提供方的表声明和素材/渲染闭包；`storage_completion.py` 只消费公开快照，补齐去重与项目关联依赖。`studio/runtime/database/storage_bundle.py` 提供只读查询、私有清单和有界原件复制，不打开目标数据库。操作流程见 [DSH-FPL 交接](../operations/dsh-storage-transfer.md)。
 
 创意工坊 `apps/creative_workshop/packages.py` 提供公开固定版本与有界 Skill 归档，线协议归 `contracts/creative_workshop/package.py`；HTTP 装配沿用创意工坊目录。
+
+## 工坊首页
+
+六个创作工坊的首页、最近项目查询及插画位于各自的 `web/src/features/<owner>/home/`。
+`shared/ui/workshop-home/` 提供展示框架、公共角色动画与首页／完整列表选择。
+各工坊已有页面导出同时服务网站与独立装配，`?view=library` 打开完整列表，编辑页仍按所属模块路由打开。
+
+### 桌面工坊迁回与 Visual 兼容
+
+- `studio.assembly.independent.storage_restore` 显式绑定各存储提供方的迁移与数据模型，生成隔离候选；`studio.runtime.database.storage_restore` 只处理传入模型的账号、路径、记录和原件合并，不发现跨应用表。
+- Visual 的 `project_settings.py` 拥有项目文字设定与全局素材卡的双向关联；`script_blocks.py` 与相关 schemas 保留集、场、镜头及结构化正文。`storage/creative_views.py` 提供卡片输出映射，避免设定与存储查询循环依赖。
+- `visual_workshop/snapshots/project_copies.py` 与 `design_copies.py` 拥有同账号设计复制及可重试回执；`outputs/input_recovery.py` 和 `input_revision.py` 拥有历史生成输入的恢复与版本绑定。纯输入版本模型归 `schemas/output_inputs.py`。
+- Visual 的 `card_management.py` 和 `storage/card_cleanup.py` 拥有归档、解绑及持久清理决议。Assets 的 `storage/card_cleanup.py` 在自身事务内核验原件版本与引用；私有传输边界归 `transport/service/card_cleanup.py`，授权形状归 `contracts/visual_workshop/card_cleanup.py`。Identity 显式核验新用例的来源路由。
+- 前端 `creative/ScriptWorkspace.tsx` 持有剧本选择与草稿；资源目录、文档操作、镜头编辑、关联分镜和删除确认分别由 `ScriptProjectResources`、`ScriptDocumentToolbar`、`ScriptShotEditor`、`ScriptLinkedShots`、`ScriptDeletionDialog` 展示。`CardEditor.tsx` 拥有单张卡片编辑。生成控制器通过 `useGenerationModelChoices`、`useGenerationReferenceSync` 组合模型选择和参考同步。
+- 聚合协议导出从 `assembly/independent/visual_workshop/schema.py` 获取独立 Visual 新增路由与模型；此 schema 装配不打开数据库或启动服务。新版 Visual 的正式运行入口为独立服务装配。

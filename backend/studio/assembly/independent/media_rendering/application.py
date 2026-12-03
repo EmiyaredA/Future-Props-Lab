@@ -11,9 +11,6 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from studio.apps.media_rendering.galgame_export_jobs import GalgameExports
 from studio.apps.media_rendering.galgame_frames import router as galgame_frames_router
-from studio.apps.media_rendering.motion_jobs import MotionJobs
-from studio.apps.media_rendering.motion_preview import router as motion_preview_router
-from studio.apps.media_rendering.motion_transfer import router as motion_transfer_router
 from studio.apps.media_rendering.previews import MediaPreviews
 from studio.apps.media_rendering.storage.migrations.registry import MIGRATIONS
 from studio.apps.media_rendering.storage.service_models import (
@@ -28,9 +25,6 @@ from studio.apps.media_rendering.transport.galgame_capacity_http import (
 from studio.apps.media_rendering.transport.galgame_export_routes import (
     router as galgame_exports_router,
 )
-from studio.apps.media_rendering.transport.motion_export_routes import (
-    router as motion_export_router,
-)
 from studio.apps.media_rendering.transport.service import router
 from studio.apps.media_rendering.transport.video_export_routes import router as video_export_router
 from studio.apps.media_rendering.transport.video_media_routes import router as video_media_router
@@ -43,7 +37,6 @@ from studio.apps.media_rendering.visual_grids import router as visual_grid_route
 from studio.apps.media_rendering.visual_samples import router as visual_samples_router
 from studio.assembly.independent.media_rendering.reads import bind_media_reads
 from studio.contracts.asset_library.errors import AssetError
-from studio.contracts.motion_compositor.motion_exports import ExportPeer
 from studio.contracts.video_editor.video_exports import output_peer
 from studio.contracts.video_editor.video_processing import originals_peer, video_peer
 from studio.contracts.visual_workshop.visual_composition import (
@@ -75,7 +68,6 @@ def create_app(
     capabilities,
     version="development",
     run_worker=True,
-    export_key=None,
     video_media_key=None,
     video_originals_key=None,
 ):
@@ -88,7 +80,6 @@ def create_app(
     if database.path != settings.database_path:
         raise ValueError("Rendering 配置必须指向自己的数据目录")
 
-    motion_jobs = MotionJobs(database=database, settings=settings, identity=identity)
     galgame_exports = GalgameExports(database, settings, identity, capabilities)
     if (video_media_key is None) != (video_originals_key is None):
         raise ValueError("剪辑派生需要两端专用对等凭据")
@@ -122,7 +113,6 @@ def create_app(
         check(database.path, "rendering", MIGRATIONS)
         try:
             if run_worker:
-                await motion_jobs.start()
                 await galgame_exports.start()
                 if video_jobs is not None:
                     await video_jobs.start()
@@ -133,7 +123,6 @@ def create_app(
                 await video_exports.stop()
                 await video_jobs.stop()
             await galgame_exports.stop()
-            await motion_jobs.stop()
             await capabilities.close()
             await identity.close()
             await database.close()
@@ -152,14 +141,10 @@ def create_app(
     app.state.media = MediaPreviews(settings)
     bind_media_reads(app)
     app.state.identity_public_key = public_key
-    app.state.motion_frame_slots = asyncio.Semaphore(2)
     app.state.galgame_frame_slots = asyncio.Semaphore(2)
     app.state.visual_grid_slots = asyncio.Semaphore(2)
     app.state.visual_sample_slots = asyncio.Semaphore(2)
     app.state.galgame_exports = galgame_exports
-    app.state.motion_jobs = motion_jobs
-    app.state.motion_export_peer = ExportPeer(export_key) if export_key is not None else None
-    app.state.motion_submission_locks = tuple(asyncio.Lock() for _ in range(16))
     app.state.video_jobs = video_jobs
     app.state.video_exports = video_exports
     app.include_router(video_export_router)
@@ -170,7 +155,6 @@ def create_app(
     app.add_middleware(RequestLimit, prefix=VISUAL_SAMPLES, maximum=MAX_VISUAL_SAMPLE_REQUEST)
     app.add_middleware(RequestLimit, prefix=VISUAL_GRID, maximum=MAX_VISUAL_GRID_BYTES)
     app.include_router(galgame_exports_router)
-    app.include_router(motion_transfer_router)
     app.state.video_frame_cache = VideoFrameCache()
     app.state.video_frame_slots = asyncio.Semaphore(2)
     app.state.video_audio_slots = asyncio.Semaphore(2)
@@ -180,8 +164,6 @@ def create_app(
         video_peer(video_media_key) if video_media_key is not None else None
     )
     app.include_router(video_media_router)
-    app.include_router(motion_export_router)
-    app.include_router(motion_preview_router)
     app.include_router(router, prefix="/v1")
     app.add_exception_handler(HTTPException, http_exception_handler)
     app.add_exception_handler(StarletteHTTPException, http_exception_handler)
@@ -223,13 +205,9 @@ def create_app(
         if run_worker and not galgame_exports.is_healthy:
             raise HTTPException(503, "galgame_export_runner_unavailable")
         if run_worker and (
-            not motion_jobs.is_healthy
-            or (
-                video_jobs is not None
-                and (not video_jobs.is_healthy or not video_exports.is_healthy)
-            )
+            video_jobs is not None and (not video_jobs.is_healthy or not video_exports.is_healthy)
         ):
-            raise HTTPException(503, "motion_export_runner_unavailable")
+            raise HTTPException(503, "video_export_runner_unavailable")
         async with database.sessions() as session:
             await session.execute(text("SELECT 1"))
         return {"status": "ready", "service": "rendering"}

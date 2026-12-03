@@ -24,6 +24,13 @@ from studio.apps.visual_workshop.storage.migrations.versions.v0015 import (
 from studio.apps.visual_workshop.storage.migrations.versions.v0016 import SQL as STORYBOARDS
 from studio.apps.visual_workshop.storage.migrations.versions.v0017 import SQL as CREATION_LINKS
 from studio.apps.visual_workshop.storage.migrations.versions.v0018 import SQL as CARD_VOICE
+from studio.apps.visual_workshop.storage.migrations.versions.v0019 import SQL as SCRIPT_SCENES
+from studio.apps.visual_workshop.storage.migrations.versions.v0020 import SQL as PROJECT_SETTINGS
+from studio.apps.visual_workshop.storage.migrations.versions.v0021 import SQL as PROJECT_COPIES
+from studio.apps.visual_workshop.storage.migrations.versions.v0022 import SQL as DESIGN_COPIES
+from studio.apps.visual_workshop.storage.migrations.versions.v0023 import SQL as OUTPUT_INPUTS
+from studio.apps.visual_workshop.storage.migrations.versions.v0024 import SQL as CARD_CLEANUP
+from studio.apps.visual_workshop.storage.migrations.versions.v0025 import SQL as CARD_FORCE_UNLINK
 from studio.runtime.database.migrations import Migration
 
 MIGRATIONS = (
@@ -45,4 +52,11 @@ MIGRATIONS = (
     Migration("0016_visual_storyboards", STORYBOARDS),
     Migration("0017_visual_creation_links", CREATION_LINKS),
     Migration("0018_visual_card_voice", CARD_VOICE),
+    Migration("0019_visual_script_scenes", SCRIPT_SCENES),
+    Migration("0020_visual_project_settings", PROJECT_SETTINGS),
+    Migration("0021_visual_project_copies", PROJECT_COPIES),
+    Migration("0022_visual_design_copies", DESIGN_COPIES),
+    Migration("0023_visual_output_inputs", OUTPUT_INPUTS),
+    Migration("0024_visual_card_cleanup", CARD_CLEANUP),
+    Migration("0025_visual_card_force_unlink", CARD_FORCE_UNLINK),
 )

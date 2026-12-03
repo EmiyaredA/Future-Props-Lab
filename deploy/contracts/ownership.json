@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "openapi_sha256": "2b4cdb1e3260912e922af77b5d1780c891472ac2a055636454c5419d07f766f8",
+  "openapi_sha256": "3cca8333871685cf7a03244c4ea079cad2db1e20e3b28e297e38f9d898b362b6",
   "operations": [
     {
       "service": "identity",
@@ -439,6 +439,12 @@
       "method": "POST",
       "path": "/v1/auth/change-password",
       "operation_id": "change_current_password_v1_auth_change_password_post"
+    },
+    {
+      "service": "identity",
+      "method": "POST",
+      "path": "/v1/auth/local-login",
+      "operation_id": "local_login_v1_auth_local_login_post"
     },
     {
       "service": "identity",
@@ -1479,78 +1485,6 @@
       "operation_id": "reconcile_validation_v1_integrations_validation_attempts__attempt_id__reconcile_post"
     },
     {
-      "service": "interview",
-      "method": "GET",
-      "path": "/v1/interview-assistant/executor",
-      "operation_id": "get_interview_executor_v1_interview_assistant_executor_get"
-    },
-    {
-      "service": "interview",
-      "method": "GET",
-      "path": "/v1/interview-assistant/rooms",
-      "operation_id": "list_interview_rooms_v1_interview_assistant_rooms_get"
-    },
-    {
-      "service": "interview",
-      "method": "POST",
-      "path": "/v1/interview-assistant/rooms",
-      "operation_id": "create_interview_room_v1_interview_assistant_rooms_post"
-    },
-    {
-      "service": "interview",
-      "method": "DELETE",
-      "path": "/v1/interview-assistant/rooms/{room_id}",
-      "operation_id": "delete_interview_room_v1_interview_assistant_rooms__room_id__delete"
-    },
-    {
-      "service": "interview",
-      "method": "GET",
-      "path": "/v1/interview-assistant/rooms/{room_id}",
-      "operation_id": "get_interview_room_v1_interview_assistant_rooms__room_id__get"
-    },
-    {
-      "service": "interview",
-      "method": "POST",
-      "path": "/v1/interview-assistant/rooms/{room_id}/materials",
-      "operation_id": "upload_interview_material_v1_interview_assistant_rooms__room_id__materials_post"
-    },
-    {
-      "service": "interview",
-      "method": "GET",
-      "path": "/v1/interview-assistant/rooms/{room_id}/materials/{material_id}/download",
-      "operation_id": "download_interview_material_v1_interview_assistant_rooms__room_id__materials__material_id__download_get"
-    },
-    {
-      "service": "interview",
-      "method": "POST",
-      "path": "/v1/interview-assistant/rooms/{room_id}/preparations",
-      "operation_id": "prepare_interview_v1_interview_assistant_rooms__room_id__preparations_post"
-    },
-    {
-      "service": "interview",
-      "method": "GET",
-      "path": "/v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/bundle",
-      "operation_id": "get_interview_bundle_v1_interview_assistant_rooms__room_id__preparations__task_id__bundle_get"
-    },
-    {
-      "service": "interview",
-      "method": "POST",
-      "path": "/v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/cancel",
-      "operation_id": "cancel_interview_preparation_v1_interview_assistant_rooms__room_id__preparations__task_id__cancel_post"
-    },
-    {
-      "service": "interview",
-      "method": "GET",
-      "path": "/v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/events",
-      "operation_id": "get_interview_progress_v1_interview_assistant_rooms__room_id__preparations__task_id__events_get"
-    },
-    {
-      "service": "interview",
-      "method": "GET",
-      "path": "/v1/interview-assistant/rooms/{room_id}/preparations/{task_id}/export",
-      "operation_id": "export_interview_bundle_v1_interview_assistant_rooms__room_id__preparations__task_id__export_get"
-    },
-    {
       "service": "models",
       "method": "GET",
       "path": "/v1/llm-call-logs",
@@ -2023,132 +1957,6 @@
       "method": "GET",
       "path": "/v1/model-test/transcription-tasks/{task_id}/input-content",
       "operation_id": "transcription_input_content_v1_model_test_transcription_tasks__task_id__input_content_get"
-    },
-    {
-      "service": "motion",
-      "method": "GET",
-      "path": "/v1/motion-compositor/import-sources",
-      "operation_id": "import_sources_v1_motion_compositor_import_sources_get"
-    },
-    {
-      "service": "motion",
-      "method": "GET",
-      "path": "/v1/motion-compositor/projects",
-      "operation_id": "list_projects_v1_motion_compositor_projects_get"
-    },
-    {
-      "service": "motion",
-      "method": "POST",
-      "path": "/v1/motion-compositor/projects",
-      "operation_id": "create_project_v1_motion_compositor_projects_post"
-    },
-    {
-      "service": "motion",
-      "method": "POST",
-      "path": "/v1/motion-compositor/projects/snapshot-imports",
-      "operation_id": "import_snapshot_v1_motion_compositor_projects_snapshot_imports_post"
-    },
-    {
-      "service": "motion",
-      "method": "DELETE",
-      "path": "/v1/motion-compositor/projects/{project_id}",
-      "operation_id": "delete_project_v1_motion_compositor_projects__project_id__delete"
-    },
-    {
-      "service": "motion",
-      "method": "GET",
-      "path": "/v1/motion-compositor/projects/{project_id}",
-      "operation_id": "get_project_v1_motion_compositor_projects__project_id__get"
-    },
-    {
-      "service": "motion",
-      "method": "PATCH",
-      "path": "/v1/motion-compositor/projects/{project_id}",
-      "operation_id": "patch_project_v1_motion_compositor_projects__project_id__patch"
-    },
-    {
-      "service": "motion",
-      "method": "GET",
-      "path": "/v1/motion-compositor/projects/{project_id}/assets",
-      "operation_id": "list_assets_v1_motion_compositor_projects__project_id__assets_get"
-    },
-    {
-      "service": "motion",
-      "method": "POST",
-      "path": "/v1/motion-compositor/projects/{project_id}/assets",
-      "operation_id": "upload_asset_v1_motion_compositor_projects__project_id__assets_post"
-    },
-    {
-      "service": "motion",
-      "method": "POST",
-      "path": "/v1/motion-compositor/projects/{project_id}/assets/import",
-      "operation_id": "import_assets_v1_motion_compositor_projects__project_id__assets_import_post"
-    },
-    {
-      "service": "motion",
-      "method": "GET",
-      "path": "/v1/motion-compositor/projects/{project_id}/assets/{asset_id}/file",
-      "operation_id": "asset_file_v1_motion_compositor_projects__project_id__assets__asset_id__file_get"
-    },
-    {
-      "service": "motion",
-      "method": "GET",
-      "path": "/v1/motion-compositor/projects/{project_id}/document",
-      "operation_id": "get_document_v1_motion_compositor_projects__project_id__document_get"
-    },
-    {
-      "service": "motion",
-      "method": "POST",
-      "path": "/v1/motion-compositor/projects/{project_id}/document/operations",
-      "operation_id": "edit_document_v1_motion_compositor_projects__project_id__document_operations_post"
-    },
-    {
-      "service": "motion",
-      "method": "GET",
-      "path": "/v1/motion-compositor/projects/{project_id}/exports",
-      "operation_id": "list_exports_v1_motion_compositor_projects__project_id__exports_get"
-    },
-    {
-      "service": "motion",
-      "method": "POST",
-      "path": "/v1/motion-compositor/projects/{project_id}/exports",
-      "operation_id": "create_export_v1_motion_compositor_projects__project_id__exports_post"
-    },
-    {
-      "service": "motion",
-      "method": "GET",
-      "path": "/v1/motion-compositor/projects/{project_id}/exports/{task_id}",
-      "operation_id": "get_export_v1_motion_compositor_projects__project_id__exports__task_id__get"
-    },
-    {
-      "service": "motion",
-      "method": "POST",
-      "path": "/v1/motion-compositor/projects/{project_id}/exports/{task_id}/cancel",
-      "operation_id": "cancel_export_v1_motion_compositor_projects__project_id__exports__task_id__cancel_post"
-    },
-    {
-      "service": "motion",
-      "method": "GET",
-      "path": "/v1/motion-compositor/projects/{project_id}/exports/{task_id}/download/{format_name}",
-      "operation_id": "download_export_v1_motion_compositor_projects__project_id__exports__task_id__download__format_name__get"
-    },
-    {
-      "service": "motion",
-      "method": "POST",
-      "path": "/v1/motion-compositor/projects/{project_id}/exports/{task_id}/video-editor-handoffs",
-      "operation_id": "send_to_video_editor_v1_motion_compositor_projects__project_id__exports__task_id__video_editor_handoffs_post"
-    },
-    {
-      "service": "motion",
-      "method": "GET",
-      "path": "/v1/motion-compositor/projects/{project_id}/preview/frame",
-      "operation_id": "exact_frame_v1_motion_compositor_projects__project_id__preview_frame_get"
-    },
-    {
-      "service": "motion",
-      "method": "GET",
-      "path": "/v1/motion-compositor/projects/{project_id}/snapshot",
-      "operation_id": "export_snapshot_v1_motion_compositor_projects__project_id__snapshot_get"
     },
     {
       "service": "identity",
@@ -3389,6 +3197,42 @@
     {
       "service": "visual",
       "method": "POST",
+      "path": "/v1/visual-workshop/asset-cards/archive",
+      "operation_id": "archive_asset_cards_v1_visual_workshop_asset_cards_archive_post"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/asset-cards/cleanups",
+      "operation_id": "list_asset_card_cleanups_v1_visual_workshop_asset_cards_cleanups_get"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/asset-cards/cleanups/{request_id}",
+      "operation_id": "get_asset_card_cleanup_v1_visual_workshop_asset_cards_cleanups__request_id__get"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/asset-cards/cleanups/{request_id}/retry",
+      "operation_id": "retry_asset_card_cleanup_v1_visual_workshop_asset_cards_cleanups__request_id__retry_post"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/asset-cards/deletion-impact",
+      "operation_id": "preview_asset_card_deletion_v1_visual_workshop_asset_cards_deletion_impact_post"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/asset-cards/deletions",
+      "operation_id": "delete_asset_cards_v1_visual_workshop_asset_cards_deletions_post"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
       "path": "/v1/visual-workshop/asset-cards/regroup",
       "operation_id": "regroup_account_asset_cards_v1_visual_workshop_asset_cards_regroup_post"
     },
@@ -3403,6 +3247,12 @@
       "method": "PUT",
       "path": "/v1/visual-workshop/asset-cards/{card_id}",
       "operation_id": "put_account_asset_card_v1_visual_workshop_asset_cards__card_id__put"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/asset-cards/{card_id}/setting-impact",
+      "operation_id": "card_setting_impact_v1_visual_workshop_asset_cards__card_id__setting_impact_get"
     },
     {
       "service": "visual",
@@ -3568,6 +3418,12 @@
     },
     {
       "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/projects/{project_id}/copies",
+      "operation_id": "duplicate_project_v1_visual_workshop_projects__project_id__copies_post"
+    },
+    {
+      "service": "visual",
       "method": "GET",
       "path": "/v1/visual-workshop/projects/{project_id}/creation-links",
       "operation_id": "get_creation_links_v1_visual_workshop_projects__project_id__creation_links_get"
@@ -3577,6 +3433,12 @@
       "method": "PUT",
       "path": "/v1/visual-workshop/projects/{project_id}/creation-links",
       "operation_id": "save_creation_links_v1_visual_workshop_projects__project_id__creation_links_put"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/projects/{project_id}/deletion-impact",
+      "operation_id": "project_deletion_impact_v1_visual_workshop_projects__project_id__deletion_impact_get"
     },
     {
       "service": "visual",
@@ -3640,6 +3502,18 @@
     },
     {
       "service": "visual",
+      "method": "PUT",
+      "path": "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-binding",
+      "operation_id": "bind_output_input_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__input_binding_put"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}/input-candidates",
+      "operation_id": "output_input_candidates_v1_visual_workshop_projects__project_id__nodes__node_id__outputs__output_id__input_candidates_get"
+    },
+    {
+      "service": "visual",
       "method": "POST",
       "path": "/v1/visual-workshop/projects/{project_id}/open-folder",
       "operation_id": "reveal_project_folder_v1_visual_workshop_projects__project_id__open_folder_post"
@@ -3691,6 +3565,36 @@
       "method": "PUT",
       "path": "/v1/visual-workshop/projects/{project_id}/script",
       "operation_id": "put_visual_script_v1_visual_workshop_projects__project_id__script_put"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/projects/{project_id}/settings",
+      "operation_id": "list_project_settings_v1_visual_workshop_projects__project_id__settings_get"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/projects/{project_id}/settings",
+      "operation_id": "create_project_setting_v1_visual_workshop_projects__project_id__settings_post"
+    },
+    {
+      "service": "visual",
+      "method": "PUT",
+      "path": "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}",
+      "operation_id": "update_project_setting_v1_visual_workshop_projects__project_id__settings__setting_id__put"
+    },
+    {
+      "service": "visual",
+      "method": "POST",
+      "path": "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/association",
+      "operation_id": "associate_project_setting_v1_visual_workshop_projects__project_id__settings__setting_id__association_post"
+    },
+    {
+      "service": "visual",
+      "method": "GET",
+      "path": "/v1/visual-workshop/projects/{project_id}/settings/{setting_id}/impact",
+      "operation_id": "project_setting_impact_v1_visual_workshop_projects__project_id__settings__setting_id__impact_get"
     },
     {
       "service": "visual",
@@ -5332,6 +5236,18 @@
       "model": "VisualNodeOutput"
     },
     {
+      "table": "visual_card_cleanups",
+      "service": "visual",
+      "module": "studio.apps.visual_workshop.storage.card_cleanup",
+      "model": "VisualCardCleanup"
+    },
+    {
+      "table": "visual_card_cleanup_files",
+      "service": "visual",
+      "module": "studio.apps.visual_workshop.storage.card_cleanup",
+      "model": "VisualCardCleanupFile"
+    },
+    {
       "table": "visual_generation_decisions",
       "service": "visual",
       "module": "studio.apps.visual_workshop.storage.generation_dispatch_records",
@@ -5366,6 +5282,12 @@
       "service": "visual",
       "module": "studio.apps.visual_workshop.storage.models",
       "model": "VisualScript"
+    },
+    {
+      "table": "visual_project_settings",
+      "service": "visual",
+      "module": "studio.apps.visual_workshop.storage.models",
+      "model": "VisualProjectSetting"
     },
     {
       "table": "visual_asset_cards",
@@ -5414,6 +5336,12 @@
       "service": "visual",
       "module": "studio.apps.visual_workshop.storage.service_models",
       "model": "VisualMigrationReceipt"
+    },
+    {
+      "table": "visual_project_copies",
+      "service": "visual",
+      "module": "studio.apps.visual_workshop.storage.service_models",
+      "model": "VisualProjectCopy"
     },
     {
       "table": "visual_snapshot_import_batches",
@@ -5508,10 +5436,6 @@
       "service": "video"
     },
     {
-      "path": "/apps/motion-compositor",
-      "service": "motion"
-    },
-    {
       "path": "/apps/presentation-workshop",
       "service": "presentation"
     },
@@ -5522,10 +5446,6 @@
     {
       "path": "/apps/director-desk",
       "service": "director"
-    },
-    {
-      "path": "/apps/interview-assistant",
-      "service": "interview"
     },
     {
       "path": "/creative-workshop",

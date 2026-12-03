@@ -6,8 +6,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from studio.contracts.asset_library.descriptions import ID
+from studio.contracts.media_rendering.frame_sources import DIGEST, FrameFile, FrameScope
 from studio.contracts.motion_compositor.motion_assets import PREFIX, SOURCE
-from studio.contracts.motion_compositor.motion_preview import DIGEST, FrameFile, FrameScope
 from studio.contracts.thought_workshop.thought_archives import ArchiveFileKey
 
 PURPOSE = "motion.snapshot.read"
@@ -56,7 +56,7 @@ class MotionArchiveManifest(BaseModel):
 
     @property
     def fingerprint(self):
-        from studio.contracts.motion_compositor.motion_preview import sha256
+        from studio.contracts.media_rendering.frame_sources import sha256
 
         return sha256(self.model_dump_json().encode())
 

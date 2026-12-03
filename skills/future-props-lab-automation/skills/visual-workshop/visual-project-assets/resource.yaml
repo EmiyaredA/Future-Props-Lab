@@ -1,0 +1,25 @@
+{
+  "id": "visual-project-assets",
+  "name": "visual-project-assets",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "Manages Visual Workshop project asset references—import_assets and create/patch/delete asset-reference. Use when attaching library files to a visual project before or after canvas editing.",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md"
+  ],
+  "tags": [
+    "FPL 自动化"
+  ],
+  "targets": [
+    "FPL 工坊"
+  ],
+  "origin": "fpl-automation/skills/visual-workshop/visual-project-assets",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

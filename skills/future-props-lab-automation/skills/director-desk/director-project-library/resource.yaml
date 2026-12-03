@@ -1,0 +1,25 @@
+{
+  "id": "director-project-library",
+  "name": "director-project-library",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "Lists, creates, renames, and opens Director Desk projects via fpl. Use when managing 导演台 projects before scene editing.",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "SKILL.md"
+  ],
+  "tags": [
+    "FPL 自动化"
+  ],
+  "targets": [
+    "FPL 工坊"
+  ],
+  "origin": "fpl-automation/skills/director-desk/director-project-library",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

@@ -34,6 +34,7 @@ function setup(kind: "image" | "video" | "audio" = "video") {
     edges: [],
     client,
     prepareCanvasForAgent,
+    prepareNodeInput: prepareCanvasForAgent,
   } as unknown as BoardController;
   render(
     <QueryClientProvider client={client}>

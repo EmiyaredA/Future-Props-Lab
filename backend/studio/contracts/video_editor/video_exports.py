@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 from studio.contracts.asset_library.descriptions import ID
-from studio.contracts.motion_compositor.motion_preview import DIGEST
+from studio.contracts.media_rendering.frame_sources import DIGEST
 from studio.contracts.video_editor.video_assets import VideoAsset
 from studio.contracts.video_editor.video_segment_handoff import SegmentHandoff, SegmentTarget
 from studio.contracts.video_editor.video_segments import PublishedSegment

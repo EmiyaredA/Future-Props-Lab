@@ -1,0 +1,38 @@
+{
+  "id": "fpl-video-replacement",
+  "name": "多角色动作迁移与视频替换",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "在视觉创作工坊组织多角色动作迁移及视频人物、场景、道具替换，保留源表演和镜头时间关系；支持代表镜头验证、逐段候选与返修，并对接剪辑工坊完成长片重组。",
+  "license": "MIT",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "LICENSE",
+    "SKILL.md",
+    "references/long-video.md",
+    "references/replacement-example.json",
+    "references/replacement-routing.md",
+    "references/workshop-access.md"
+  ],
+  "tags": [
+    "官方基础",
+    "视觉创作",
+    "动作迁移",
+    "人物替换",
+    "场景替换",
+    "道具替换"
+  ],
+  "targets": [
+    "视觉创作工坊",
+    "视频剪辑工坊"
+  ],
+  "origin": "Future Props Lab 原创官方基础 Skill",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [
+    "LICENSE"
+  ],
+  "license_notes": "本目录为原创指导与合成示例，按仓库 MIT 许可；外部文档仅链接引用，不随包复制。"
+}

@@ -12,7 +12,7 @@ import tomlkit
 import yaml
 
 from studio.config import read_config
-from studio.contracts.gateway.catalog import SERVICES
+from studio.contracts.gateway.catalog import RETIRED_SERVICE_IDS, SERVICES
 from studio.contracts.gateway.protocol_hash import public_contract
 from studio.contracts.gateway.routing import RouteCatalog
 from studio.deployment.gateway import render_gateway
@@ -64,6 +64,8 @@ def compose_services(root, config):
     for path in resolve_files(base, environment):
         data = yaml.safe_load(interpolate(path.read_text(), environment))
         for name, supplied in data.get("services", {}).items():
+            if name in RETIRED_SERVICE_IDS:
+                continue
             unit = units.setdefault(name, {"mounts": {}, "environment": {}})
             for volume in supplied.get("volumes", []):
                 if not isinstance(volume, dict) or volume.get("type") != "bind":

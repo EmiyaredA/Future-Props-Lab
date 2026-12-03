@@ -111,7 +111,10 @@ def render_gateway(
             )
         ):
             continue
-        if audience == "management" and operation.path == "/v1/auth/register":
+        if audience == "management" and operation.path in {
+            "/v1/auth/register",
+            "/v1/auth/local-login",
+        }:
             continue
         if creative_ingress and operation.method == "POST" and operation.path in bridge_routes:
             groups[("creative", "POST", bridge_routes[operation.path])].append(operation)

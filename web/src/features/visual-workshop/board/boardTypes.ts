@@ -1,22 +1,19 @@
 import type { ReactNode } from "react";
-import type { WorkbenchView } from "../ProjectCreativeTools";
-import type { WorkbenchSection } from "./MaterialViews";
-import type { StoryboardWorkbench } from "../storyboard/workbench";
-import type { useVisualCanvasController } from "../canvas/useVisualCanvasController";
 import type {
-  GenerationTask,
   GenerationBatch,
+  GenerationTask,
   VisualCanvasNode,
   VisualNodeOutput,
 } from "../api";
+import type { useVisualCanvasController } from "../canvas/useVisualCanvasController";
 import { nodeGenerationActivity } from "../generation/generationActivityModel";
+import type { WorkbenchView } from "../ProjectCreativeTools";
+import type { StoryboardWorkbench } from "../storyboard/workbench";
+import type { WorkbenchSection } from "./MaterialViews";
 
 export type BoardController = Pick<
   ReturnType<typeof useVisualCanvasController>,
   | "applyServerCanvas"
-  | "assetTab"
-  | "assetView"
-  | "assetsOpen"
   | "canvasQuery"
   | "canvasReady"
   | "client"
@@ -29,10 +26,14 @@ export type BoardController = Pick<
   | "nodes"
   | "onBack"
   | "replaceEdges"
+  | "replaceNodes"
   | "removeEdge"
   | "linkGenerationTask"
   | "patchNode"
+  | "replaceNodeInput"
   | "prepareCanvasForAgent"
+  | "prepareNodeInput"
+  | "registerNodeInputPreparation"
   | "projectCardIds"
   | "projectId"
   | "projectQuery"
@@ -43,11 +44,9 @@ export type BoardController = Pick<
   | "registerReferenceImage"
   | "resolveConflict"
   | "saveMessage"
+  | "saveErrorCode"
   | "saveState"
   | "selectedId"
-  | "setAssetTab"
-  | "setAssetView"
-  | "setAssetsOpen"
   | "setEditingTitle"
   | "setSelectedId"
   | "setSelectedNodeIds"

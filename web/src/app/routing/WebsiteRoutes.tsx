@@ -27,8 +27,6 @@ import {
   GALGAME_WORKSHOP_MODULE,
   VISUAL_WORKSHOP_MODULE,
   VIDEO_EDITOR_MODULE,
-  MOTION_COMPOSITOR_MODULE,
-  INTERVIEW_ASSISTANT_MODULE,
 } from "@app/applicationRegistry";
 import {
   isAudioAnnotationPage,
@@ -40,8 +38,6 @@ import {
   type StudioPage,
   type WorkshopPage,
 } from "@app/routes";
-
-const InterviewAssistantPage = lazy(INTERVIEW_ASSISTANT_MODULE.pages.workspace);
 
 const HomePage = lazy(() =>
   import("@features/home/HomePage").then((module) => ({
@@ -117,10 +113,6 @@ const GalgameFastPreviewPage = lazy(GALGAME_WORKSHOP_MODULE.pages.preview);
 const VideoEditorProjectsPage = lazy(VIDEO_EDITOR_MODULE.pages.projects);
 const VideoEditorPage = lazy(VIDEO_EDITOR_MODULE.pages.editor);
 const VideoEditorTasksPage = lazy(VIDEO_EDITOR_MODULE.pages.tasks);
-const MotionCompositorProjectsPage = lazy(
-  MOTION_COMPOSITOR_MODULE.pages.projects,
-);
-const MotionCompositorEditorPage = lazy(MOTION_COMPOSITOR_MODULE.pages.editor);
 
 const KnowledgeCommunityPage = lazy(() =>
   import("@features/thought-workshop/community/KnowledgeCommunityPage").then(
@@ -167,12 +159,10 @@ export default function WebsiteRoutes({
     const applications: Record<string, string> = {
       "spreadsheet-workshop": "表格工坊",
       "presentation-workshop": "演示工坊",
-      "interview-assistant": "面试助手",
       "thought-workshop": "思绪工坊",
       "visual-workshop": "视觉创作工坊",
       "galgame-workshop": "Galgame 工坊",
       "video-editor": "视频剪辑工坊",
-      "motion-compositor": "特效制作工坊",
       "audio-annotation": "录音标注工坊",
       "director-desk": "导演台",
       "creative-workshop": "创意工坊",
@@ -269,29 +259,6 @@ export default function WebsiteRoutes({
     );
   }
 
-  if (page === "interview-assistant-session")
-    return (
-      <WorkshopShell
-        module={INTERVIEW_ASSISTANT_MODULE}
-        page={page}
-        navigate={(next) => navigate(next as WorkshopPage)}
-        onBack={() => navigate("apps")}
-      >
-        <PageBoundary>
-          <InterviewAssistantPage
-            utilities={
-              <WorkshopUtilities
-                application={INTERVIEW_ASSISTANT_MODULE.definition.name}
-              />
-            }
-            key={`${me.user.id}:${me.user.id}`}
-            scopeKey={`${me.user.id}:${me.user.id}`}
-            registerNavigationGuard={registerNavigationGuard}
-          />
-        </PageBoundary>
-      </WorkshopShell>
-    );
-
   if (page.startsWith("spreadsheet-workshop-"))
     return (
       <PageBoundary>
@@ -316,43 +283,6 @@ export default function WebsiteRoutes({
           registerNavigationGuard={registerNavigationGuard}
         />
       </PageBoundary>
-    );
-
-  if (page === "motion-compositor-editor" && route.projectId)
-    return (
-      <PageBoundary>
-        <MotionCompositorEditorPage
-          key={route.projectId}
-          projectId={route.projectId}
-          onBack={() => navigate("motion-compositor-projects")}
-          registerNavigationGuard={registerNavigationGuard}
-          readOnly={!accountAllows(me, "content.write")}
-        />
-      </PageBoundary>
-    );
-
-  if (page === "motion-compositor-projects")
-    return (
-      <WorkshopShell
-        module={MOTION_COMPOSITOR_MODULE}
-        page={page}
-        navigate={(next) => navigate(next as WorkshopPage)}
-        onBack={() => navigate("apps")}
-      >
-        <PageBoundary>
-          <MotionCompositorProjectsPage
-            utilities={
-              <WorkshopUtilities
-                application={MOTION_COMPOSITOR_MODULE.definition.name}
-              />
-            }
-            readOnly={!accountAllows(me, "content.write")}
-            onOpen={(projectId) =>
-              navigate("motion-compositor-editor", projectId)
-            }
-          />
-        </PageBoundary>
-      </WorkshopShell>
     );
 
   if (

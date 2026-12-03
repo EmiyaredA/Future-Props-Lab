@@ -1,9 +1,33 @@
-import type { ReactNode } from "react";
-import { LoadingState } from "@shared/ui/LoadingState";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
-import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { ProjectCertification } from "@features/accounts";
-import { useState } from "react";
+import {
+  copyVisualWorkshopProject,
+  createVisualWorkshopProject,
+  deleteVisualWorkshopProject,
+  exportVisualWorkshopProjectSnapshot,
+  getVisualWorkshopProjects,
+  importVisualWorkshopProjectSnapshot,
+  patchVisualWorkshopProject,
+  openVisualWorkshopProjectFolder,
+  type VisualWorkshopProject,
+} from "@features/visual-workshop/api";
+import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
+import "@features/visual-workshop/visual-workshop.css";
+import { ApiError } from "@platform/api/client";
+import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { LoadingState } from "@shared/ui/LoadingState";
+import {
+  ProjectEditorDialog,
+  ProjectLibraryCard,
+  ProjectSnapshotCardActions,
+  ProjectSnapshotImportButton,
+  useProjectLibraryController,
+} from "@shared/ui/project-library";
+import { TransferFeedback } from "@shared/ui/TransferFeedback";
+import { WorkshopLanding } from "@shared/ui/workshop-home/WorkshopLanding";
+import {
+  WorkshopAppChrome,
+  WorkshopSearch,
+} from "@shared/ui/WorkshopAppChrome";
 import {
   FolderOpen,
   Maximize2,
@@ -13,30 +37,15 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { ApiError } from "@platform/api/client";
+import type { ReactNode } from "react";
 import {
-  ProjectEditorDialog,
-  ProjectLibraryCard,
-  ProjectSnapshotCardActions,
-  ProjectSnapshotImportButton,
-  useProjectLibraryController,
-} from "@shared/ui/project-library";
-import {
-  WorkshopAppChrome,
-  WorkshopSearch,
-} from "@shared/ui/WorkshopAppChrome";
-import {
-  createVisualWorkshopProject,
-  deleteVisualWorkshopProject,
-  exportVisualWorkshopProjectSnapshot,
-  getVisualWorkshopProjects,
-  importVisualWorkshopProjectSnapshot,
-  openVisualWorkshopProjectFolder,
-  patchVisualWorkshopProject,
-  type VisualWorkshopProject,
-} from "@features/visual-workshop/api";
-import { visualWorkshopQueryKeys } from "@features/visual-workshop/queryKeys";
-import "@features/visual-workshop/visual-workshop.css";
+  type ComponentProps,
+  Suspense as HomeSuspense,
+  lazy as lazyHome,
+  useState,
+} from "react";
+import { ProjectDeletionDialog } from "./ProjectDeletionDialog";
+const ImportedHome = lazyHome(() => import("../home/VisualWorkshopHome"));
 
 function errorMessage(error: unknown) {
   if (error instanceof ApiError && error.problem.code === "revision_conflict")
@@ -44,7 +53,7 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "操作失败，请稍后重试。";
 }
 
-export function VisualWorkshopProjectsPage({
+function VisualWorkshopProjectsPageContent({
   utilities,
   onOpenProject = () => undefined,
   onOpenAssets = () => undefined,
@@ -68,6 +77,7 @@ export function VisualWorkshopProjectsPage({
     deleteMutation,
     importMutation,
     exportMutation,
+    copyMutation,
     openFolderMutation,
     pending,
   } = useProjectLibraryController<VisualWorkshopProject>({
@@ -82,6 +92,9 @@ export function VisualWorkshopProjectsPage({
       runTransfer((onProgress) =>
         exportVisualWorkshopProjectSnapshot(project.id, { onProgress }),
       ),
+    copyProject: (project, requestId) =>
+      copyVisualWorkshopProject(project.id, requestId),
+    onCopied: () => setQuery(""),
     openFolder: (project) => openVisualWorkshopProjectFolder(project.id),
     onOpenProject,
     errorMessage,
@@ -184,12 +197,18 @@ export function VisualWorkshopProjectsPage({
                     exportMutation.isPending &&
                     exportMutation.variables?.id === project.id
                   }
+                  copying={
+                    copyMutation.isPending &&
+                    copyMutation.variables?.id === project.id
+                  }
+                  copyDisabled={copyMutation.isPending}
+                  onOpenFolder={() => openFolderMutation.mutate(project)}
                   opening={
                     openFolderMutation.isPending &&
                     openFolderMutation.variables?.id === project.id
                   }
                   onExport={() => exportMutation.mutate(project)}
-                  onOpenFolder={() => openFolderMutation.mutate(project)}
+                  onCopy={() => copyMutation.mutate(project)}
                 />
                 <button
                   aria-label="重命名"
@@ -238,12 +257,22 @@ export function VisualWorkshopProjectsPage({
           <strong>没有找到匹配的项目</strong>
         </div>
       )}
-      {editor ? (
+      {editor?.mode === "delete" ? (
+        <ProjectDeletionDialog
+          key={editor.project.id}
+          project={editor.project}
+          onCancel={() => setEditor(null)}
+          onDeleted={(message) => {
+            setEditor(null);
+            if (message) setNotice(message);
+          }}
+        />
+      ) : editor ? (
         <ProjectEditorDialog
           editor={editor}
           noun="项目"
           pending={pending}
-          deleteDescription="删除项目时会一并删除项目私有素材和文件夹；文件管理中的源文件不会受到影响。"
+          deleteDescription="删除项目时会一并删除项目私有素材和文件夹；其他项目的引用与保留的原件不会受到影响。"
           onTitleChange={(title) =>
             editor.mode === "rename" && setEditor({ ...editor, title })
           }
@@ -259,5 +288,17 @@ export function VisualWorkshopProjectsPage({
         />
       ) : null}
     </section>
+  );
+}
+
+export function VisualWorkshopProjectsPage(
+  props: ComponentProps<typeof VisualWorkshopProjectsPageContent>,
+) {
+  return (
+    <HomeSuspense fallback={<p role="status">正在打开工坊…</p>}>
+      <WorkshopLanding home={ImportedHome} utilities={props.utilities}>
+        <VisualWorkshopProjectsPageContent {...props} />
+      </WorkshopLanding>
+    </HomeSuspense>
   );
 }

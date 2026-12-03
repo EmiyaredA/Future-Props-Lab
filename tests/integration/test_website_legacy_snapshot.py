@@ -577,12 +577,23 @@ def test_stopped_site_reopens_from_verified_runtime_and_original_config(tmp_path
         assert client.patch(tool, headers=safe, json={"is_favorite": True}).status_code == 200
         assert client.post(tool + "/use", headers=safe).status_code == 200
         state = client.get(TOOLS).json()
-        room = client.post(
-            "/v1/interview-assistant/rooms",
-            headers=safe,
-            json={"request_id": "coverage-room", "title": "Pending historical room"},
-        )
-        assert room.status_code == 201, room.text
+        # The isolated historical room remains in sealed data after application retirement.
+        with closing(sqlite3.connect(database)) as history:
+            history.execute(
+                "INSERT INTO interview_rooms "
+                "(id, owner_user_id, user_id, title, revision, input_version, "
+                "created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, 0, 0, ?, ?)",
+                (
+                    str(uuid4()),
+                    account,
+                    account,
+                    "Pending historical room",
+                    "2026-01-01",
+                    "2026-01-01",
+                ),
+            )
+            history.commit()
         catalog = client.get("/v1/model-providers").json()
         supplier = client.post(
             "/v1/model-suppliers",

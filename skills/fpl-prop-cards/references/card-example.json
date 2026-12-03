@@ -1,0 +1,27 @@
+{
+  "example_only": true,
+  "record_type": "prop-card",
+  "prop_id": "demo-prop-01",
+  "name": "绿色带柄陶杯",
+  "fixed_features": [
+    "圆柱杯身",
+    "单侧 C 形把手"
+  ],
+  "dimensions": {
+    "unit": "relative",
+    "measured": false,
+    "height_to_width": 1.2
+  },
+  "states": [
+    "empty",
+    "half-full"
+  ],
+  "interaction": {
+    "holder": "demo-character-01",
+    "hand": "right",
+    "contact": "拇指和食指握把手",
+    "transfer_event": "镜头 02 递给另一角色"
+  },
+  "references": [],
+  "review_status": "not_generated"
+}

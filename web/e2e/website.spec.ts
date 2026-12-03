@@ -319,10 +319,10 @@ test("Amadeus submits two workshop projects with explicit Skill and MCP scope", 
     if (operation === "director.list_projects")
       return route.fulfill({ status: 503, json: { detail: "离线" } });
     const items =
-      operation === "motion_compositor.list_projects"
-        ? [{ id: "motion-fixture", title: "片头特效" }]
-        : operation === "interview.list_interview_rooms"
-          ? [{ id: "interview-fixture", title: "项目面试" }]
+      operation === "video.list_projects"
+        ? [{ id: "video-fixture", title: "剪辑项目" }]
+        : operation === "presentation.list_projects"
+          ? [{ id: "presentation-fixture", title: "演示项目" }]
           : operation === "visual.list_projects"
             ? Array.from({ length: 16 }, (_, index) => ({
                 id: `visual-${index + 1}`,
@@ -357,7 +357,7 @@ test("Amadeus submits two workshop projects with explicit Skill and MCP scope", 
         .filter((item: { projectResource?: string }) => item.projectResource)
         .map((item: { projectId: string }) => item.projectId)
         .sort(),
-    ).toEqual(["interview-fixture", "motion-fixture"]);
+    ).toEqual(["presentation-fixture", "video-fixture"]);
     expect(body.capabilities.sort()).toEqual(["mcp:fixture", "skill:fixture"]);
     expect(body.agent_model).toBe("fixture-model");
     expect(body.reasoning_effort).toBe("high");
@@ -483,8 +483,8 @@ test("Amadeus submits two workshop projects with explicit Skill and MCP scope", 
       .getByRole("group", { name: "导演台" })
       .getByRole("button", { name: "读取失败，重试" }),
   ).toBeVisible();
-  await projects.getByRole("checkbox", { name: "片头特效" }).check();
-  await projects.getByRole("checkbox", { name: "项目面试" }).check();
+  await projects.getByRole("checkbox", { name: "剪辑项目" }).check();
+  await projects.getByRole("checkbox", { name: "演示项目" }).check();
   await expect(projects.getByText("已选 2 / 20 个项目")).toBeVisible();
   await projects.screenshot({
     path: testInfo.outputPath("project-picker-desktop.png"),
@@ -581,7 +581,7 @@ test("Amadeus submits two workshop projects with explicit Skill and MCP scope", 
     1,
   );
 
-  await page.goto("/apps/motion-compositor");
+  await page.goto("/apps/video-editor");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "深色", exact: true }).click();
   await expect(
@@ -624,10 +624,10 @@ test("Amadeus submits two workshop projects with explicit Skill and MCP scope", 
   ).toHaveAttribute("href", "/amadeus?conversation=fusion-fixture");
   await sidebar.getByRole("button", { name: "选择工坊项目" }).click();
   await expect(
-    projects.getByRole("checkbox", { name: "片头特效" }),
+    projects.getByRole("checkbox", { name: "剪辑项目" }),
   ).toBeChecked();
   await expect(
-    projects.getByRole("checkbox", { name: "项目面试" }),
+    projects.getByRole("checkbox", { name: "演示项目" }),
   ).toBeChecked();
   await expect(
     projects.getByRole("button", { name: "移除 当前工坊项目" }),
@@ -635,9 +635,9 @@ test("Amadeus submits two workshop projects with explicit Skill and MCP scope", 
   const search = projects.getByRole("textbox", { name: "搜索工坊或项目" });
   await search.fill("面试");
   await expect(
-    projects.getByRole("checkbox", { name: "片头特效" }),
+    projects.getByRole("checkbox", { name: "剪辑项目" }),
   ).toHaveCount(0);
-  const interviewProject = projects.getByRole("checkbox", { name: "项目面试" });
+  const interviewProject = projects.getByRole("checkbox", { name: "演示项目" });
   await interviewProject.uncheck();
   await interviewProject.check();
   await projects.screenshot({

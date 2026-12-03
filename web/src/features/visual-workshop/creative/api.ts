@@ -2,8 +2,17 @@ import type { components } from "@generated/api";
 import { api, unwrap } from "@platform/api/client";
 
 type ScriptResponse = components["schemas"]["ScriptOut"];
-type ScriptEpisode = Omit<components["schemas"]["ScriptEpisode"], "scenes"> & {
-  scenes: ScriptScene[];
+export type ScriptGroup = Omit<
+  components["schemas"]["ScriptScene-Output"],
+  "shots"
+> & {
+  shots: ScriptScene[];
+};
+export type ScriptEpisode = Omit<
+  components["schemas"]["ScriptEpisode-Output"],
+  "scenes"
+> & {
+  scenes: ScriptGroup[];
 };
 export type Script = Omit<ScriptResponse, "episodes"> & {
   episodes: ScriptEpisode[];
@@ -14,17 +23,45 @@ function normalizedScript(value: ScriptResponse): Script {
     ...value,
     episodes: (value.episodes ?? []).map((episode) => ({
       ...episode,
-      scenes: episode.scenes ?? [],
+      scenes: (episode.scenes ?? []).map((scene) => ({
+        ...scene,
+        scene_card_id: scene.scene_card_id ?? null,
+        shots: (scene.shots ?? []).map((shot) => ({
+          ...shot,
+          setting_ids: shot.setting_ids ?? [],
+          blocks: (shot.blocks ?? []).map((block) => ({
+            ...block,
+            speaker_card_id: block.speaker_card_id ?? null,
+          })),
+          text: shot.text,
+        })),
+      })),
     })),
   };
 }
-export type ScriptScene = components["schemas"]["ScriptScene"];
+// Existing production source IDs refer to script shots, not narrative scenes.
+export type ScriptBlock = Omit<
+  Required<components["schemas"]["ScriptBlock"]>,
+  "mentions" | "speaker_setting_id"
+> & {
+  speaker_setting_id?: string | null;
+  mentions?: components["schemas"]["ScriptMention"][];
+};
+export type ScriptScene = Omit<
+  components["schemas"]["ScriptShot-Output"],
+  "blocks"
+> & { blocks: ScriptBlock[]; text: string };
 export type ScriptSource = components["schemas"]["ScriptSource"];
 export type Card = components["schemas"]["CardOut"];
 export type CardData = Partial<components["schemas"]["CardData"]> &
   Pick<components["schemas"]["CardData"], "title" | "kind">;
-export type CardKind = Card["kind"];
-export type ScriptSeed = { scene: ScriptScene; source: ScriptSource };
+export type LibraryCardKind = Card["kind"];
+export type CardKind = Exclude<LibraryCardKind, "storyboard">;
+export type ScriptSeed = {
+  scene: ScriptScene;
+  context?: ScriptGroup;
+  source: ScriptSource;
+};
 
 const script = "/v1/visual-workshop/projects/{project_id}/script";
 const cards = "/v1/visual-workshop/projects/{project_id}/asset-cards";
@@ -75,7 +112,20 @@ export async function saveScript(project_id: string, value: Script) {
     await unwrap(
       await api.PUT(script, {
         params: { path: { project_id } },
-        body: { episodes: value.episodes, expected_revision: value.revision },
+        body: {
+          episodes: value.episodes.map((episode) => ({
+            ...episode,
+            scenes: episode.scenes.map((scene) => ({
+              ...scene,
+              shots: scene.shots.map((item) => {
+                const { text, ...shot } = item;
+                void text;
+                return shot;
+              }),
+            })),
+          })),
+          expected_revision: value.revision,
+        },
       }),
     ),
   );
@@ -101,7 +151,7 @@ export async function createCard(
   );
 }
 
-export async function saveCard(value: Card) {
+export async function saveCard(value: Card, sync_confirmation?: string) {
   return unwrap(
     await api.PUT(card, {
       params: { path: { card_id: value.id } },
@@ -119,6 +169,7 @@ export async function saveCard(value: Card) {
         model_asset_key: value.model_asset_key,
         archived: value.archived,
         expected_revision: value.revision,
+        sync_confirmation,
       },
     }),
   );

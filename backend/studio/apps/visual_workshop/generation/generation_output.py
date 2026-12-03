@@ -14,6 +14,7 @@ from studio.apps.visual_workshop.canvas_writes import conflict
 from studio.apps.visual_workshop.generation.generation_peer import check
 from studio.apps.visual_workshop.generation_errors import GenerationError
 from studio.apps.visual_workshop.node_placement import automatic_node_position
+from studio.apps.visual_workshop.outputs.input_revision import input_asset_ids
 from studio.apps.visual_workshop.outputs.recording import register_output
 from studio.apps.visual_workshop.projects import Projects
 from studio.apps.visual_workshop.storage.generation_dispatch_records import VisualGenerationDispatch
@@ -87,6 +88,7 @@ class GenerationOutput:
         node_id, kind = task.canvas_node_id, task.generation_kind
         base = self.peer.path(decision)
         provenance = task.request_payload.get("input_snapshot", [])
+        frozen_input = deepcopy(task.input_revision)
         suffix = Path(remote.result.filename).suffix
         filename = f"{Path(task.model_slug).name}-{task_id[:8]}{suffix}"
         assertion = dispatch.retry_assertion or decision.source_assertion
@@ -142,6 +144,7 @@ class GenerationOutput:
                     asset_id=asset.id,
                     task_id=task_id,
                     input_snapshot=provenance,
+                    input_revision=deepcopy(row.input_revision),
                     inspection_asset_id=assets[1].id if len(assets) == 2 else None,
                 )
                 row.canvas_node_id = node["id"]
@@ -166,6 +169,7 @@ class GenerationOutput:
                     generation_task_id=task_id,
                     required_asset_ids={
                         item["asset_id"] for item in provenance if item.get("asset_id")
-                    },
+                    }
+                    | input_asset_ids(frozen_input),
                 )
         return receipt

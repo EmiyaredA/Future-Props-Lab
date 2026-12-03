@@ -1,3 +1,10 @@
+import {
+  type ComponentProps,
+  lazy as lazyHome,
+  Suspense as HomeSuspense,
+} from "react";
+import { WorkshopLanding } from "@shared/ui/workshop-home/WorkshopLanding";
+const ImportedHome = lazyHome(() => import("../home/GalgameHome"));
 import type { ReactNode } from "react";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { useTransferProgress } from "@platform/api/useTransferProgress";
@@ -36,7 +43,7 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "操作失败，请稍后重试。";
 }
 
-export function GalgameWorkshopProjectsPage({
+function GalgameWorkshopProjectsPageContent({
   utilities,
   onOpenProject = () => undefined,
 }: {
@@ -252,5 +259,17 @@ export function GalgameWorkshopProjectsPage({
         />
       ) : null}
     </section>
+  );
+}
+
+export function GalgameWorkshopProjectsPage(
+  props: ComponentProps<typeof GalgameWorkshopProjectsPageContent>,
+) {
+  return (
+    <HomeSuspense fallback={<p role="status">正在打开工坊…</p>}>
+      <WorkshopLanding home={ImportedHome} utilities={props.utilities}>
+        <GalgameWorkshopProjectsPageContent {...props} />
+      </WorkshopLanding>
+    </HomeSuspense>
   );
 }

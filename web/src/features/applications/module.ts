@@ -16,12 +16,10 @@ export type ApplicationModule = {
     | "visual-workshop"
     | "galgame-workshop"
     | "video-editor"
-    | "motion-compositor"
     | "thought-workshop"
     | "presentation-workshop"
     | "audio-annotation"
-    | "director-desk"
-    | "interview-assistant";
+    | "director-desk";
   shellConfig: {
     className?: string;
     brandClassName?: string;

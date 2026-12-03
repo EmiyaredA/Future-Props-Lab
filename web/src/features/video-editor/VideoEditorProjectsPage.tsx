@@ -1,3 +1,10 @@
+import {
+  type ComponentProps,
+  lazy as lazyHome,
+  Suspense as HomeSuspense,
+} from "react";
+import { WorkshopLanding } from "@shared/ui/workshop-home/WorkshopLanding";
+const ImportedHome = lazyHome(() => import("./home/VideoHome"));
 import type { ReactNode } from "react";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { useTransferProgress } from "@platform/api/useTransferProgress";
@@ -36,7 +43,7 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "操作失败，请稍后重试。";
 }
 
-export function VideoEditorProjectsPage({
+function VideoEditorProjectsPageContent({
   utilities,
   onOpenProject,
 }: {
@@ -228,5 +235,17 @@ export function VideoEditorProjectsPage({
         />
       ) : null}
     </section>
+  );
+}
+
+export function VideoEditorProjectsPage(
+  props: ComponentProps<typeof VideoEditorProjectsPageContent>,
+) {
+  return (
+    <HomeSuspense fallback={<p role="status">正在打开工坊…</p>}>
+      <WorkshopLanding home={ImportedHome} utilities={props.utilities}>
+        <VideoEditorProjectsPageContent {...props} />
+      </WorkshopLanding>
+    </HomeSuspense>
   );
 }

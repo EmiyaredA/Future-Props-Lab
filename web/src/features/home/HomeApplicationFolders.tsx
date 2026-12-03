@@ -21,16 +21,9 @@ const groups = [
   {
     id: "media",
     name: "影像与声音",
-    description: "剪辑 · 特效 · 标注",
+    description: "剪辑 · 录音 · 标注",
     color: "#64877e",
-    apps: ["video-editor", "motion-compositor", "audio-annotation"],
-  },
-  {
-    id: "development",
-    name: "开发与协作",
-    description: "面试 · 练习",
-    color: "#718596",
-    apps: ["interview-assistant"],
+    apps: ["video-editor", "audio-annotation"],
   },
 ];
 

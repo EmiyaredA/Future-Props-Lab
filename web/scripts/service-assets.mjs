@@ -6,11 +6,9 @@ const workshopMarks = [
   "brand/spreadsheet-workshop-mark.png",
   "brand/presentation-workshop-mark.png",
   "brand/thought-workshop-mark.png",
-  "brand/interview-assistant-mark.png",
   "brand/visual-workshop-mark.png",
   "brand/galgame-workshop-mark.png",
   "brand/video-editor-mark.png",
-  "brand/motion-compositor-mark.png",
   "brand/audio-annotation-mark.png",
   "brand/director-desk-mark.png",
 ];
@@ -65,11 +63,6 @@ export const serviceAssets = {
     "brand/galgame-workshop-mark.png",
     "brand/galgame-workshop-mark-cutout.png",
   ],
-  motion: [
-    "brand/brand-mark.png",
-    "brand/favicon.png",
-    "brand/motion-compositor-mark.png",
-  ],
   presentation: [
     "brand/brand-mark.png",
     "brand/favicon.png",
@@ -78,11 +71,6 @@ export const serviceAssets = {
     "presentation-templates/structured-template.png",
     "presentation-templates/html-template.png",
     "presentation-templates/visual-generation.png",
-  ],
-  interview: [
-    "brand/brand-mark.png",
-    "brand/favicon.png",
-    "brand/interview-assistant-mark.png",
   ],
   director: [
     "brand/brand-mark.png",

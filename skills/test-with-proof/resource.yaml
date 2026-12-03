@@ -1,0 +1,26 @@
+{
+  "id": "test-with-proof",
+  "name": "功能验收与证据",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "使用 TestWithProof 为项目维护功能验收目录，运行 Playwright、pytest、Vitest 或 k6，查看失败与证据缺口，并把可复核报告交给人审阅。用于功能验收、带截图或 trace 的复测、验收覆盖检查；不替代具体测试框架的测试编写能力。",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "references/usage.md",
+    "SKILL.md"
+  ],
+  "tags": [
+    "Skill"
+  ],
+  "targets": [
+    "通用 Agent"
+  ],
+  "origin": "agents/test-with-proof",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

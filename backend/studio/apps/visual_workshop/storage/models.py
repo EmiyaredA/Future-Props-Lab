@@ -83,6 +83,20 @@ class VisualScript(Base):
     revision: Mapped[int] = mapped_column(Integer)
 
 
+class VisualProjectSetting(Base):
+    __tablename__ = "visual_project_settings"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("visual_workshop_projects.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(16))
+    title: Mapped[str] = mapped_column(String(120))
+    design: Mapped[str] = mapped_column(Text, default="")
+    card_id: Mapped[str | None] = mapped_column(String(36), index=True)
+    revision: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class VisualAssetCard(Base):
     __tablename__ = "visual_asset_cards"
 
@@ -126,6 +140,7 @@ class VisualGenerationTask(Base):
     provider_name: Mapped[str] = mapped_column(String(120))
     model_slug: Mapped[str] = mapped_column(String(160))
     request_payload: Mapped[dict] = mapped_column(JSON, default=dict)
+    input_revision: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     canvas_node_id: Mapped[str | None] = mapped_column(String(64), index=False)
     provider_task_id: Mapped[str | None] = mapped_column(String(255))
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

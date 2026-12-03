@@ -58,7 +58,6 @@ test("business pages remain readable at compact sizes", async ({
     "/model-service",
     "/apps/video-editor",
     "/apps/presentation-workshop",
-    "/apps/motion-compositor",
   ]) {
     await page.goto(path);
     const surface = page

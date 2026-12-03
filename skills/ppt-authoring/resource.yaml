@@ -1,0 +1,28 @@
+{
+  "id": "ppt-authoring",
+  "name": "PPT 制作与修订",
+  "type": "skill",
+  "version": "0.1.0",
+  "description": "制作、续写和修订 PPT／PPTX 演示文稿，优先先生成完整幻灯片视觉稿，再对照图稿分层重建复刻为关键内容可编辑的 PPT。已有参考图时直接作为重建依据。涵盖资料核实、逐页生图、原生文字与连线结合 SVG／图片的混合重建、逐页对照及实际导出验收。适用于产品介绍、技术流程、方案对比及复杂信息图；仅讨论 PPT 软件开发而不制作文稿时不使用。",
+  "license": "LicenseRef-Unknown",
+  "status": "draft",
+  "format": "agent-skill",
+  "entry": "SKILL.md",
+  "files": [
+    "references/export-review.md",
+    "references/fpl-workshop.md",
+    "references/visual-reconstruction.md",
+    "SKILL.md"
+  ],
+  "tags": [
+    "Skill"
+  ],
+  "targets": [
+    "通用 Agent"
+  ],
+  "origin": "codex/ppt-authoring",
+  "previews": [],
+  "dependencies": [],
+  "license_evidence": [],
+  "license_notes": "未发现适用于完整 Skill 的明确许可；附件中的第三方许可不代表整个 Skill。"
+}

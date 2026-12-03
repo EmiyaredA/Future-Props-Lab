@@ -9,7 +9,7 @@ from studio.apps.video_editor.errors import (
 )
 from studio.contracts.identity.claims import HEADER
 from studio.contracts.identity.delegation import RequestGrant
-from studio.contracts.motion_compositor.motion_preview import sha256
+from studio.contracts.media_rendering.frame_sources import sha256
 from studio.contracts.video_editor.video_frames import MAX_FRAME_BYTES, PREFIX, PURPOSE
 from studio.runtime.http.capability_client import CapabilityDenied, CapabilityUnavailable
 

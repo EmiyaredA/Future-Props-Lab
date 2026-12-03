@@ -16,7 +16,6 @@ from studio.apps.asset_library.clients.archive_transfer import (
 )
 from studio.apps.identity.clients.authorization import LiveAuthorization
 from studio.apps.video_editor.asset_intake import AssetIntakes
-from studio.apps.video_editor.handoffs.motion_handoffs import MotionHandoffs
 from studio.apps.video_editor.handoffs.segment_handoff_delivery import SegmentDelivery
 from studio.apps.video_editor.media_delivery import MediaDelivery
 from studio.apps.video_editor.project_layouts import ProjectLayouts
@@ -46,7 +45,6 @@ from studio.apps.video_editor.transport.bake_routes import router as bake_router
 from studio.apps.video_editor.transport.clip_merge_routes import router as clip_merge_router
 from studio.apps.video_editor.transport.frame_routes import router as frame_router
 from studio.apps.video_editor.transport.galgame_handoff_http import router as galgame_handoff_router
-from studio.apps.video_editor.transport.handoff_routes import router as handoff_router
 from studio.apps.video_editor.transport.media_routes import router as media_router
 from studio.apps.video_editor.transport.preview_render_routes import router as preview_render_router
 from studio.apps.video_editor.transport.project_reveal_routes import router as reveal_router
@@ -228,11 +226,6 @@ def create_app(
     handoff_identity = LiveAuthorization(
         service=SERVICE, credential=credential, transport=transport
     )
-    motion_handoffs = (
-        MotionHandoffs(database.sessions, capabilities.client, video_peer(media_key))
-        if media_key is not None
-        else None
-    )
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -250,11 +243,9 @@ def create_app(
                         if media_delivery is not None:
                             await media_delivery.start()
                             await render_delivery.start()
-                            await motion_handoffs.start()
                     yield
             finally:
                 if media_delivery is not None:
-                    await motion_handoffs.stop()
                     await render_delivery.stop()
                     await media_delivery.stop()
                 if archive_delivery is not None:
@@ -282,8 +273,6 @@ def create_app(
     app.state.segment_handoff_delivery = segment_delivery
     app.state.identity_public_key = public_key
     app.state.handoff_identity = handoff_identity
-    app.state.motion_handoffs = motion_handoffs
-    app.include_router(handoff_router)
     app.include_router(galgame_handoff_router)
     install_reference_runtime(
         app,
@@ -370,7 +359,6 @@ def create_app(
             archive_delivery,
             media_delivery,
             render_delivery,
-            motion_handoffs,
         )
         if (
             web_root is None

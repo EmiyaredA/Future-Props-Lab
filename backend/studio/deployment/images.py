@@ -78,8 +78,6 @@ OWNED_HTTP_IMAGES = PROJECT_OWNERS | {
     "director",
     "agent-runtime",
     "remote",
-    "interview",
-    "motion",
     "video",
 }
 
@@ -88,13 +86,11 @@ ENTRY_POINTS = {
     "amadeus": "studio.assembly.independent.amadeus.cli",
     "annotation": "studio.assembly.independent.audio_annotation.cli",
     "presentation": "studio.assembly.independent.presentation_workshop.cli",
-    "motion": "studio.assembly.independent.motion_compositor.cli",
     "video": "studio.assembly.independent.video_editor.cli",
     "visual": "studio.assembly.independent.visual_workshop.cli",
     "galgame": "studio.assembly.independent.galgame_workshop.cli",
     "tools": "studio.assembly.independent.tools.cli",
     "director": "studio.assembly.independent.director_desk.cli",
-    "interview": "studio.assembly.independent.interview_assistant.cli",
     "remote": "studio.assembly.independent.remote_desktop.cli",
     "agent-runtime": "studio.assembly.independent.agent_runtime.cli",
     "integrations": "studio.assembly.independent.integrations.cli",
@@ -390,30 +386,6 @@ def source_closure(root: Path, service):
                 }
             ):
                 raise ValueError(f"Remote 镜像包含越界依赖：{name}")
-            if service == "motion" and (
-                name
-                in {
-                    "studio.assembly.website.application",
-                    "studio.assembly.website.routes",
-                    "studio.assembly.website.models",
-                    "studio.runtime.database.website",
-                }
-                or name.startswith(
-                    (
-                        "studio.apps.model_service",
-                        "studio.apps.asset_library",
-                        "studio.apps.identity",
-                        "studio.host",
-                    )
-                )
-                or name
-                in {
-                    "studio.assembly.website.motion_compositor.legacy_project_resources",
-                    "studio.apps.asset_library.storage.models",
-                    "studio.apps.asset_library.storage.file_paths",
-                }
-            ):
-                raise ValueError(f"Motion 镜像包含越界依赖：{name}")
             if service == "video" and (
                 name
                 in {
@@ -485,29 +457,6 @@ def source_closure(root: Path, service):
                 }
             ):
                 raise ValueError(f"Annotation 镜像包含越界依赖：{name}")
-            if service == "interview" and (
-                name
-                in {
-                    "studio.assembly.website.application",
-                    "studio.assembly.website.routes",
-                    "studio.assembly.website.models",
-                    "studio.runtime.database.website",
-                }
-                or name.startswith(
-                    (
-                        "studio.apps.model_service",
-                        "studio.apps.asset_library",
-                        "studio.apps.identity",
-                        "studio.host",
-                    )
-                )
-                or name
-                in {
-                    "studio.apps.interview_assistant.codex",
-                    "studio.apps.interview_assistant.runner",
-                }
-            ):
-                raise ValueError(f"Interview 镜像包含越界依赖：{name}")
             if service == "director" and (
                 name
                 in {
@@ -640,10 +589,8 @@ def prepare_image(root: Path, service: str, *, web_release=None):
         "thought",
         "tools",
         "director",
-        "interview",
         "annotation",
         "presentation",
-        "motion",
         "video",
         "visual",
         "galgame",
@@ -688,10 +635,8 @@ def prepare_image(root: Path, service: str, *, web_release=None):
         "creative",
         "tools",
         "director",
-        "interview",
         "annotation",
         "presentation",
-        "motion",
         "video",
         "visual",
         "galgame",

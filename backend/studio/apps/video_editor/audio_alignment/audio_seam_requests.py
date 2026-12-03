@@ -14,7 +14,7 @@ from studio.apps.video_editor.timeline_media import TimelineMedia
 from studio.apps.video_editor.timeline_read import VideoTimelineRead
 from studio.contracts.identity.claims import HEADER
 from studio.contracts.identity.delegation import RequestGrant
-from studio.contracts.motion_compositor.motion_preview import sha256
+from studio.contracts.media_rendering.frame_sources import sha256
 from studio.contracts.video_editor.video_audio import AUDIO_SEAMS, PURPOSE, AudioSeamRequest
 from studio.runtime.http.capability_client import CapabilityDenied, CapabilityUnavailable
 from studio.runtime.revisions import RevisionConflictError

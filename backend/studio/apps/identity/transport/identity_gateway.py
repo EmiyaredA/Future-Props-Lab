@@ -65,8 +65,10 @@ class GatewayTransport:
         )
         origins = self.management_origins if management else self.origins
         origin = origins.get(ingress)
-        if (not management and path.startswith("/v1/platform/")) or (
-            path == "/v1/auth/register" and (management or ingress == "public")
+        if (
+            (not management and path.startswith("/v1/platform/"))
+            or (path == "/v1/auth/register" and (management or ingress == "public"))
+            or (path == "/v1/auth/local-login" and (management or ingress != "local"))
         ):
             await PlainTextResponse("Not Found", 404)(scope, receive, send)
             return
@@ -90,6 +92,9 @@ class GatewayTransport:
             **scope.get("state", {}),
             "website_local": ingress in {"local", "happier-local"},
             "session_policy": policy,
+            "local_login_origin": origin.geturl()
+            if ingress == "local" and not management
+            else None,
         }
         scope["client"] = (headers.get("x-fpl-client-ip", ""), 0)
 
@@ -99,6 +104,7 @@ class GatewayTransport:
                 outgoing["Cache-Control"] = "no-store"
                 if ingress == "local" and not management and path == "/v1/auth/me":
                     outgoing["X-Fpl-Invite-Registration"] = "allowed"
+                    outgoing["X-Fpl-Local-Login"] = "allowed"
                 if origin.scheme == "https":
                     message["headers"] = [
                         (

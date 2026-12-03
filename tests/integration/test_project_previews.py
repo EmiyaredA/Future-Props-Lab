@@ -7,7 +7,6 @@ import pytest
 
 from studio.apps.audio_annotation.project_preview import audio_preview
 from studio.apps.galgame_workshop.project_previews import story_preview
-from studio.apps.motion_compositor.project_previews import composition_preview
 from studio.apps.spreadsheet_workshop.preview import workbook_preview
 from studio.apps.thought_workshop.project_previews import note_preview
 from studio.apps.video_editor.project_previews import timeline_preview
@@ -34,18 +33,6 @@ def test_real_timeline_frame_ignores_audio_and_hidden_tracks():
     assert "timeUs=2500" in preview.urls[0] and "revision=7" in preview.urls[0]
     assert timeline_preview("p", {"tracks": []}, 0) is None
     assert timeline_preview("p", document, 8).version != preview.version
-
-
-def test_motion_preview_uses_composited_frame_and_visible_layer():
-    document = {
-        "settings": {"fps": 30},
-        "layers": [
-            {"visible": False, "startFrame": 0, "endFrame": 90},
-            {"visible": True, "startFrame": 60, "endFrame": 100},
-        ],
-    }
-    assert "frame=80" in composition_preview("p", document, 3).urls[0]
-    assert composition_preview("p", {"layers": []}, 0) is None
 
 
 def test_waveform_is_real_bounded_and_keeps_transcription():
